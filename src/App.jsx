@@ -56,6 +56,7 @@ import BlackFriday from './pages/landing-pages/BlackFriday'
 import CheckoutBlackFriday from './pages/landing-pages/CheckoutBlackFriday'
 import ConfermaPagamentoBlackFriday from './pages/landing-pages/ConfermaPagamentoBlackFriday'
 import PortaUnAmico from './pages/landing-pages/PortaUnAmico'
+import PortaUnAmicoPrenota from './pages/landing-pages/PortaUnAmicoPrenota'
 import IterSelezioneOsteopata from './pages/landing-pages/IterSelezioneOsteopata'
 import Cervicalgia from './pages/landing-prima-visita/Cervicalgia'
 import Reflusso from './pages/landing-prima-visita/Reflusso'
@@ -200,6 +201,9 @@ function App() {
         <Route path="/black-friday-2026-amico" element={<Layout hideWhatsApp hideFooterCta><PortaUnAmico /></Layout>} />
         {/* /amico è l'indirizzo stampato sotto il QR del biglietto sulle scrivanie: non toglierlo finché il biglietto è in giro */}
         <Route path="/amico" element={<VaiA to="/black-friday-2026-amico" />} />
+        {/* Trattamento omaggio "porta un amico": ci arriva chi ha invitato, dal bottone del messaggio WhatsApp (codice osteopata / codice invito) */}
+        <Route path="/porta-un-amico/prenota/:osteopata/:codice" element={<Layout hideFooterCta><PortaUnAmicoPrenota /></Layout>} />
+        <Route path="/porta-un-amico/prenota" element={<Layout hideFooterCta><PortaUnAmicoPrenota /></Layout>} />
         <Route path="/iter-selezione-osteopata" element={<Layout hideWhatsApp><IterSelezioneOsteopata /></Layout>} />
         
         {/* Login Page */}

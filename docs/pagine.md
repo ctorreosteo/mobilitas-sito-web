@@ -66,6 +66,7 @@ Tutte con `Layout hideWhatsApp`, tranne `/osteopata-torino`. Dettagli in [landin
 | `/black-friday-2026` | `landing-pages/BlackFriday` | Sì, senza WhatsApp né CTA nel piè di pagina | Tutti i bottoni portano a `/black-friday-2026/pagamento`. Vedi [landing.md](landing.md) |
 | `/black-friday-2026/pagamento` | `landing-pages/CheckoutBlackFriday` | No: intestazione e piè di pagina propri | Pagamento online con PayPal (carta, PayPal, 3 rate). Vedi [integrazioni.md](integrazioni.md#pagamento-online) |
 | `/black-friday-2026/grazie` | `landing-pages/ConfermaPagamentoBlackFriday` | No: stessa cornice del pagamento | Conferma del pagamento: ricevuta e conversioni. Aperta senza un pagamento appena fatto, ringraziamento generico |
+| `/porta-un-amico/prenota/:osteopata/:codice` e `/porta-un-amico/prenota` | `landing-pages/PortaUnAmicoPrenota` | Sì, senza CTA nel piè di pagina | Trattamento omaggio «porta un amico»: calendario dell'osteopata di riferimento di chi ha invitato. Ci si arriva dal messaggio WhatsApp del gestionale. `noindex`. Vedi [integrazioni.md](integrazioni.md#porta-un-amico) |
 
 ## Conferme e redirect
 

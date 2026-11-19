@@ -3,8 +3,8 @@ import { salvaRichiesta } from '../prenota-visita/richiestaSalvata'
 import { PRIMA_VISITA_AMICO } from '../black-friday/offerta'
 
 // Invito "porta un amico" del Black Friday 2026 (/black-friday-2026-amico): link personale e richiesta al gestionale.
-// Segue la guida interna «Richieste API · 1. Porta un amico» (formazione, aggiornata al 16/11/2026): se la guida cambia
-// (per esempio quando arriva il collegamento automatico al paziente che invita), aggiornare qui.
+// Segue la guida interna «Richieste API · 1. Porta un amico» (formazione, aggiornata al 16/11/2026): se la guida cambia,
+// aggiornare qui. Il collegamento automatico al paziente che invita passa da codiceInvito (vedi «La richiesta»).
 //
 // ——— Il link personale ———
 // Il gestionale manda a ogni paziente (campagne WhatsApp e SMS) un link con il suo codice:
@@ -89,10 +89,11 @@ export function chiediInvito(codice) {
 //   - tag «blackfriday» (testo libero: il gestionale accetta qualunque tag);
 //   - nota con la campagna e l'orario scelto; con un invito valido, in fondo e su una riga nuova, la riga della guida:
 //     «Porta un amico — invitato da Mario (codice K7P2M9QX4D)», senza nome «Porta un amico — codice K7P2M9QX4D».
-// Nessuna fonte (deciso il 17/11/2026: niente REFERRAL). Codice assente o non valido: nessuna riga dell'invito.
+// Con un invito valido anche codiceInvito: il gestionale collega la richiesta a chi ha invitato, le dà la fonte
+// PORTA_UN_AMICO, avvisa su WhatsApp chi ha invitato e, dopo la prima visita dell'amico, gli manda il link del
+// trattamento omaggio (pagina /porta-un-amico/prenota). La fonte la mette il gestionale: il sito non ne manda.
+// Codice assente o non valido: niente codiceInvito e nessuna riga dell'invito nella nota.
 // Il gestionale ignora in silenzio un lead magnet con un nome che non esiste: usare solo nomi presenti.
-// Il collegamento automatico fra la richiesta e il paziente che invita arriverà più avanti (guida, passo 4): per ora
-// la segreteria lo fa dalla nota.
 
 export const PAGE_CONTEXT = 'black-friday-2026-amico'
 export const LEAD_MAGNET = 'COUPON49'
@@ -144,6 +145,7 @@ export function costruisciRichiesta(form, invito) {
     tags: [TAG],
     // Guida, passo 4: la riga dell'invito in fondo alle note, su una riga nuova
     note: riga ? `${base}\n${riga}` : base,
+    ...(invito && { codiceInvito: invito.codice }),
   }
 }
 

@@ -17,6 +17,8 @@
 | POST | `/api/richieste` | Crea la richiesta (lead) |
 | GET | `/api/sito/prenotazione/disponibilita?studio=<id>&percorso=<p>` | Giorni e orari liberi. `percorso` (`gravidanza` o `pediatria`, facoltativo): solo gli osteopati con la spunta «Prenotabile dal sito per gravidanza e pediatria» nel gestionale |
 | POST | `/api/sito/prenotazione` | Prenota: `{ richiestaId, token, studio, data, ora, percorso? }`. 409 se l'orario è stato preso. Il percorso vale anche se la richiesta ha il tag `TAG_DOLORE_GRAVIDANZA` o `TAG_DOLORE_PEDIATRIA` |
+| GET | `/api/sito/porta-un-amico/<codice>?osteopata=<codice osteopata>` | Trattamento omaggio «porta un amico»: `{ valido, nome, osteopata { codice, nome, cognome, genere }, prenotata, studi[{ studio, giorni[{ data, orari }] }] }`. Sempre 200; link sconosciuto o non ancora attivo: `valido: false` |
+| POST | `/api/sito/porta-un-amico/<codice>/prenota` | Prenota il trattamento omaggio: `{ osteopata, studio, data, ora }`. 409 se l'orario è stato preso o l'omaggio è già prenotato |
 | GET | `/api/sito/video/codice/<codice>` | Video per codice: `cloudflareUid`, `anteprimaUrl`. 404 se non esiste |
 | GET | `/api/sito/recensioni?tag=<tag>&limite=<n>` | Recensioni per tag, `tag` ripetibile |
 | GET | `/api/sito/recensioni/totali` | Totale recensioni Google |
@@ -75,6 +77,10 @@ Senza dati in `sessionStorage` (storage bloccato, pagina aperta direttamente) la
 | `OffertaInfluencer` | Gestionale | `/offerta-influencer-conferma` |
 | `OffertaYT` | Zapier | `/conferma-richiesta` |
 | `gravidanza-sections/BookingPopup` | Zapier | Messaggio nel popup, che si chiude dopo 3 secondi |
+
+## Porta un amico
+
+Il form della landing `/black-friday-2026-amico` (`components/porta-un-amico/invito.js`) manda con la richiesta, se l'invito è valido, `codiceInvito` (il `code` del link): il gestionale collega la richiesta al paziente che invita, le dà la fonte `PORTA_UN_AMICO`, lo avvisa su WhatsApp e, quando l'amico ha fatto la prima visita, gli manda un messaggio col bottone «Prenota ora il trattamento». Il bottone apre `/porta-un-amico/prenota/<codice osteopata>/<codice invito>` (`pages/landing-pages/PortaUnAmicoPrenota.jsx`): codice pubblico del suo osteopata di riferimento (mai l'id) e codice casuale dell'invito. La pagina li tiene in `sessionStorage` (`portaUnAmicoPrenota`) e li toglie dall'indirizzo, chiede al gestionale gli orari liberi di quell'osteopata (`GET /api/sito/porta-un-amico/...`) e prenota (`POST .../prenota`) con le classi del calendario della conferma (`prenota-visita.css`). Il trattamento è gratis (VS a 0€ nel gestionale) e la conferma arriva su WhatsApp dal gestionale. Va bene anche `/porta-un-amico/prenota?osteopata=…&codice=…`. Link non valido, osteopata senza posti o gestionale che non risponde: rimando a WhatsApp.
 
 ## Pagamento online
 
