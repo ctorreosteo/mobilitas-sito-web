@@ -205,9 +205,9 @@ function App() {
         {/* Trattamento omaggio "porta un amico": ci arriva chi ha invitato, dal bottone del messaggio WhatsApp (codice osteopata / codice invito) */}
         <Route path="/porta-un-amico/prenota/:osteopata/:codice" element={<Layout hideFooterCta><PortaUnAmicoPrenota /></Layout>} />
         <Route path="/porta-un-amico/prenota" element={<Layout hideFooterCta><PortaUnAmicoPrenota /></Layout>} />
-        {/* Prossima visita di un percorso: ci arriva il paziente dal bottone del messaggio WhatsApp mandato dal gestionale (codice osteopata / codice del percorso) */}
-        <Route path="/prenota-percorso/:osteopata/:codice" element={<Layout hideFooterCta><PrenotaPercorso /></Layout>} />
-        <Route path="/prenota-percorso" element={<Layout hideFooterCta><PrenotaPercorso /></Layout>} />
+        {/* Prossima visita di un percorso: ci arriva il paziente dal bottone del messaggio WhatsApp mandato dal gestionale (codice osteopata / codice del percorso). Senza il bottone WhatsApp fisso: coprirebbe la barra di conferma, e la pagina ha i suoi */}
+        <Route path="/prenota-percorso/:osteopata/:codice" element={<Layout hideFooterCta hideWhatsApp footerEssenziale><PrenotaPercorso /></Layout>} />
+        <Route path="/prenota-percorso" element={<Layout hideFooterCta hideWhatsApp footerEssenziale><PrenotaPercorso /></Layout>} />
         <Route path="/iter-selezione-osteopata" element={<Layout hideWhatsApp><IterSelezioneOsteopata /></Layout>} />
         
         {/* Login Page */}

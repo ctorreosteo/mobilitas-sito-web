@@ -5,7 +5,8 @@ import WhatsAppButtonSito from './WhatsAppButtonSito'
 
 // hideFooterCta: niente "Prenota un consulto gratuito" nel footer (pagine di conferma: l'azione è prenotare la visita)
 // footerCtaEvent: il bottone grande del footer apre il modulo della pagina invece di WhatsApp (vedi Footer)
-const Layout = ({ children, hideWhatsApp = false, hideFooterCta = false, footerCtaEvent }) => {
+// footerEssenziale: footer senza colonne (studi, orari, contatti): pagine di un paziente, che deve vedere solo il suo studio
+const Layout = ({ children, hideWhatsApp = false, hideFooterCta = false, footerCtaEvent, footerEssenziale = false }) => {
   return (
     <div className="min-h-screen bg-cream w-full max-w-full overflow-x-clip">
       {/* Header */}
@@ -17,7 +18,7 @@ const Layout = ({ children, hideWhatsApp = false, hideFooterCta = false, footerC
       </main>
 
       {/* Footer */}
-      <Footer hideCta={hideFooterCta} ctaEvent={footerCtaEvent} />
+      <Footer hideCta={hideFooterCta} ctaEvent={footerCtaEvent} essenziale={footerEssenziale} />
       
       {/* WhatsApp Button */}
       {!hideWhatsApp && <WhatsAppButtonSito />}

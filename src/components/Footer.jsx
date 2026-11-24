@@ -50,7 +50,8 @@ const reveal = (delay = 0) => ({
   transition: { duration: 0.9, ease: EASE, delay },
 })
 
-export default function Footer({ hideCta = false, ctaEvent }) {
+// essenziale: niente colonne (studi, orari, contatti, social), solo logo e righe legali (pagine personali di un paziente)
+export default function Footer({ hideCta = false, ctaEvent, essenziale = false }) {
   const year = new Date().getFullYear()
 
   const toTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -106,6 +107,7 @@ export default function Footer({ hideCta = false, ctaEvent }) {
           </motion.div>
         )}
 
+        {!essenziale && (
         <div className="mx-footer__cols">
           <motion.div className="mx-footer__col" {...reveal(0.05)}>
             <p className="mx-footer__title">I nostri studi</p>
@@ -183,6 +185,7 @@ export default function Footer({ hideCta = false, ctaEvent }) {
             </div>
           </motion.div>
         </div>
+        )}
       </div>
 
       {/* Logo a tutta larghezza che sfuma nel fondo */}

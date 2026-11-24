@@ -51,10 +51,11 @@ public/               Immagini e media serviti così come sono
 
 Tutte le route sono in [src/App.jsx](../src/App.jsx) e sono importate staticamente, senza lazy loading: il bundle è unico. L'elenco è in [pagine.md](pagine.md).
 
-`Layout` aggiunge header, footer e bottone WhatsApp. Accetta due prop:
+`Layout` aggiunge header, footer e bottone WhatsApp. Accetta queste prop:
 
 - `hideWhatsApp`: niente bottone WhatsApp (home e landing con CTA proprie).
 - `hideFooterCta`: niente CTA nel footer (pagine di conferma).
+- `footerEssenziale`: footer senza colonne (studi, orari, contatti, social), solo logo e righe legali (pagine personali di un paziente, come `/prenota-percorso`, che deve vedere solo il suo studio).
 
 Le landing senza `Layout` hanno header e footer propri. Firebase riscrive ogni URL su `index.html`, quindi un indirizzo inesistente risponde 200 e mostra `NotFound`.
 
