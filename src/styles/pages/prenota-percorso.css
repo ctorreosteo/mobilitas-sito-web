@@ -1,0 +1,53 @@
+/* ======================================================================
+   /prenota-percorso (pages/landing-pages/PrenotaPercorso.jsx)
+   Il calendario usa le classi della conferma (prenota-visita.css); qui solo l'avanzamento del percorso.
+   Colori dal linguaggio del sito (mx.css): --green, --cream, --navy.
+   ====================================================================== */
+
+.mx-pp__percorso {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 8px auto 28px;
+  max-width: 520px;
+  text-align: center;
+}
+
+.mx-pp__tacche {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.mx-pp__tacche > span {
+  flex: 1 1 0;
+  max-width: 44px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(244, 244, 244, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(244, 244, 244, 0.14);
+}
+
+.mx-pp__tacche > span.is-fatta {
+  background: var(--green);
+  box-shadow: 0 0 12px rgba(114, 250, 147, 0.35);
+}
+
+.mx-pp__tacche > span.is-prenotata {
+  background: rgba(114, 250, 147, 0.4);
+  box-shadow: none;
+}
+
+.mx-pp__percorso-testo {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(244, 244, 244, 0.78);
+}
+
+.mx-pp__percorso-testo strong {
+  color: var(--cream);
+  font-weight: 700;
+}

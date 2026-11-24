@@ -19,6 +19,8 @@
 | POST | `/api/sito/prenotazione` | Prenota: `{ richiestaId, token, studio, data, ora, percorso? }`. 409 se l'orario è stato preso. Il percorso vale anche se la richiesta ha il tag `TAG_DOLORE_GRAVIDANZA` o `TAG_DOLORE_PEDIATRIA` |
 | GET | `/api/sito/porta-un-amico/<codice>?osteopata=<codice osteopata>` | Trattamento omaggio «porta un amico»: `{ valido, nome, osteopata { codice, nome, cognome, genere }, prenotata, studi[{ studio, giorni[{ data, orari }] }] }`. Sempre 200; link sconosciuto o non ancora attivo: `valido: false` |
 | POST | `/api/sito/porta-un-amico/<codice>/prenota` | Prenota il trattamento omaggio: `{ osteopata, studio, data, ora }`. 409 se l'orario è stato preso o l'omaggio è già prenotato |
+| GET | `/api/sito/percorso/<codice>?osteopata=<codice osteopata>` | Prossima visita di un percorso: `{ valido, nome, percorso { servizio, numeroVisite, effettuate, rimanenti }, osteopata { codice, nome, cognome, genere }, prossima, completato, giorni, studi[{ studio, giorni[{ data, orari }] }] }`. Sempre 200; link sconosciuto: `valido: false` |
+| POST | `/api/sito/percorso/<codice>/prenota` | Prenota la prossima visita del percorso: `{ osteopata, studio, data, ora }`. 409 se l'orario è stato preso, c'è già una visita futura prenotata o il giorno è fuori dai 15 giorni |
 | GET | `/api/sito/video/codice/<codice>` | Video per codice: `cloudflareUid`, `anteprimaUrl`. 404 se non esiste |
 | GET | `/api/sito/recensioni?tag=<tag>&limite=<n>` | Recensioni per tag, `tag` ripetibile |
 | GET | `/api/sito/recensioni/totali` | Totale recensioni Google |
@@ -81,6 +83,10 @@ Senza dati in `sessionStorage` (storage bloccato, pagina aperta direttamente) la
 ## Porta un amico
 
 Il form della landing `/black-friday-2026-amico` (`components/porta-un-amico/invito.js`) manda con la richiesta, se l'invito è valido, `codiceInvito` (il `code` del link): il gestionale collega la richiesta al paziente che invita, le dà la fonte `PORTA_UN_AMICO`, lo avvisa su WhatsApp e, quando l'amico ha fatto la prima visita, gli manda un messaggio col bottone «Prenota ora il trattamento». Il bottone apre `/porta-un-amico/prenota/<codice osteopata>/<codice invito>` (`pages/landing-pages/PortaUnAmicoPrenota.jsx`): codice pubblico del suo osteopata di riferimento (mai l'id) e codice casuale dell'invito. La pagina li tiene in `sessionStorage` (`portaUnAmicoPrenota`) e li toglie dall'indirizzo, chiede al gestionale gli orari liberi di quell'osteopata (`GET /api/sito/porta-un-amico/...`) e prenota (`POST .../prenota`) con le classi del calendario della conferma (`prenota-visita.css`). Il trattamento è gratis (VS a 0€ nel gestionale) e la conferma arriva su WhatsApp dal gestionale. Va bene anche `/porta-un-amico/prenota?osteopata=…&codice=…`. Link non valido, osteopata senza posti o gestionale che non risponde: rimando a WhatsApp.
+
+### Prenotazione della prossima visita di un percorso
+
+La segreteria manda dal gestionale (scheda dell'acquisto) il messaggio WhatsApp `prenota_prossima_visita_percorso`, il cui bottone «Prenota prossima visita» apre `/prenota-percorso/<codice osteopata>/<codice del percorso>` (`pages/landing-pages/PrenotaPercorso.jsx`). Come per Porta un amico la pagina tiene i due codici in `sessionStorage` (`prenotaPercorso`) e li toglie dall'indirizzo, chiede al gestionale percorso e orari liberi dell'osteopata da domani a 15 giorni (`GET /api/sito/percorso/...`) e prenota (`POST .../prenota`) con le classi del calendario della conferma (`prenota-visita.css`); le tacche dell'avanzamento sono in `styles/pages/prenota-percorso.css`. Con una visita futura già prenotata mostra quella («È già in calendario»); percorso finito, link non valido, osteopata senza posti o gestionale che non risponde: rimando a WhatsApp. Va bene anche `/prenota-percorso?osteopata=…&codice=…`. Dettagli nel gestionale: `docs/features/PRENOTAZIONE_PERCORSO.md` del backend.
 
 ## Pagamento online
 
