@@ -51,3 +51,33 @@
   color: var(--cream);
   font-weight: 700;
 }
+
+/* Osteopata e studio già fissati, sopra il calendario */
+.mx-pp__fissi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin: 4px 0 22px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(244, 244, 244, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(244, 244, 244, 0.1);
+}
+
+.mx-pp__fissi p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  color: var(--cream);
+}
+
+.mx-pp__fissi svg {
+  flex: none;
+  color: var(--green);
+}
+
+.mx-pp__fissi small {
+  color: rgba(244, 244, 244, 0.6);
+}

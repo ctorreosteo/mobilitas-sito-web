@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 // motion col nome maiuscolo: il lint del sito non vede l'uso in JSX (<Motion.p>) e lo darebbe per inutilizzato
 import { AnimatePresence, MotionConfig, motion as Motion } from 'framer-motion'
-import { ArrowRight, CalendarCheck, CalendarClock, CalendarPlus, Check, Loader2, MapPin, Navigation, TriangleAlert } from 'lucide-react'
+import { ArrowRight, CalendarCheck, CalendarClock, CalendarPlus, Check, Loader2, MapPin, Navigation, TriangleAlert, UserRound } from 'lucide-react'
 import WhatsAppIcon from '../../components/whatsapp/WhatsAppIcon'
 import { EASE } from '../../components/home-sections/homeMotion'
 import { STUDI } from '../../data/studi'
@@ -15,8 +15,9 @@ import '../../styles/pages/prenota-percorso.css'
 // corso, dal bottone «Prenota prossima visita» del messaggio WhatsApp prenota_prossima_visita_percorso che la
 // segreteria gli manda dal gestionale (scheda dell'acquisto).
 // OSTEOPATA è il codice pubblico del suo osteopata di riferimento (mai l'id), CODICE il codice casuale del link del
-// percorso. Vanno bene anche ?osteopata=…&codice=… (/prenota-percorso). Il gestionale mostra gli orari liberi di
-// quell'osteopata da domani a 15 giorni e, alla prenotazione, crea la visita sul percorso e manda la conferma su WhatsApp.
+// percorso. Vanno bene anche ?osteopata=…&codice=… (/prenota-percorso). Osteopata e studio li decide il gestionale
+// (quelli di riferimento del percorso): il paziente non li sceglie e non vede gli altri, sceglie solo giorno e ora fra
+// gli orari liberi da domani a 15 giorni. Alla prenotazione il gestionale crea la visita sul percorso e manda la conferma.
 // I due codici restano in sessionStorage e spariscono dall'indirizzo: non devono finire in Analytics e Meta Pixel.
 
 const API_BASE = import.meta.env.DEV ? '' : (import.meta.env.VITE_API_BASE ?? 'https://hq.studiomobilitas.it')
@@ -201,7 +202,7 @@ export default function PrenotaPercorso() {
             </Motion.div>
           ) : (
             <>
-              <Avanzamento percorso={dati.percorso} osteopata={dati.osteopata} appena={!!appenaPrenotata} />
+              <Avanzamento percorso={dati.percorso} appena={!!appenaPrenotata} />
               {appenaPrenotata || dati.prossima ? (
                 <VisitaPrenotata visita={appenaPrenotata ?? dati.prossima} appena={!!appenaPrenotata} />
               ) : dati.completato ? (
@@ -223,7 +224,7 @@ export default function PrenotaPercorso() {
 }
 
 /** A che punto è il percorso: una tacca per visita (fatte piene, quella da prenotare evidenziata). */
-function Avanzamento({ percorso, osteopata, appena }) {
+function Avanzamento({ percorso, appena }) {
   if (!percorso || percorso.numeroVisite < 2) return null
   const fatte = percorso.effettuate
   const totale = percorso.numeroVisite
@@ -236,8 +237,7 @@ function Avanzamento({ percorso, osteopata, appena }) {
         ))}
       </div>
       <p className="mx-pp__percorso-testo">
-        Hai fatto <strong>{fatte}</strong> {fatte === 1 ? 'visita' : 'visite'} su {totale}
-        {percorso.servizio ? <> del percorso</> : null}. Prenoti con {tuoOsteopata(osteopata)}.
+        Hai fatto <strong>{fatte}</strong> {fatte === 1 ? 'visita' : 'visite'} su {totale} del tuo percorso.
       </p>
     </Motion.div>
   )
@@ -290,41 +290,27 @@ function VisitaPrenotata({ visita, appena }) {
 }
 
 function Calendario({ codici, dati, onRicarica, onPrenotata }) {
-  // Solo gli studi con posti liberi, nell'ordine del sito
-  const studi = useMemo(
-    () =>
-      STUDI.map((s) => ({ ...s, disponibilita: (dati.studi ?? []).find((d) => chiaveStudio(d.studio) === s.id) })).filter(
-        (s) => s.disponibilita?.giorni?.length,
-      ),
-    [dati],
-  )
-  const [studioId, setStudioId] = useState(null)
-  const [giorno, setGiorno] = useState(null)
+  // Lo studio è quello di riferimento del percorso: il gestionale manda solo i suoi orari
+  const sede = dati.studio
+  const studio = useMemo(() => {
+    const info = STUDI.find((s) => s.id === chiaveStudio(sede?.nome))
+    const disponibilita = (dati.studi ?? [])[0]
+    return { id: info?.id ?? chiaveStudio(sede?.nome), nome: info?.nome ?? sede?.indirizzo ?? sede?.nome, quartiere: info?.quartiere, disponibilita }
+  }, [dati, sede])
+  const giorni = useMemo(() => studio.disponibilita?.giorni ?? [], [studio])
+  const [giorno, setGiorno] = useState(() => giorni[0]?.data ?? null)
   const [ora, setOra] = useState(null)
   const [invio, setInvio] = useState(false)
   const [errore, setErrore] = useState(null)
-
-  const studio = studi.find((s) => s.id === studioId)
-  const giorni = useMemo(() => studio?.disponibilita?.giorni ?? [], [studio])
   const orari = useMemo(() => giorni.find((g) => g.data === giorno)?.orari ?? [], [giorni, giorno])
 
-  // Un solo studio con posti: è già scelto
+  // Dopo un ricaricamento (orario appena preso) il giorno scelto potrebbe non esserci più
   useEffect(() => {
-    if (!studioId && studi.length === 1) {
-      setStudioId(studi[0].id)
-      setGiorno(studi[0].disponibilita.giorni[0].data)
-    }
-  }, [studi, studioId])
-
-  const scegliStudio = (id) => {
-    setStudioId(id)
-    setGiorno(studi.find((s) => s.id === id)?.disponibilita?.giorni?.[0]?.data ?? null)
-    setOra(null)
-    setErrore(null)
-  }
+    if (!giorni.some((g) => g.data === giorno)) setGiorno(giorni[0]?.data ?? null)
+  }, [giorni, giorno])
 
   const prenota = async () => {
-    if (!studio || !giorno || !ora || invio) return
+    if (!giorno || !ora || invio) return
     setInvio(true)
     setErrore(null)
     try {
@@ -351,7 +337,7 @@ function Calendario({ codici, dati, onRicarica, onPrenotata }) {
     }
   }
 
-  if (!dati.osteopata || !studi.length) {
+  if (!dati.osteopata || !sede || !giorni.length) {
     return (
       <Motion.section className="mx-pv" {...fade(0.5)}>
         <p className="mx-pv__empty">
@@ -372,38 +358,28 @@ function Calendario({ codici, dati, onRicarica, onPrenotata }) {
           <CalendarClock size={14} aria-hidden="true" /> Una visita da un'ora
         </p>
         <h2 className="mx-pv__title" id="mx-pp-title">
-          Scegli giorno e ora con <span className="mx-accent">{tuoOsteopata(dati.osteopata)}</span>
+          Scegli <span className="mx-accent">giorno e ora</span>
         </h2>
       </div>
 
-      <p className="mx-pv__step">
-        <span>1</span> Scegli lo studio
-      </p>
-      <div className="mx-pv__studi" role="radiogroup" aria-label="Studio">
-        {studi.map((s) => {
-          const primo = s.disponibilita.giorni[0]
-          return (
-            <div key={s.id} className={`mx-pv__studio ${studioId === s.id ? 'is-on' : ''}`}>
-              <button type="button" role="radio" aria-checked={studioId === s.id} className="mx-pv__studio-btn" onClick={() => scegliStudio(s.id)}>
-                <span className="mx-pv__radio" aria-hidden="true">
-                  <Check size={14} strokeWidth={3.4} />
-                </span>
-                <span className="mx-pv__studio-q">{s.quartiere}</span>
-                <span className="mx-pv__studio-via">{s.nome}</span>
-                <span className="mx-pv__studio-primo">
-                  Primo posto:{' '}
-                  <strong>
-                    {fmtGiorno.format(comeData(primo.data))} {comeData(primo.data).getDate()}, {primo.orari[0]}
-                  </strong>
-                </span>
-              </button>
-            </div>
-          )
-        })}
+      {/* Osteopata e studio già fissati: il paziente non li cambia */}
+      <div className="mx-pp__fissi">
+        <p>
+          <UserRound size={18} aria-hidden="true" />
+          <span>
+            Con {tuoOsteopata(dati.osteopata)}
+          </span>
+        </p>
+        <p>
+          <MapPin size={18} aria-hidden="true" />
+          <span>
+            {studio.nome}, Torino {studio.quartiere && <small>({studio.quartiere})</small>}
+          </span>
+        </p>
       </div>
 
       <AnimatePresence initial={false}>
-        {studio && (
+        {giorni.length > 0 && (
           <Motion.div
             key="calendario"
             className="mx-pv__cal"
@@ -413,7 +389,7 @@ function Calendario({ codici, dati, onRicarica, onPrenotata }) {
             transition={{ duration: 0.5, ease: EASE }}
           >
             <p className="mx-pv__step">
-              <span>2</span> Scegli il giorno
+              <span>1</span> Scegli il giorno
             </p>
             <div className="mx-pv__days" role="radiogroup" aria-label="Giorno">
               {giorni.map((g) => {
@@ -441,7 +417,7 @@ function Calendario({ codici, dati, onRicarica, onPrenotata }) {
             </div>
 
             <p className="mx-pv__step">
-              <span>3</span> Scegli l'ora
+              <span>2</span> Scegli l'ora
             </p>
             <div className="mx-pv__fasce">
               {FASCE.map((f) => {
@@ -480,7 +456,7 @@ function Calendario({ codici, dati, onRicarica, onPrenotata }) {
 
       <div className="mx-pv__confirm">
         <p className="mx-pv__summary" aria-live="polite">
-          {studio && giorno && ora ? (
+          {giorno && ora ? (
             <>
               <strong>
                 {prima(dataLunga(giorno))}, ore {ora}
@@ -490,10 +466,10 @@ function Calendario({ codici, dati, onRicarica, onPrenotata }) {
               </span>
             </>
           ) : (
-            <span>{!studio ? 'Scegli lo studio per vedere i posti liberi.' : 'Scegli giorno e ora.'}</span>
+            <span>Scegli giorno e ora.</span>
           )}
         </p>
-        <button type="button" className="mx-pv__cta" disabled={!studio || !giorno || !ora || invio} onClick={prenota}>
+        <button type="button" className="mx-pv__cta" disabled={!giorno || !ora || invio} onClick={prenota}>
           {invio ? (
             <>
               <Loader2 className="mx-pv__spin" size={20} aria-hidden="true" /> Sto prenotando…
