@@ -16,6 +16,10 @@
         "destination": "/privacy-policy-hq.html"
       },
       {
+        "source": "/mobilitas-hq",
+        "destination": "/mobilitas-hq.html"
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }

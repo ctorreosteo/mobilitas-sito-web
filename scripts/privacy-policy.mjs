@@ -7,6 +7,8 @@
 //   con il link a iubenda al posto del testo (avviso nel log della build).
 // - dist/privacy-policy-hq.html → /privacy-policy-hq: l'informativa dell'app Mobilitas HQ (il gestionale) per chi le
 //   collega un account Google, come la chiede Google nella schermata di consenso OAuth.
+// - dist/mobilitas-hq.html → /mobilitas-hq: la home page pubblica dell'app per Google (cos'è, a cosa serve, link
+//   all'informativa): quella vera, hq.studiomobilitas.it, è la pagina di accesso e Google non la accetta.
 
 import { writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -50,7 +52,7 @@ const INFORMATIVA_HQ = `
 <p><strong>Ultimo aggiornamento:</strong> 25 novembre 2026</p>
 
 <h2 id="app">L’app</h2>
-<p><strong>Mobilitas HQ</strong> (<a href="https://hq.studiomobilitas.it/">hq.studiomobilitas.it</a>) è il gestionale interno di Studio Mobilitas. Lo usa solo il personale dello studio, ognuno con un account creato dallo studio: non è un servizio aperto al pubblico. Fra le sue funzioni c’è la gestione dei canali YouTube dello studio e dei suoi collaboratori, per la quale l’app chiede l’accesso a un account Google con la schermata di consenso di Google.</p>
+<p><strong>Mobilitas HQ</strong> (<a href="/mobilitas-hq">presentazione dell’app</a>, accesso da <a href="https://hq.studiomobilitas.it/">hq.studiomobilitas.it</a>) è il gestionale interno di Studio Mobilitas. Lo usa solo il personale dello studio, ognuno con un account creato dallo studio: non è un servizio aperto al pubblico. Fra le sue funzioni c’è la gestione dei canali YouTube dello studio e dei suoi collaboratori, per la quale l’app chiede l’accesso a un account Google con la schermata di consenso di Google.</p>
 <p>Questa informativa riguarda i dati dell’account Google e del canale YouTube che arrivano all’app con quel consenso. Per gli altri trattamenti dello studio vale l’${'<a href="/privacy-policy">informativa generale di Studio Mobilitas</a>'}.</p>
 
 <h2 id="titolare">Titolare del trattamento</h2>
@@ -178,4 +180,35 @@ await writeFile(dist('privacy-policy-hq.html'), pagina({
   corpo: INFORMATIVA_HQ,
 }))
 
-console.log('[privacy-policy] dist/privacy-policy.html e dist/privacy-policy-hq.html generate')
+const HOME_HQ = `
+<p><strong>Mobilitas HQ</strong> è il gestionale interno di <a href="/">Studio Mobilitas</a>, studio osteopatico di Torino (OsteoTouch S.r.l.). Lo usano solo le persone dello studio, ognuna con un account creato dallo studio: non è un servizio aperto al pubblico e non ci si registra.</p>
+
+<h2>A cosa serve</h2>
+<ul>
+  <li>organizzare il lavoro dello studio: agenda delle visite, pazienti, segreteria, compiti e formazione del team;</li>
+  <li>seguire la comunicazione dello studio: messaggi, email, pagine social e canali YouTube.</li>
+</ul>
+
+<h2>Uso dei dati di Google e YouTube</h2>
+<p>Dal gestionale chi lavora alla comunicazione può collegare un canale YouTube dello studio o di un suo collaboratore, con il consenso del proprietario del canale dato sulla schermata di Google. L’app lo usa per:</p>
+<ul>
+  <li>mostrare statistiche del canale e dei video (YouTube Analytics), video e commenti;</li>
+  <li>modificare titoli, descrizioni e visibilità dei video e caricare i video del piano editoriale;</li>
+  <li>rispondere ai commenti e moderarli;</li>
+  <li>preparare con l’intelligenza artificiale analisi e bozze di testi, che una persona rivede prima di pubblicarle.</li>
+</ul>
+<p>Il canale lo vedono solo il suo proprietario e i colleghi a cui dà una delega. I dati non si usano per pubblicità e non si vendono. Tutti i dettagli sono nell’<a href="/privacy-policy-hq">informativa privacy dell’app Mobilitas HQ</a>.</p>
+
+<h2>Accesso</h2>
+<p>Il personale dello studio entra da <a href="https://hq.studiomobilitas.it/">hq.studiomobilitas.it</a>. Per informazioni: ${MAIL}.</p>`
+
+await writeFile(dist('mobilitas-hq.html'), pagina({
+  titolo: 'Mobilitas HQ, il gestionale di Studio Mobilitas',
+  descrizione: 'Mobilitas HQ è il gestionale interno di Studio Mobilitas: a cosa serve, come usa i dati di Google e YouTube, informativa privacy.',
+  percorso: '/mobilitas-hq',
+  h1: 'Mobilitas HQ',
+  intro: '<p>Il gestionale interno di Studio Mobilitas.</p>',
+  corpo: HOME_HQ,
+}))
+
+console.log('[privacy-policy] dist/privacy-policy.html, dist/privacy-policy-hq.html e dist/mobilitas-hq.html generate')
