@@ -12,6 +12,10 @@
         "destination": "/privacy-policy.html"
       },
       {
+        "source": "/privacy-policy-hq",
+        "destination": "/privacy-policy-hq.html"
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }
