@@ -3,7 +3,7 @@ import { ArrowLeft, FlaskConical, Lock } from 'lucide-react'
 import '../../styles/pages/black-friday-2026.css'
 import '../../styles/pages/checkout.css'
 
-export const PRIVACY = 'https://www.iubenda.com/privacy-policy/67925714'
+export const PRIVACY = '/privacy-policy'
 
 // Cornice comune di pagamento e conferma del Black Friday: sfondo con gli aloni, intestazione col logo, striscia di
 // prova (ambiente SANDBOX o SIMULATO), piè di pagina. Stile in styles/pages/checkout.css (prefisso ckx-).

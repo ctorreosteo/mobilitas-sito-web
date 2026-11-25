@@ -107,7 +107,7 @@ const LeadFormSheet = ({
             />
             <span>
               Accetto la{' '}
-              <a href="https://www.iubenda.com/privacy-policy/67925714" target="_blank" rel="noopener noreferrer" className="mx-lsh__link">
+              <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="mx-lsh__link">
                 privacy policy
               </a> e autorizzo il trattamento dei miei dati personali
             </span>

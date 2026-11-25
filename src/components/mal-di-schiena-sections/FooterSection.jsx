@@ -36,7 +36,7 @@ export default function FooterSection() {
               <li><FileText size={18} /><span>P.IVA: 13020400019</span></li>
               <li>
                 <Shield size={18} />
-                <a href="https://www.iubenda.com/privacy-policy/67925714" target="_blank" rel="noopener noreferrer">
+                <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">
                   Privacy Policy
                 </a>
               </li>

@@ -59,7 +59,7 @@ export default function FooterSection() {
               <div className="flex items-center space-x-3">
                 <Shield className="w-5 h-5 text-green" />
                 <a 
-                  href="https://www.iubenda.com/privacy-policy/67925714" 
+                  href="/privacy-policy" 
                   target="_blank" 
                   rel="noopener noreferrer"
                   className="text-cream hover:text-green transition-colors duration-300"

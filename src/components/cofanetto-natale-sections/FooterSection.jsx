@@ -31,7 +31,7 @@ export default function FooterSection() {
             <h4 className="mx-xmas-foot__h">Informazioni</h4>
             <ul className="mx-xmas-foot__list">
               <li><FileText size={18} /><span>P.IVA: 13020400019</span></li>
-              <li><Shield size={18} /><a href="https://www.iubenda.com/privacy-policy/67925714" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
+              <li><Shield size={18} /><a href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
               <li><Shield size={18} /><a href="https://www.iubenda.com/privacy-policy/67925714/cookie-policy" target="_blank" rel="noopener noreferrer">Cookie Policy</a></li>
             </ul>
             <h5 className="mx-xmas-foot__h mx-xmas-foot__h--social">Seguici</h5>

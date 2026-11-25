@@ -10,7 +10,7 @@ import { ORARI, costruisciRichiesta, inviaRichiesta } from './invito'
 // invito: la risposta del gestionale con valido = true, oppure null (nessun invito: la richiesta parte lo stesso).
 
 const EMPTY_FORM = { nome: '', cognome: '', cellulare: '', orarioChiamata: '', privacy: false }
-const PRIVACY_URL = 'https://www.iubenda.com/privacy-policy/67925714'
+const PRIVACY_URL = '/privacy-policy'
 
 export default function RichiestaInvito({ isOpen, onClose, invito }) {
   const navigate = useNavigate()

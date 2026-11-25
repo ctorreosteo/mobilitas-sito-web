@@ -168,7 +168,7 @@ export default function GpadelInfortuniPopup({ isOpen, onClose }) {
             />
             <span>
               Accetto la{' '}
-              <a href="https://www.iubenda.com/privacy-policy/67925714" target="_blank" rel="noopener noreferrer">
+              <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">
                 privacy policy
               </a>{' '}
               e autorizzo il trattamento dei miei dati personali

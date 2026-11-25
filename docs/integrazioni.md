@@ -132,6 +132,6 @@ Gli script sono in `index.html`.
 | Stripe Payment Links | Pagamento di `/mal-di-schiena` | `mal-di-schiena-sections/OfferSection.jsx` |
 | PayPal | Pagamento di `/black-friday-2026/pagamento`: carta, PayPal, 3 rate | `components/checkout/` |
 | OpenFreeMap | Tile della mappa | `studi-map/mapStyle.js` |
-| Iubenda | Privacy e cookie policy | Footer e form |
+| Iubenda | Testo dell'informativa privacy (letto da `https://www.iubenda.com/api/privacy-policy/67925714/no-markup` nella pagina `/privacy-policy`, ripulito da script e stili) e cookie policy (link diretto) | Footer, form e checkout puntano a `/privacy-policy` |
 | WhatsApp | Contatto, numero +39 351 819 8457 | Footer, header, FAB, conferma |
 | Google Fonts | Montserrat | `index.html`, `index.css` |

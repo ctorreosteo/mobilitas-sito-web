@@ -143,7 +143,7 @@ const ORARI = [
 
 const EMPTY_FORM = { nome: '', cognome: '', cellulare: '', orarioChiamata: '', privacy: false }
 
-const PRIVACY_URL = 'https://www.iubenda.com/privacy-policy/67925714'
+const PRIVACY_URL = '/privacy-policy'
 
 export default function BookingPopup({ isOpen, onClose, packageType, pageContext, ctaType }) {
   const navigate = useNavigate()

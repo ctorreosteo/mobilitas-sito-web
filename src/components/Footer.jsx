@@ -204,7 +204,7 @@ export default function Footer({ hideCta = false, ctaEvent, essenziale = false }
         <div className="mx-footer__wrap mx-footer__bottom-row">
           <p>© {year} Studio Mobilitas · P.IVA 13020400019</p>
           <div className="mx-footer__legal">
-            <a href="https://www.iubenda.com/privacy-policy/67925714" target="_blank" rel="noopener noreferrer">
+            <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">
               Privacy Policy
             </a>
             <a href="https://www.iubenda.com/privacy-policy/67925714/cookie-policy" target="_blank" rel="noopener noreferrer">

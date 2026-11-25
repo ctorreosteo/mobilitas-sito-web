@@ -34,6 +34,7 @@ Tutte con `Layout`.
 | `/partnership/edenred` | `partnership/Edenred` | |
 | `/partnership/allianz` | `partnership/Allianz` | |
 | `/supporto-app` | `SupportoApp` | App Mobilitas Academy |
+| `/privacy-policy` | `PrivacyPolicy` | Informativa dello studio: il testo di iubenda letto dalla sua API e mostrato con la grafica del sito, più la sezione «Dati di Google e YouTube nel gestionale» (`#google-youtube`), che Google chiede per il collegamento dei canali YouTube. È il link «Privacy» di footer, form e checkout |
 | `/privacy-policy-applicazione` | `PrivacyPolicyApplicazione` | App Mobilitas Academy |
 | `/login` | `../Login` | Finta, vedi [problemi noti](architettura.md#problemi-noti) |
 
