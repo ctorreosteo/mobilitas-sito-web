@@ -34,7 +34,7 @@ Tutte con `Layout`.
 | `/partnership/edenred` | `partnership/Edenred` | |
 | `/partnership/allianz` | `partnership/Allianz` | |
 | `/supporto-app` | `SupportoApp` | App Mobilitas Academy |
-| `/privacy-policy` | `PrivacyPolicy` | Informativa dello studio: il testo di iubenda letto dalla sua API e mostrato con la grafica del sito, più la sezione «Dati di Google e YouTube nel gestionale» (`#google-youtube`), che Google chiede per il collegamento dei canali YouTube. È il link «Privacy» di footer, form e checkout |
+| `/privacy-policy` | `dist/privacy-policy.html`, generata da `scripts/privacy-policy.mjs` | **Pagina HTML statica, fuori dalla SPA**: la crea la build (`npm run build`) e Firebase la serve con una rewrite in `firebase.json`, prima di quella della SPA, così il testo si legge anche senza JavaScript (i controlli di Google sull'app OAuth del gestionale vedevano la home). Contiene l'informativa di iubenda, letta dalla sua API a ogni build e ripulita da script e stili (se iubenda non risponde, un link a iubenda e un avviso nel log della build), e la sezione «Dati di Google e YouTube nel gestionale» (`#google-youtube`). Con `npm run dev` non esiste: si prova con `npm run build` e il file. È il link «Privacy» di footer, form e checkout |
 | `/privacy-policy-applicazione` | `PrivacyPolicyApplicazione` | App Mobilitas Academy |
 | `/login` | `../Login` | Finta, vedi [problemi noti](architettura.md#problemi-noti) |
 

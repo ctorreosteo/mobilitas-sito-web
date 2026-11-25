@@ -31,7 +31,7 @@ Il sito è su `http://localhost:5173`. Senza gestionale locale su `localhost:808
 | Comando | Azione |
 |---------|--------|
 | `npm run dev` | Server di sviluppo |
-| `npm run build` | Build in `dist/` |
+| `npm run build` | Build in `dist/`, poi `scripts/privacy-policy.mjs` genera `dist/privacy-policy.html` (informativa da iubenda) |
 | `npm run preview` | Serve la build |
 | `npm run lint` | ESLint |
 | `npm run deploy` | Build e pubblicazione |
