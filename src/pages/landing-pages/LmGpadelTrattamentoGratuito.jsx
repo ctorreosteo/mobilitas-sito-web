@@ -1,11 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  Activity,
   ArrowRight,
-  BatteryCharging,
   CalendarCheck,
+  CalendarClock,
   CalendarX,
   Check,
   Gift,
@@ -13,21 +12,19 @@ import {
   MessageCircle,
   Plus,
   Ticket,
-  UserRound,
-  Zap,
 } from 'lucide-react'
 import PageShell from '../../components/site/PageShell'
 import { useSeoOfferta, due } from '../../components/black-friday/offerta'
-import VoucherOmaggio from '../../components/gpadel-trattamento-gratuito/VoucherOmaggio'
+import CardVoucher from '../../components/gpadel-trattamento-gratuito/CardVoucher'
+import PassiVoucher from '../../components/gpadel-passi/PassiVoucher'
 import {
   CONDIZIONI,
+  ENTRO,
   PAGINA,
   PAGINA_ATTIVA,
   SLUG,
   TELEFONO,
   VALORE,
-  pulisciCodiceVoucher,
-  salvaCodice,
   waLink,
 } from '../../components/gpadel-trattamento-gratuito/offerta'
 import '../../styles/pages/black-friday-2026.css'
@@ -35,10 +32,11 @@ import '../../styles/pages/gpadel-over60.css'
 import '../../styles/pages/gpadel-trattamento-gratuito.css'
 
 // Landing /lm-gpadel-trattamento-gratuito: il voucher «Trattamento gratuito» Mobilitas × GPADEL. Ci si arriva dal QR
-// del voucher, che diamo in occasioni diverse (premio del torneo, lotteria, …): la pagina non dice mai perché l'hai
-// ricevuto, parla solo del voucher. Obiettivo: attivarlo e prenotare da soli il trattamento, senza segreteria.
-// Tutti i bottoni portano a /lm-gpadel-trattamento-gratuito/attiva (codice del voucher e dati), poi la conferma apre il
-// calendario. Se il QR porta anche il codice (?codice=XXXX) lo teniamo per la scheda e l'attivazione lo trova scritto.
+// delle due card del Master Finale Over 60: «Campione.» per la coppia che vince il torneo, «Hai vinto!» per il
+// vincitore della lotteria. L'apertura le mostra tutte e due, vere, così ognuno riconosce la sua (Riccardo,
+// 05/12/2026). Obiettivo: attivarlo e prenotare da soli il trattamento, senza segreteria.
+// Tutti i bottoni portano a /lm-gpadel-trattamento-gratuito/attiva (i dati della persona, niente codice), poi la
+// conferma apre il calendario. Da attivare e prenotare entro il 31/12/2026 (ENTRO in offerta.js).
 // Gemella del Welcome Pack (/lm-gpadel-over60): stessa struttura e stessa grafica (classi bfx- del Black Friday, g60-
 // del Welcome Pack), pezzi propri in gpadel-trattamento-gratuito.css (prefisso gtg-). Dati in
 // components/gpadel-trattamento-gratuito/offerta.js.
@@ -54,52 +52,51 @@ const SEO = {
   ogImageAlt: 'Trattamento osteopatico della spalla nello studio Mobilitas di Torino',
 }
 
-// Foto dei nostri osteopati tra i campi GPADEL (le stesse di /partnership/gpadel e del Welcome Pack)
-const FOTO = {
-  campo: '/partnership/gpadel/web/gpadel2',
-  caviglia: '/partnership/gpadel/web/gpadel1',
-}
-
 const WHATSAPP = waLink('Ciao, ho il voucher Mobilitas × GPADEL per un trattamento gratuito e ho una domanda.')
 
 // ——— Contenuti ———
 
-// Dal campo allo studio: le tre zone che il padel carica di più, con parole da giocatore
-const BENEFICI = [
-  {
-    Icona: Zap,
-    titolo: 'Spalla e gomito',
-    testo: 'Smash, bandeja, volée: colpo dopo colpo spalla e gomito si caricano. Li rimettiamo in movimento prima che il fastidio diventi dolore.',
-  },
-  {
-    Icona: Activity,
-    titolo: 'Schiena e ginocchia',
-    testo: 'Scatti, rotazioni e cambi di direzione: lavoriamo perché schiena, anche e ginocchia si muovano bene insieme.',
-  },
-  {
-    Icona: BatteryCharging,
-    titolo: 'Recupero',
-    testo: 'Dopo una partita intensa o un torneo il corpo chiede tempo per ripartire. Il trattamento ti aiuta a recuperare meglio.',
-  },
-]
-
-// Attivalo in 3 passi, come sul Welcome Pack. Il primo l'hai già fatto inquadrando il QR.
+// Attivalo in 3 passi (PassiVoucher): un'azione per riga, con le parole dei bottoni veri. Il primo l'hai già fatto
+// inquadrando il QR.
 const PASSI = [
-  { titolo: 'Inquadra il QR code', testo: 'Fatto: sei sulla pagina del tuo voucher.', fatto: true },
+  {
+    titolo: 'Inquadra il QR code',
+    testo: 'Fatto! Sei sulla pagina del tuo voucher.',
+    fatto: true,
+    visuale: { tipo: 'qr' },
+  },
   {
     titolo: 'Attiva il voucher',
-    testo: 'Scrivi il codice che trovi sul voucher e i tuoi dati. Un minuto, senza carta né PayPal.',
+    azioni: [
+      'Tocca il bottone verde «Attiva il mio trattamento»',
+      'Scrivi i tuoi dati: nome, codice fiscale, email, cellulare e indirizzo',
+      'Tocca «Attiva il trattamento gratuito». Non paghi nulla',
+    ],
+    etichette: ['0€', 'Un minuto'],
+    visuale: { tipo: 'dati', bottone: 'Attiva il trattamento gratuito' },
   },
   {
     titolo: 'Prenota il trattamento',
-    testo: 'Subito dopo si apre il calendario: scegli tu studio, giorno e ora. Niente telefonate.',
+    azioni: [
+      'Subito dopo si apre il calendario',
+      'Scegli lo studio: Via Peyron 54 o Via Lamarmora 35',
+      'Scegli giorno e ora, poi tocca «Prenota il trattamento»',
+    ],
+    etichette: [`Entro il ${ENTRO}`, 'Il trattamento anche dopo'],
+    visuale: { tipo: 'calendario', bottone: 'Prenota il trattamento' },
   },
+]
+
+// E dopo? La conferma e il giorno in studio
+const DOPO = [
+  { Icona: CalendarCheck, titolo: 'Hai subito la conferma', testo: 'Giorno, ora e indirizzo compaiono sullo schermo, e li puoi salvare nel calendario del telefono.' },
+  { Icona: MapPin, titolo: 'Vieni in studio', testo: 'Il trattamento dura circa un’ora e non paghi nulla. Porta vestiti comodi.' },
 ]
 
 // Da sapere: le regole che contano di più, dette semplici (l'elenco completo è sotto, in piccolo)
 const REGOLE = [
   { Icona: Gift, t: 'Gratuito, davvero', b: 'Non paghi nulla, né online né in studio. Non ti chiediamo carta o PayPal.' },
-  { Icona: UserRound, t: 'Un voucher, una persona', b: 'Il codice vale una volta sola e il trattamento è a tuo nome.' },
+  { Icona: CalendarClock, t: 'Prenota entro il 31 dicembre', b: 'Attiva il voucher e prenota entro il 31/12/2026. Il trattamento può essere anche dopo.' },
   { Icona: CalendarX, t: 'Disdici 24 ore prima', b: 'Basta un messaggio su WhatsApp. Senza disdetta in tempo, la seduta è persa.' },
   { Icona: MapPin, t: 'Due studi a Torino', b: 'Via Peyron 54 (San Donato) o Via Lamarmora 35 (Crocetta): scegli tu.' },
 ]
@@ -125,11 +122,11 @@ const FAQ = [
     ),
   },
   {
-    question: <>Dove trovo il <strong>codice del voucher</strong>?</>,
+    question: <>Entro quando devo <strong>prenotare</strong>?</>,
     answer: (
       <>
-        È stampato sul voucher. Se non lo trovi o non funziona, scrivici su WhatsApp con una foto del voucher: lo
-        attiviamo noi.
+        Attiva il voucher e prenota il trattamento <strong>entro il {ENTRO}</strong>. Il giorno del trattamento può
+        essere anche dopo: conta che la prenotazione sia fatta entro il 31 dicembre.
       </>
     ),
   },
@@ -234,22 +231,6 @@ function OffertaDock({ visible }) {
   )
 }
 
-function Foto({ src, alt, className = '', sizes }) {
-  return (
-    <img
-      className={className}
-      src={`${src}-1600.jpg`}
-      srcSet={`${src}-900.jpg 600w, ${src}-1600.jpg 1066w`}
-      sizes={sizes}
-      alt={alt}
-      width="1066"
-      height="1600"
-      loading="lazy"
-      decoding="async"
-    />
-  )
-}
-
 const entra = (delay) => ({
   initial: { opacity: 0, transform: 'translateY(16px)' },
   animate: { opacity: 1, transform: 'translateY(0px)' },
@@ -284,51 +265,22 @@ function useRivela() {
   }, [])
 }
 
-// Da 1024px l'apertura mostra anche la foto (su telefono solo il voucher): così su telefono non si scarica
-function useDesktop() {
-  const query = '(min-width: 1024px)'
-  const [desktop, setDesktop] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(query).matches)
-  useEffect(() => {
-    const mq = window.matchMedia?.(query)
-    if (!mq) return undefined
-    const cambia = () => setDesktop(mq.matches)
-    mq.addEventListener('change', cambia)
-    return () => mq.removeEventListener('change', cambia)
-  }, [])
-  return desktop
-}
-
-// Il codice del voucher nel QR (?codice=XXXX): lo teniamo per la scheda e lo togliamo dalla barra degli indirizzi
-function useCodiceDalQr() {
-  const location = useLocation()
-  const navigate = useNavigate()
-  useEffect(() => {
-    const qs = new URLSearchParams(location.search)
-    if (!qs.has('codice')) return
-    salvaCodice(pulisciCodiceVoucher(qs.get('codice')))
-    qs.delete('codice')
-    const resto = qs.toString()
-    navigate(`${PAGINA}${resto ? `?${resto}` : ''}`, { replace: true })
-  }, [location.search, navigate])
-}
-
 // ——— Pagina ———
 
 export default function LmGpadelTrattamentoGratuito() {
   useSeoOfferta(SEO)
   useRivela()
-  useCodiceDalQr()
   const [openFaq, setOpenFaq] = useState(null)
   const [showDock, setShowDock] = useState(false)
   const heroCtaRef = useRef(null)
-  const desktop = useDesktop()
 
-  // Barra in basso su telefono: compare quando il bottone dell'apertura esce dallo schermo
+  // Barra in basso su telefono: c'è quando il bottone dell'apertura non si vede. Anche all'arrivo: con le due card
+  // il bottone sta sotto la prima schermata
   useEffect(() => {
     const el = heroCtaRef.current
     if (!el || typeof IntersectionObserver === 'undefined') return undefined
     const io = new IntersectionObserver(([entry]) => {
-      setShowDock(!entry.isIntersecting && entry.boundingClientRect.top < 0)
+      setShowDock(!entry.isIntersecting)
     })
     io.observe(el)
     return () => io.disconnect()
@@ -336,7 +288,7 @@ export default function LmGpadelTrattamentoGratuito() {
 
   return (
     <PageShell className={`bfx g60 gtg mx-pvl--${SLUG}`}>
-      {/* ——— Apertura: il voucher che hai in mano, sulla foto di un nostro trattamento al GPADEL ——— */}
+      {/* ——— Apertura: le due card che si possono avere in mano ——— */}
       <header className="bfx-hero gtg-hero">
         <div className="bfx-hero__bg g60-hero__bg" aria-hidden="true" />
         <div className="bfx-wrap bfx-hero__grid">
@@ -361,33 +313,17 @@ export default function LmGpadelTrattamentoGratuito() {
             </motion.span>
           </h1>
 
-          <div className="bfx-hero__stage g60-hero__stage">
-            {desktop && (
-              <motion.figure
-                className="g60-hero__photo"
-                initial={{ opacity: 0, transform: 'translateY(24px)' }}
-                animate={{ opacity: 1, transform: 'translateY(0px)' }}
-                transition={{ duration: 0.9, ease: [0.23, 1, 0.32, 1], delay: 0.1 }}
-              >
-                <img
-                  src={`${FOTO.campo}-1600.jpg`}
-                  srcSet={`${FOTO.campo}-900.jpg 600w, ${FOTO.campo}-1600.jpg 1066w`}
-                  sizes="34vw"
-                  alt="Un osteopata Mobilitas tratta un giocatore in un centro GPADEL"
-                  width="1066"
-                  height="1600"
-                  fetchPriority="high"
-                />
-              </motion.figure>
-            )}
-            <VoucherOmaggio
-              className="gtg-hero__voucher"
-              alt="Il tuo voucher Mobilitas × GPADEL: un trattamento osteopatico specifico gratuito, 0€ da pagare"
-            />
+          {/* Le due card vere: una per la coppia che ha vinto il torneo, una per il vincitore della lotteria */}
+          <div className="bfx-hero__stage g60-hero__stage gtg-hero__stage">
+            <div className="gtg-cards">
+              <CardVoucher tipo="vincitore" priorita ritardo={0.18} />
+              <CardVoucher tipo="lotteria" priorita ritardo={0.32} />
+            </div>
           </div>
 
           <motion.p className="bfx-lead bfx-hero__sub" {...entra(0.22)}>
-            Il voucher che hai ricevuto vale un trattamento osteopatico specifico, offerto da Mobilitas.{' '}
+            Hai vinto il torneo o l’estrazione della lotteria: il tuo voucher vale un trattamento osteopatico specifico,
+            offerto da Mobilitas.{' '}
             <strong>Lo attivi qui in un minuto e prenoti tu giorno e ora</strong>: non paghi nulla, né online né in studio.
           </motion.p>
 
@@ -395,9 +331,9 @@ export default function LmGpadelTrattamentoGratuito() {
             <OffertaCtas />
             <ul className="g60-hero__note">
               <li>
-                <Ticket size={18} aria-hidden="true" />
+                <CalendarClock size={18} aria-hidden="true" />
                 <span>
-                  Ti serve il <b>codice del voucher</b>
+                  Da prenotare entro il <b>31 dicembre</b>
                 </span>
               </li>
               <li>
@@ -409,71 +345,27 @@ export default function LmGpadelTrattamentoGratuito() {
         </div>
       </header>
 
-      {/* ——— Dal campo allo studio: GPADEL e le zone che il padel carica di più ——— */}
-      <section className="bfx-section g60-why" aria-labelledby="gtg-why-t" data-rivela="sezione">
-        <div className="bfx-wrap g60-why__grid">
-          <div className="g60-why__head" data-rivela="testa">
-            <h2 id="gtg-why-t" className="bfx-h bfx-h2">
-              Dal campo GPADEL <span className="is-green">allo studio</span>
-            </h2>
-            <p className="bfx-lead">
-              La collaborazione è nata da un’idea di Lorenzo Veglia, fondatore di GPADEL: portare l’osteopatia dentro i
-              suoi centri, 11 tra Torino e provincia. Da allora ci trovi <strong>tra i campi ad allenamenti e tornei</strong>.
-              Con il tuo voucher ci vediamo in studio: un’ora dedicata a te, per capire da dove nascono i fastidi e
-              lavorarci subito.
-            </p>
-          </div>
-
-          <figure className="g60-why__photo" data-rivela="sale">
-            <Foto src={FOTO.caviglia} alt="Un osteopata Mobilitas valuta la caviglia di un giocatore al GPADEL" sizes="(min-width: 1024px) 34vw, 100vw" />
-            <figcaption>
-              <b>Ci conosci già:</b> siamo tra i campi GPADEL ad allenamenti, tornei ed eventi.
-            </figcaption>
-          </figure>
-
-          <div className="g60-why__body">
-            <h3 className="bfx-h bfx-h3 g60-why__t">Per continuare a giocare come piace a te</h3>
-            <ul className="g60-why__list" data-rivela="lista">
-              {BENEFICI.map((x) => (
-                <li key={x.titolo}>
-                  <span className="g60-why__ico" aria-hidden="true">
-                    <x.Icona size={22} strokeWidth={2.2} />
-                  </span>
-                  <h4 className="bfx-h bfx-h4">{x.titolo}</h4>
-                  <p className="bfx-body">{x.testo}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* ——— Attivalo in 3 passi, poi le regole e le condizioni ——— */}
+      {/* ——— Attivalo in 3 passi (PassiVoucher), poi le regole e le condizioni ——— */}
       <section className="bfx-section bfx-deal g60-how" aria-labelledby="gtg-how-t" data-rivela="sezione">
         <div className="bfx-wrap">
-          <div className="bfx-deal__head" data-rivela="testa">
-            <h2 id="gtg-how-t" className="bfx-h bfx-h2">
-              Attivalo <span className="is-green">in 3 passi</span>
-            </h2>
-            <p className="bfx-lead">
-              <strong>Fai tutto da qui, in pochi minuti</strong>: attivi il voucher, scegli l’orario e ci vediamo in studio.
-            </p>
-          </div>
+          <PassiVoucher
+            id="gtg-how-t"
+            titolo={
+              <>
+                Attivalo <span className="is-green">in 3 passi</span>
+              </>
+            }
+            lead={
+              <>
+                <strong>Fai tutto dal telefono, in pochi minuti</strong>: nessuna telefonata e niente da pagare.
+              </>
+            }
+            passi={PASSI}
+            dopo={DOPO}
+          />
 
-          <div className="bfx-friend bfx-explain g60-explain" data-rivela="pannello">
-            <ol className="bfx-steps g60-steps" data-rivela="passi">
-              {PASSI.map((p, i) => (
-                <li key={p.titolo} className={p.fatto ? 'is-done' : undefined}>
-                  <span className="bfx-steps__n" aria-hidden="true">
-                    {p.fatto ? <Check size={20} strokeWidth={3} /> : due(i + 1)}
-                  </span>
-                  <h3 className="bfx-h bfx-h4">{p.titolo}</h3>
-                  <p className="bfx-body">{p.testo}</p>
-                </li>
-              ))}
-            </ol>
-
-            <div className="bfx-explain__steps g60-explain__rules">
+          <div className="bfx-friend bfx-explain g60-explain gtg-know" data-rivela="pannello">
+            <div>
               <h3 className="bfx-h bfx-h3 bfx-explain__t">Da sapere</h3>
               <ul className="bfx-rules" data-rivela="lista">
                 {REGOLE.map((x) => (

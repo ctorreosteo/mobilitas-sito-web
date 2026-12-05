@@ -2,25 +2,21 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  Activity,
   ArrowRight,
-  BatteryCharging,
+  CalendarCheck,
   CalendarClock,
-  CalendarDays,
   CalendarX,
-  Check,
   CreditCard,
   MapPin,
   MessageCircle,
   Plus,
   Ticket,
-  Trophy,
   UserRound,
-  Zap,
 } from 'lucide-react'
 import PageShell from '../../components/site/PageShell'
 import { useSeoOfferta, due } from '../../components/black-friday/offerta'
 import VoucherGpadel from '../../components/gpadel-over60/VoucherGpadel'
+import PassiVoucher from '../../components/gpadel-passi/PassiVoucher'
 import {
   CONDIZIONI,
   EVENTO,
@@ -44,8 +40,9 @@ import '../../styles/pages/gpadel-over60.css'
 // (Campionato Veterani Over 60, sabato 12/12/2026, GPADEL Torino Cenisia). Ci si arriva solo dal QR del voucher.
 // Obiettivo: pagare online e prenotare da soli la prima visita, senza passare dalla segreteria. Tutti i bottoni
 // portano a /lm-gpadel-over60/pagamento; dopo il pagamento la conferma apre il calendario della prima visita.
-// Pagina corta: apertura con il voucher · dal campo allo studio (GPADEL e i tre benefici) · attivalo in 3 passi (come
-// sul retro del voucher, con regole e condizioni) · prima di pagare (FAQ).
+// Pagina corta: apertura con il voucher · attivalo in 3 passi (come sul retro del voucher: ogni passaggio con la sua
+// mini schermata, componente PassiVoucher condiviso con il trattamento gratuito; poi regole e condizioni) · prima di
+// pagare (FAQ).
 // I testi seguono il voucher definitivo: «Paga online entro il 31.12.2026 · senza rate», «Attivalo in 3 passi»,
 // condizioni del retro parola per parola (dati in components/gpadel-over60/offerta.js). Nessuna scadenza per la prima
 // visita: i trattamenti si fanno entro 6 mesi dalla prima visita. Dopo il 31.12.2026 i bottoni portano a WhatsApp.
@@ -62,46 +59,56 @@ const SEO = {
   ogImageAlt: 'Trattamento osteopatico della spalla nello studio Mobilitas di Torino',
 }
 
-// Foto dei nostri osteopati tra i campi GPADEL (le stesse di /partnership/gpadel)
-const FOTO = {
-  campo: '/partnership/gpadel/web/gpadel2',
-  caviglia: '/partnership/gpadel/web/gpadel1',
-}
+// Foto di un nostro osteopata tra i campi GPADEL (la stessa di /partnership/gpadel), accanto al voucher da 1024px
+const FOTO_CAMPO = '/partnership/gpadel/web/gpadel2'
 
 const WHATSAPP = waLink(`Ciao, ho il voucher del ${EVENTO.nome} GPADEL e ho una domanda sui ${TRATTAMENTI} trattamenti.`)
 const WHATSAPP_SCADUTO = waLink(`Ciao, ho il voucher del ${EVENTO.nome} GPADEL ma il tempo per pagarlo è finito. Posso ancora fare qualcosa?`)
 
 // ——— Contenuti ———
 
-// Dal campo allo studio: le tre zone che il padel carica di più, con parole da giocatore (colpi, scatti, tornei)
-const BENEFICI = [
-  {
-    Icona: Zap,
-    titolo: 'Spalla e gomito',
-    testo: 'Smash, bandeja, volée: colpo dopo colpo spalla e gomito si caricano. Li rimettiamo in movimento prima che il fastidio diventi dolore.',
-  },
-  {
-    Icona: Activity,
-    titolo: 'Schiena e ginocchia',
-    testo: 'Scatti, rotazioni e cambi di direzione: lavoriamo perché schiena, anche e ginocchia si muovano bene insieme.',
-  },
-  {
-    Icona: BatteryCharging,
-    titolo: 'Recupero',
-    testo: 'Dopo un torneo il corpo ci mette di più a ripartire. Con i trattamenti recuperi meglio, partita dopo partita.',
-  },
-]
-
-// Attivalo in 3 passi: gli stessi del retro del voucher. Il primo l'hai già fatto inquadrando il QR.
+// Attivalo in 3 passi: gli stessi del retro del voucher, detti un tocco alla volta con le parole dei bottoni veri
+// (landing, pagamento, calendario). Il primo l'hai già fatto inquadrando il QR. Le mini schermate sono solo da guardare.
 const PASSI = [
-  { titolo: 'Inquadra il QR code', testo: 'Fatto: sei sulla pagina del tuo Welcome Pack.', fatto: true },
+  {
+    titolo: 'Inquadra il QR code',
+    testo: 'Fatto! Sei sulla pagina del tuo Welcome Pack.',
+    fatto: true,
+    visuale: { tipo: 'qr' },
+  },
   {
     titolo: `Paga online ${PREZZO_OFFERTA}€`,
-    testo: `In un’unica soluzione, senza rate, entro il ${PAGA_ENTRO}. Con carta o PayPal, in due minuti.`,
+    azioni: [
+      `Tocca il bottone verde «Sì, voglio i miei ${TRATTAMENTI} trattamenti»`,
+      'Scrivi i tuoi dati: nome, codice fiscale, email, cellulare e indirizzo. Poi tocca «Vai al pagamento»',
+      `Scegli carta o PayPal e paga ${PREZZO_OFFERTA}€, in un’unica soluzione`,
+    ],
+    etichette: [`Entro il ${PAGA_ENTRO}`, 'Senza rate'],
+    visuale: { tipo: 'paga', prezzo: PREZZO_OFFERTA, pieno: PREZZO_PIENO, bottone: `Paga ${PREZZO_OFFERTA}€ con carta` },
   },
   {
     titolo: 'Prenota la prima visita',
-    testo: `Online, subito dopo il pagamento: scegli tu studio, giorno e ora. Alla prima visita il tuo osteopata costruisce con te il piano dei ${TRATTAMENTI} trattamenti.`,
+    azioni: [
+      'Subito dopo il pagamento si apre il calendario',
+      'Scegli lo studio: Via Peyron 54 o Via Lamarmora 35',
+      'Scegli giorno e ora, poi tocca «Prenota la prima visita»',
+    ],
+    etichette: ['Scegli tu giorno e ora', 'Niente telefonate'],
+    visuale: { tipo: 'calendario', bottone: 'Prenota la prima visita' },
+  },
+]
+
+// E dopo? La conferma e la prima visita
+const DOPO = [
+  {
+    Icona: CalendarCheck,
+    titolo: 'Hai subito la conferma',
+    testo: 'Giorno, ora e indirizzo compaiono sullo schermo, e li puoi salvare nel calendario del telefono.',
+  },
+  {
+    Icona: MapPin,
+    titolo: 'Vieni alla prima visita',
+    testo: `Dura circa un’ora: il tuo osteopata costruisce con te il piano dei ${TRATTAMENTI} trattamenti. In studio non paghi nulla.`,
   },
 ]
 
@@ -267,46 +274,6 @@ function OffertaDock({ visible }) {
   )
 }
 
-function Foto({ src, alt, className = '', sizes }) {
-  return (
-    <img
-      className={className}
-      src={`${src}-1600.jpg`}
-      srcSet={`${src}-900.jpg 600w, ${src}-1600.jpg 1066w`}
-      sizes={sizes}
-      alt={alt}
-      width="1066"
-      height="1600"
-      loading="lazy"
-      decoding="async"
-    />
-  )
-}
-
-// Il torneo, come un biglietto: il dettaglio GPADEL che chi arriva dal QR riconosce
-function SchedaTorneo() {
-  return (
-    <div className="g60-event">
-      <div className="g60-event__top">
-        <img src="/partnership/gpadel/logo-gpadel.svg" alt="GPADEL" width="120" height="40" loading="lazy" />
-        <span className="g60-event__tag">
-          <Trophy size={14} aria-hidden="true" /> Il torneo
-        </span>
-      </div>
-      <p className="g60-event__name">{EVENTO.nome}</p>
-      <p className="g60-event__cup">{EVENTO.campionato}</p>
-      <ul className="g60-event__rows">
-        <li>
-          <CalendarDays size={16} aria-hidden="true" /> {EVENTO.data}
-        </li>
-        <li>
-          <MapPin size={16} aria-hidden="true" /> {EVENTO.luogo} · {EVENTO.indirizzo.replace(', Torino', '')}
-        </li>
-      </ul>
-    </div>
-  )
-}
-
 const entra = (delay) => ({
   initial: { opacity: 0, transform: 'translateY(16px)' },
   animate: { opacity: 1, transform: 'translateY(0px)' },
@@ -414,8 +381,8 @@ export default function LmGpadelOver60() {
                 transition={{ duration: 0.9, ease: [0.23, 1, 0.32, 1], delay: 0.1 }}
               >
                 <img
-                  src={`${FOTO.campo}-1600.jpg`}
-                  srcSet={`${FOTO.campo}-900.jpg 600w, ${FOTO.campo}-1600.jpg 1066w`}
+                  src={`${FOTO_CAMPO}-1600.jpg`}
+                  srcSet={`${FOTO_CAMPO}-900.jpg 600w, ${FOTO_CAMPO}-1600.jpg 1066w`}
                   sizes="34vw"
                   alt="Un osteopata Mobilitas tratta un giocatore in un centro GPADEL"
                   width="1066"
@@ -466,71 +433,35 @@ export default function LmGpadelOver60() {
         </div>
       </header>
 
-      {/* ——— Dal campo allo studio: GPADEL, il torneo e le zone che il padel carica di più ——— */}
-      <section className="bfx-section g60-why" aria-labelledby="g60-why-t" data-rivela="sezione">
-        <div className="bfx-wrap g60-why__grid">
-          <div className="g60-why__head" data-rivela="testa">
-            <h2 id="g60-why-t" className="bfx-h bfx-h2">
-              Dal campo GPADEL <span className="is-green">allo studio</span>
-            </h2>
-            <p className="bfx-lead">
-              La collaborazione è nata da un’idea di Lorenzo Veglia, fondatore di GPADEL: portare l’osteopatia dentro i
-              suoi centri, 11 tra Torino e provincia. Da allora ci trovi <strong>tra i campi ad allenamenti e tornei</strong>, fino al {EVENTO.nome}.
-              Con il Welcome Pack ci vediamo in studio, per lavorare con calma sulla causa dei fastidi.
-            </p>
-            <SchedaTorneo />
-          </div>
-
-          <figure className="g60-why__photo" data-rivela="sale">
-            <Foto src={FOTO.caviglia} alt="Un osteopata Mobilitas valuta la caviglia di un giocatore al GPADEL" sizes="(min-width: 1024px) 34vw, 100vw" />
-            <figcaption>
-              <b>Ci conosci già:</b> siamo tra i campi GPADEL ad allenamenti, tornei ed eventi.
-            </figcaption>
-          </figure>
-
-          <div className="g60-why__body">
-            <h3 className="bfx-h bfx-h3 g60-why__t">Per continuare a giocare come piace a te</h3>
-            <ul className="g60-why__list" data-rivela="lista">
-              {BENEFICI.map((x) => (
-                <li key={x.titolo}>
-                  <span className="g60-why__ico" aria-hidden="true">
-                    <x.Icona size={22} strokeWidth={2.2} />
-                  </span>
-                  <h4 className="bfx-h bfx-h4">{x.titolo}</h4>
-                  <p className="bfx-body">{x.testo}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* ——— Attivalo in 3 passi: come sul retro del voucher, poi le regole e le condizioni ——— */}
-      <section className="bfx-section bfx-deal g60-how" aria-labelledby="g60-how-t" data-rivela="sezione">
+      {/* ——— Attivalo in 3 passi: come sul retro del voucher, un passaggio alla volta; poi le regole e le condizioni ——— */}
+      <section
+        className="bfx-section bfx-deal g60-how"
+        {...(scaduto ? { 'aria-label': 'Da sapere' } : { 'aria-labelledby': 'g60-how-t' })}
+        data-rivela="sezione"
+      >
         <div className="bfx-wrap">
-          <div className="bfx-deal__head" data-rivela="testa">
-            <h2 id="g60-how-t" className="bfx-h bfx-h2">
-              Attivalo <span className="is-green">in 3 passi</span>
-            </h2>
-            <p className="bfx-lead">
-              Come sul retro del voucher: <strong>fai tutto da qui, in pochi minuti</strong>, senza telefonate.
-            </p>
-          </div>
+          {/* Dopo il 31.12.2026 non si paga più: via i passi (parlano del bottone verde, che è diventato WhatsApp).
+              Restano regole e condizioni, che servono a chi ha già pagato. */}
+          {scaduto ? null : (
+            <PassiVoucher
+              id="g60-how-t"
+              titolo={
+                <>
+                  Attivalo <span className="is-green">in 3 passi</span>
+                </>
+              }
+              lead={
+                <>
+                  Come sul retro del voucher: <strong>fai tutto dal telefono, in pochi minuti</strong>, senza telefonate.
+                </>
+              }
+              passi={PASSI}
+              dopo={DOPO}
+            />
+          )}
 
           <div className="bfx-friend bfx-explain g60-explain" data-rivela="pannello">
-            <ol className="bfx-steps g60-steps" data-rivela="passi">
-              {PASSI.map((p, i) => (
-                <li key={p.titolo} className={p.fatto ? 'is-done' : undefined}>
-                  <span className="bfx-steps__n" aria-hidden="true">
-                    {p.fatto ? <Check size={20} strokeWidth={3} /> : due(i + 1)}
-                  </span>
-                  <h3 className="bfx-h bfx-h4">{p.titolo}</h3>
-                  <p className="bfx-body">{p.testo}</p>
-                </li>
-              ))}
-            </ol>
-
-            <div className="bfx-explain__steps g60-explain__rules">
+            <div>
               <h3 className="bfx-h bfx-h3 bfx-explain__t">Da sapere</h3>
               <ul className="bfx-rules" data-rivela="lista">
                 {REGOLE.map((x) => (

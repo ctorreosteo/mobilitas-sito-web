@@ -209,16 +209,78 @@
   .gtg-hero .bfx-hero__l2 { color: var(--bfx-green); }
 }
 
-.gtg-hero__voucher { --w: min(calc(100vw - 2 * var(--bfx-gutter)), 440px); position: relative; z-index: 1; }
-
 @media (min-width: 1024px) {
   .gtg-hero .bfx-hero__l1,
   .gtg-hero .bfx-hero__l2 { font-size: clamp(3.6rem, 5.8vw, 6.2rem); }
-  .gtg-voucher.gtg-hero__voucher {
-    --w: clamp(380px, 30vw, 470px);
-    justify-self: start;
-    margin: calc(var(--w) * -0.42) 0 0 -4%;
-  }
+}
+
+/* ======================================================================
+   Apertura: le due card vere (CardVoucher), sfalsate una sotto l'altra, ognuna con sotto chi la riceve.
+   Niente sovrapposizioni: di tutte e due si legge tutto, così ognuno riconosce la sua
+   ====================================================================== */
+
+.gtg-cards {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 14px;
+  width: min(100%, 500px);
+}
+
+.gtg-card { width: 88%; margin: 0; }
+.gtg-card--lotteria { justify-self: end; }
+
+.gtg-card__face {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #002552;
+  box-shadow:
+    0 0 0 1px rgba(244, 244, 244, 0.14),
+    0 24px 48px -20px rgba(0, 0, 0, 0.75),
+    0 0 0 5px rgba(114, 250, 147, 0.06);
+}
+.gtg-card__face img { display: block; width: 100%; height: auto; }
+
+/* Un lampo di luce che attraversa la card ogni tanto: si muove il riflesso, mai l'immagine. Sfasato fra le due */
+.gtg-card__sweep {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.09) 49%, transparent 60%);
+  transform: translateX(-100%);
+  animation: gtg-lampo 8s ease-in-out 2.4s infinite;
+  pointer-events: none;
+}
+.gtg-card--lotteria .gtg-card__sweep { animation-delay: 3.4s; }
+
+@keyframes gtg-lampo {
+  0%, 70% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.gtg-card__cap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 9px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--bfx-text);
+}
+.gtg-card__cap svg { flex: none; color: var(--bfx-green); }
+.gtg-card--lotteria .gtg-card__cap { justify-content: flex-end; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gtg-card__sweep { animation: none; display: none; }
+}
+
+@media (min-width: 1024px) {
+  .gtg-hero__stage { align-self: center; }
+  .gtg-cards { width: 100%; gap: 18px; }
+  .gtg-card { width: 86%; }
+  .gtg-card__face { border-radius: 16px; }
+  .gtg-card__cap { font-size: 0.875rem; }
 }
 
 /* ======================================================================

@@ -14,6 +14,7 @@ import VoucherOmaggio from '../../components/gpadel-trattamento-gratuito/Voucher
 import {
   CHIAVE_ATTIVAZIONE,
   CHIAVE_ORDINE,
+  ENTRO,
   OFFERTA,
   PAGINA,
   PAGINA_ATTIVA,
@@ -59,14 +60,19 @@ const TESTI_CALENDARIO = {
       Scegli tu giorno e ora del tuo <span className="mx-accent">trattamento</span>
     </>
   ),
-  testo: <>È gratuito: scegli lo studio più comodo e l’orario che preferisci. Dura circa un’ora.</>,
+  testo: (
+    <>
+      È gratuito: scegli lo studio più comodo e l’orario che preferisci. Dura circa un’ora. Prenota entro il {ENTRO}:
+      il giorno del trattamento può essere anche dopo.
+    </>
+  ),
   prezzo: (
     <span className="mx-pv__price" aria-label={`Trattamento gratuito invece di ${VALORE} euro`}>
       <s>{VALORE}€</s>
       <span>0€</span>
     </span>
   ),
-  pieno: 'In questo studio le prossime tre settimane sono piene. Prova l’altro studio, oppure prenota più avanti dal link nell’email di conferma.',
+  pieno: `In questo studio le prossime tre settimane sono piene. Prova l’altro studio, oppure riprova nei prossimi giorni dal link nell’email di conferma (entro il ${ENTRO}).`,
   cta: 'Prenota il trattamento',
   sotto: 'In studio non paghi nulla: il trattamento è gratuito.',
   dopo: (
@@ -173,7 +179,7 @@ export default function ConfermaGpadelTrattamentoGratuito() {
       </Avviso>
     )
   } else if (pv.stato === 'chiusa') {
-    // Il motivo lo scrive il gestionale (es. voucher scaduto)
+    // Il motivo lo scrive il gestionale (es. non prenotato entro il 31/12/2026)
     calendario = (
       <Avviso titolo={pv.motivo || 'Da qui non si può più prenotare'} wa={`Ciao, ho il voucher Mobilitas × GPADEL${waOrdine} e vorrei prenotare il trattamento gratuito.`}>
         Scrivici su WhatsApp o chiamaci al {TELEFONO.testo}: ti troviamo noi un posto.
@@ -184,6 +190,7 @@ export default function ConfermaGpadelTrattamentoGratuito() {
   return (
     <CheckoutShell
       ambiente={attivazione?.ambiente}
+      prova="Ambiente di prova: l’attivazione non è reale."
       indietro={{ to: PAGINA, testo: 'Torna al voucher' }}
       className="g60 gtg"
       sicuro="Dati protetti"

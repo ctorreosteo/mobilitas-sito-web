@@ -42,6 +42,7 @@ Il sito è pronto (ramo `landing-gpadel-over60`) e usa già i nomi scritti qui: 
 | 5 | Richiesta `COMPLETED` con fonte GPADEL e lead magnet `GPADEL_225`, per le statistiche marketing | Nella `POST` della prima visita |
 | 6 | Email di conferma con il bottone «Prenota la prima visita», senza «la segreteria ti chiama» | `OrdineOnlineEmail` |
 | 7 | Stato della prima visita nella scheda dell'ordine | Pagina Ordini online |
+| 8 | PC1 trattata come prima visita, e `PC` nella legenda dei compensi | Cartella clinica, WhatsApp, statistiche, compensi |
 
 Sono tutti indispensabili. È facoltativo solo il promemoria automatico del punto 7.
 
@@ -260,6 +261,27 @@ La segreteria non chiama chi ha pagato.
 
 **Facoltativo, da decidere:** un promemoria automatico per chi ha pagato e dopo qualche giorno (per esempio 3) non ha ancora prenotato. È la stessa email, con lo stesso bottone. Il voucher non dà una scadenza alla prima visita, quindi senza promemoria qualcuno potrebbe pagare e non prenotare mai.
 
+## 8. PC1 è la prima visita
+
+Nel gestionale chi compra il Welcome Pack ha:
+- l'acquisto `PC`: 450€ − 225€ del codice `GPADELOVER60`, tutto anticipato, con il pagamento PayPal da 225€;
+- la prima visita **`PC1`**.
+
+`VisitaService.createVisita` ricalcola le sigle dell'acquisto (`SiglaVisitaService`), quindi le visite dopo saranno PC2…PC5. Le disdette non fanno avanzare il numero.
+
+Molte regole del gestionale però riconoscono la prima visita solo dalla sigla `FV`. Per un paziente nuovo che inizia da PC1 servono quattro cose:
+
+1. **Compensi.** `PC` non è in `legenda_compensi_osteopati`, quindi oggi le visite PC pagherebbero 0€ all'osteopata. Servono le righe di `PC` per ogni ruolo.
+   - **Da decidere** gli importi, totali del percorso che il gestionale divide per 5.
+   - Come riferimento a visita: FX 20–25€, PS 25–30€, PD 23–28€, a seconda del ruolo.
+2. **Cartella clinica.** Il modello della prima visita (`CC_TEMPLATE_FV`, anamnesi completa) si usa solo con `FV` (`CartellaClinicaService`). PC1 deve usare il modello della prima visita, anche quello pediatrico se serve.
+3. **WhatsApp di conferma.** `createVisita` manda il messaggio della prima visita solo per `FV` (`isVisitaFV`). PC1 deve ricevere quello della prima visita.
+4. **Statistiche marketing.**
+   - `RichiestaMarketingStatisticheCalculator.isFv` conta come prima visita solo `FV`. PC1 deve contare come prima visita della richiesta GPADEL, altrimenti nelle statistiche risulta un contatto senza visita.
+   - `createVisita(visita, richiestaId)` collega la visita alla richiesta solo se è `FV`. La POST del punto 4 deve impostare da sé `prima_visita_id` sulla richiesta.
+
+Proposta: una regola sola, «la prima visita di un acquisto `PC` vale come `FV`», nei punti 2, 3 e 4. Oppure, più in generale, «la prima visita di un paziente nuovo vale come `FV` qualunque sia l'acquisto»: servirebbe anche a chi è entrato con il Black Friday (PD1).
+
 ## Finché non è pronto
 
 Non dovrebbe succedere, se backend e sito escono nell'ordine giusto. Senza le API della prima visita la pagina di conferma scrive «Ti scriviamo noi su WhatsApp entro un giorno lavorativo» e rimanda a WhatsApp. È una rete di sicurezza per chi ha già pagato, ma contraddice la regola «solo online». In quel caso la segreteria deve controllare a mano gli ordini GPADEL e scrivere a chi ha pagato.
@@ -271,7 +293,8 @@ Non dovrebbe succedere, se backend e sito escono nell'ordine giusto. Senza le AP
 Gestionale locale con pagamento `SIMULATO`, sito su `localhost:5173`.
 
 - **Pagamento e prenotazione.** Paga da `/lm-gpadel-over60/pagamento`, poi prenota dalla conferma. Controlla:
-  - la visita sull'acquisto `PC` a 225€;
+  - la visita `PC1` sull'acquisto `PC` a 225€;
+  - per PC1: cartella clinica con il modello della prima visita, WhatsApp della prima visita, compenso dell'osteopata diverso da 0;
   - nessun FV da 49€;
   - la richiesta `COMPLETED` con fonte GPADEL e `GPADEL_225`.
 - **Link dell'email.** Apri `…/grazie?ordine=<token>` in un'altra finestra. Prova anche il 409, cioè due prenotazioni per lo stesso ordine.

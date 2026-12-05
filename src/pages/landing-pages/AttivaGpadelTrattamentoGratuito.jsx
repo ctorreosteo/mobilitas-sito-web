@@ -30,30 +30,32 @@ import VoucherOmaggio from '../../components/gpadel-trattamento-gratuito/Voucher
 import {
   CHIAVE_ATTIVAZIONE,
   CONDIZIONI,
+  ENTRO,
   OFFERTA,
   PAGINA,
   PAGINA_ATTIVA,
   PAGINA_GRAZIE,
   TELEFONO,
   VALORE,
-  codiceSalvato,
-  dimenticaCodice,
-  erroreCodiceVoucher,
-  pulisciCodiceVoucher,
   waLink,
 } from '../../components/gpadel-trattamento-gratuito/offerta'
 import '../../styles/pages/gpadel-over60.css'
 import '../../styles/pages/gpadel-trattamento-gratuito.css'
 
 // Attivazione del voucher «Trattamento gratuito» (/lm-gpadel-trattamento-gratuito/attiva): ci portano tutti i
-// bottoni della landing. Al posto del pagamento: il codice del voucher, i dati della persona (gli stessi, tutti
-// obbligatori, del pagamento del Welcome Pack: servono per creare il paziente) e il bottone «Attiva».
-// POST /api/sito/checkout/omaggi (checkoutApi.js, attivaOmaggio): il gestionale controlla il codice e il tetto, crea
+// bottoni della landing. Al posto del pagamento: i dati della persona (gli stessi, tutti obbligatori, del pagamento del
+// Welcome Pack: servono per creare il paziente) e il bottone «Attiva». Nessun codice: il voucher non ne ha (Riccardo,
+// 05/12/2026), il gestionale accetta al massimo 3 attivazioni, una per codice fiscale, entro il 31/12/2026.
+// POST /api/sito/checkout/omaggi (checkoutApi.js, attivaOmaggio): il gestionale controlla date e tetto, crea
 // l'ordine a 0€ già concluso, manda l'email e risponde col codice dell'ordine. Poi si va a /grazie, dove si prenota da
 // soli: alla prenotazione il gestionale crea paziente, acquisto VS a sconto totale e visita. Specifica: docs/gestionale/trattamento-gratuito-gpadel.md.
 // Il form ricalca components/checkout/CheckoutOfferta.jsx (stesse classi ckx-, stessi controlli di validazione.js),
 // senza i metodi di pagamento: se un giorno ci saranno altri voucher gratuiti, conviene farne un componente comune.
-// Finché il gestionale non ha l'offerta (404 e simili) la pagina non mostra il form ma rimanda a WhatsApp.
+// Finché il gestionale non ha l'offerta o l'attivazione (404 e simili, nella GET o nella POST) la pagina non mostra il
+// form ma rimanda a WhatsApp.
+// Il totale è sempre 0€ e lo decide la pagina, non l'importo che manda il gestionale: il voucher è gratis per
+// definizione. Se nel gestionale l'offerta ha un prezzo (configurata male), la striscia di prova lo dice; in produzione
+// non si vede, e la POST la rifiuta (docs/gestionale/trattamento-gratuito-gpadel.md, punto 2).
 // Al massimo 3 attivazioni: dopo, la pagina spiega che l'offerta è esaurita (Esaurita, qui sotto).
 
 const PASSI = ['I tuoi dati', 'Attivazione', 'Trattamento']
@@ -62,13 +64,12 @@ const EASE = [0.16, 1, 0.3, 1]
 const SEO = {
   path: PAGINA_ATTIVA,
   title: 'Attiva il voucher · Trattamento gratuito Mobilitas × GPADEL | Mobilitas',
-  description: 'Attiva il tuo voucher Mobilitas × GPADEL con il codice stampato sopra e prenota subito il trattamento gratuito.',
+  description: 'Attiva il tuo voucher Mobilitas × GPADEL e prenota subito il trattamento gratuito, entro il 31 dicembre 2026.',
   ogImage: '/trattamenti/og/spalla_scapola-decubito-laterale_05_orizzontale.jpg',
   ogImageAlt: 'Trattamento osteopatico della spalla nello studio Mobilitas di Torino',
 }
 
 const VUOTO = {
-  codiceVoucher: '',
   nome: '',
   cognome: '',
   codiceFiscale: '',
@@ -81,22 +82,13 @@ const VUOTO = {
   consensoPrivacy: false,
 }
 
-// I campi in quattro gruppi, nell'ordine in cui si compilano: prima il voucher
+// I campi in tre gruppi, nell'ordine in cui si compilano
 const GRUPPI = [
-  { id: 'voucher', titolo: 'Il tuo voucher', icona: Ticket, campi: ['codiceVoucher'] },
   { id: 'chi', titolo: 'Chi sei', icona: UserRound, campi: ['nome', 'cognome', 'codiceFiscale'] },
   { id: 'contatti', titolo: 'Come ti contattiamo', icona: MessageCircle, campi: ['email', 'cellulare'] },
   { id: 'residenza', titolo: 'Dove abiti', icona: Home, campi: ['indirizzo', 'cap', 'citta', 'nazione'] },
 ]
 const CAMPI = [...GRUPPI.flatMap((g) => g.campi), 'consensoPrivacy']
-
-// Gli stessi controlli del pagamento, più il codice del voucher
-function erroriDi(c) {
-  const e = errori(c)
-  const codice = erroreCodiceVoucher(c.codiceVoucher)
-  if (codice) e.codiceVoucher = codice
-  return e
-}
 
 const entra = (delay = 0) => ({
   initial: { opacity: 0, y: 18 },
@@ -121,8 +113,21 @@ function Campo({ id, label, errore, hint, valido, className = '', children }) {
   )
 }
 
-function Riepilogo({ offerta }) {
-  const importo = Number(offerta?.importo ?? 0)
+// Quanto si paga: niente, sempre
+const DA_PAGARE = 0
+const POST_ASSENTE = [401, 403, 404, 405]
+
+// La striscia in cima, solo nelle prove (gestionale locale o sandbox): mai «pagamento», e l'avviso se nel gestionale
+// l'offerta non è a 0€
+function testoProva(offerta) {
+  const importo = Number(offerta?.importo)
+  const base = 'Ambiente di prova: l’attivazione non è reale.'
+  return Number.isFinite(importo) && importo !== 0
+    ? `${base} Attenzione: nel gestionale questa offerta costa ${euro(importo)}, va messa a 0€.`
+    : base
+}
+
+function Riepilogo() {
   return (
     <aside className="ckx-sum" aria-label="Il tuo voucher">
       <div className="gtg-sum__card">
@@ -130,13 +135,13 @@ function Riepilogo({ offerta }) {
       </div>
       <div className="ckx-sum__head">
         <p className="ckx-eyebrow">Il tuo voucher</p>
-        <span className="ckx-save">Risparmi {euro(VALORE - importo)}</span>
+        <span className="ckx-save">Risparmi {euro(VALORE)}</span>
       </div>
       <h2 className="ckx-sum__title">Trattamento osteopatico gratuito</h2>
       <dl className="ckx-ledger">
         <div><dt>Trattamento osteopatico specifico<small>la tua prima visita, circa un’ora</small></dt><dd><s>{euro(VALORE)}</s></dd></div>
-        <div className="is-save"><dt>Voucher Mobilitas × GPADEL</dt><dd>−{euro(VALORE - importo)}</dd></div>
-        <div className="is-total"><dt>Totale<small>niente da pagare, né online né in studio</small></dt><dd>{euro(importo)}</dd></div>
+        <div className="is-save"><dt>Voucher Mobilitas × GPADEL</dt><dd>−{euro(VALORE)}</dd></div>
+        <div className="is-total"><dt>Totale<small>niente da pagare, né online né in studio</small></dt><dd>{euro(DA_PAGARE)}</dd></div>
       </dl>
       <div className="ckx-sum__more">
         <ul className="ckx-trust">
@@ -182,7 +187,7 @@ function Ripiego({ titolo, children, azione }) {
         {azione}
         <a
           className="ckx-pill"
-          href={waLink('Ciao, ho il voucher Mobilitas × GPADEL per un trattamento gratuito e vorrei attivarlo. Il codice è: ')}
+          href={waLink('Ciao, ho il voucher Mobilitas × GPADEL per un trattamento gratuito e vorrei attivarlo.')}
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -196,8 +201,8 @@ function Ripiego({ titolo, children, azione }) {
 // Voucher esauriti: il gestionale accetta al massimo 3 attivazioni (offerte_online.max_ordini = 3), cioè i tre premi
 // di oggi: la coppia che vince il Master Finale Over 60 e il vincitore della lotteria. Dalla quarta, GET /offerte
 // risponde esaurita (si vede subito, prima del form) e POST /omaggi 409 (se l'ultimo posto se ne va mentre si compila).
-// È l'unico testo che nomina torneo e lotteria: a chi arriva dopo spieghiamo perché non può più attivarlo (Riccardo,
-// 05/12/2026). Se un giorno lo stesso voucher sarà il premio di altre occasioni, questo testo va riscritto.
+// Il testo spiega a chi arriva dopo perché non può più attivarlo (Riccardo, 05/12/2026). Se un giorno lo stesso
+// voucher sarà il premio di altre occasioni, va riscritto.
 function Esaurita() {
   return (
     <section className="g60-wait" aria-live="polite">
@@ -211,7 +216,7 @@ function Esaurita() {
       <div className="ckx-ok-actions">
         <a
           className="ckx-pill"
-          href={waLink('Ciao, ho provato ad attivare il voucher Mobilitas × GPADEL per un trattamento gratuito, ma risulta esaurito. Il codice è: ')}
+          href={waLink('Ciao, ho provato ad attivare il voucher Mobilitas × GPADEL per un trattamento gratuito, ma risulta esaurito.')}
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -231,7 +236,7 @@ export default function AttivaGpadelTrattamentoGratuito() {
   const [offerta, setOfferta] = useState(null)
   const [statoOfferta, setStatoOfferta] = useState('carica') // carica | ok | manuale | errore
   const [giro, setGiro] = useState(0)
-  const [campi, setCampi] = useState(() => ({ ...VUOTO, codiceVoucher: codiceSalvato() }))
+  const [campi, setCampi] = useState(VUOTO)
   const [toccati, setToccati] = useState({})
   const [mostraTutti, setMostraTutti] = useState(false)
   const [invio, setInvio] = useState(false)
@@ -256,13 +261,13 @@ export default function AttivaGpadelTrattamentoGratuito() {
     }
   }, [giro])
 
-  const err = useMemo(() => erroriDi(campi), [campi])
+  const err = useMemo(() => errori(campi), [campi])
   const completi = Object.keys(err).length === 0
   const fatti = CAMPI.filter((k) => !err[k]).length
   const mostra = (k) => (mostraTutti || toccati[k] ? err[k] : undefined)
   const valido = (k) => !err[k] && String(campi[k]).trim() !== ''
 
-  const pulisci = { codiceFiscale: pulisciCodiceFiscale, codiceVoucher: pulisciCodiceVoucher }
+  const pulisci = { codiceFiscale: pulisciCodiceFiscale }
   const set = (k) => (e) => {
     const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value
     setCampi((c) => ({ ...c, [k]: pulisci[k] ? pulisci[k](v) : v }))
@@ -296,7 +301,7 @@ export default function AttivaGpadelTrattamentoGratuito() {
   const attiva = async () => {
     if (invio) return
     const c = campiRef.current
-    if (Object.keys(erroriDi(c)).length) {
+    if (Object.keys(errori(c)).length) {
       avanti()
       return
     }
@@ -305,7 +310,6 @@ export default function AttivaGpadelTrattamentoGratuito() {
     try {
       const r = await attivaOmaggio({
         offerta: OFFERTA,
-        codiceVoucher: c.codiceVoucher,
         nome: c.nome.trim(),
         cognome: c.cognome.trim(),
         codiceFiscale: c.codiceFiscale,
@@ -321,9 +325,14 @@ export default function AttivaGpadelTrattamentoGratuito() {
       // stato della navigazione (se lo storage è bloccato)
       const attivazione = { ...r, nome: r.nome || c.nome.trim(), email: r.email || c.email.trim() }
       salvaRicevuta(attivazione, CHIAVE_ATTIVAZIONE)
-      dimenticaCodice()
       navigate(PAGINA_GRAZIE, { state: { attivazione } })
     } catch (e) {
+      if (POST_ASSENTE.includes(e.stato)) {
+        // Il gestionale non ha ancora l'attivazione dei voucher gratuiti: come nella GET, si attiva su WhatsApp
+        setStatoOfferta('manuale')
+        window.scrollTo({ top: 0 })
+        return
+      }
       if (e.stato === 409) {
         // L'ultimo voucher è stato attivato da qualcun altro mentre si compilava: la pagina dell'offerta esaurita
         setOfferta((o) => ({ ...o, disponibile: false, esaurita: true }))
@@ -343,8 +352,8 @@ export default function AttivaGpadelTrattamentoGratuito() {
   const dock = pronta ? (
     <div className="ckx-dock">
       <span className="ckx-dock__sum">
-        <small>Totale</small>
-        <b>{euro(offerta.importo ?? 0)}</b>
+        <small>Da pagare</small>
+        <b>{euro(DA_PAGARE)}</b>
         <s>{euro(VALORE)}</s>
       </span>
       <button type="button" className="ckx-dock__btn" onClick={avanti}>
@@ -356,12 +365,6 @@ export default function AttivaGpadelTrattamentoGratuito() {
 
   const campo = (k) => {
     switch (k) {
-      case 'codiceVoucher':
-        return (
-          <Campo key={k} id="ckx-codiceVoucher" label="Codice del voucher" errore={mostra('codiceVoucher')} valido={valido('codiceVoucher')} hint="Lo trovi stampato sul voucher" className="is-wide">
-            <input {...props('codiceVoucher', { autoComplete: 'off', autoCapitalize: 'characters', spellCheck: false, maxLength: 12, className: 'is-code', placeholder: 'K7P2MQ' })} />
-          </Campo>
-        )
       case 'nome':
         return <Campo key={k} id="ckx-nome" label="Nome" errore={mostra('nome')} valido={valido('nome')}><input {...props('nome', { autoComplete: 'given-name' })} /></Campo>
       case 'cognome':
@@ -390,6 +393,7 @@ export default function AttivaGpadelTrattamentoGratuito() {
   return (
     <CheckoutShell
       ambiente={offerta?.ambiente}
+      prova={testoProva(offerta)}
       dock={pronta}
       after={dock}
       indietro={{ to: PAGINA, testo: 'Torna al voucher' }}
@@ -400,8 +404,8 @@ export default function AttivaGpadelTrattamentoGratuito() {
         <p className="ckx-state"><Loader2 className="ckx-spin" size={22} aria-hidden="true" /> Preparo l’attivazione…</p>
       ) : statoOfferta === 'manuale' ? (
         <Ripiego titolo="Attiviamo insieme il tuo voucher">
-          Scrivici su WhatsApp con il codice del voucher: lo attiviamo noi e fissiamo insieme giorno e ora del
-          trattamento. Ti rispondiamo entro un giorno lavorativo.
+          Scrivici su WhatsApp: lo attiviamo noi e fissiamo insieme giorno e ora del trattamento. Ti rispondiamo
+          entro un giorno lavorativo.
         </Ripiego>
       ) : statoOfferta === 'errore' ? (
         <Ripiego
@@ -428,8 +432,8 @@ export default function AttivaGpadelTrattamentoGratuito() {
             <Passi passo={passo} passi={PASSI} />
             <h1 className="bfx-h ckx-title">Attiva il tuo <strong>trattamento gratuito</strong></h1>
             <p className="ckx-intro__lead">
-              Un minuto: il codice del voucher e i tuoi dati, poi scegli tu giorno e ora. <b>Non paghi nulla</b>, né
-              online né in studio.
+              Un minuto: i tuoi dati, poi scegli tu giorno e ora. <b>Non paghi nulla</b>, né online né in studio. Da
+              prenotare entro il {ENTRO}.
             </p>
           </motion.div>
 
@@ -512,12 +516,12 @@ export default function AttivaGpadelTrattamentoGratuito() {
 
               <p className="ckx-help">
                 <MessageCircle size={16} aria-hidden="true" />
-                <span>Il codice non funziona? Scrivici su WhatsApp al <b>+39 {TELEFONO.testo}</b> con una foto del voucher.</span>
+                <span>Qualcosa non va? Scrivici su WhatsApp al <b>+39 {TELEFONO.testo}</b>: ti aiutiamo noi.</span>
               </p>
             </div>
 
             <motion.div className="ckx-side" {...entra(0.12)}>
-              <Riepilogo offerta={offerta} />
+              <Riepilogo />
             </motion.div>
           </div>
         </>

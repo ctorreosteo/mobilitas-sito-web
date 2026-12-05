@@ -198,7 +198,7 @@ function App() {
         <Route path="/lm-gpadel-over60/pagamento" element={<CheckoutGpadelOver60 />} />
         {/* Conferma e calendario della prima visita sull'ordine pagato; anche dal link dell'email (?ordine=) */}
         <Route path="/lm-gpadel-over60/grazie" element={<ConfermaPagamentoGpadelOver60 />} />
-        {/* Voucher «Trattamento gratuito» GPADEL (premio del torneo, lotteria, …: la pagina non dice quale). Si attiva col codice del voucher, senza pagare, e si prenota da soli. L'indirizzo è nel QR stampato: non cambiarlo */}
+        {/* Voucher «Trattamento gratuito» GPADEL (coppia vincitrice del torneo e vincitore della lotteria, al massimo 3). Si attiva con i propri dati, senza codice né pagamento, e si prenota da soli entro il 31/12/2026. L'indirizzo è nel QR stampato: non cambiarlo */}
         <Route path="/lm-gpadel-trattamento-gratuito" element={<Layout hideWhatsApp hideFooterCta><LmGpadelTrattamentoGratuito /></Layout>} />
         <Route path="/lm-gpadel-trattamento-gratuito/attiva" element={<AttivaGpadelTrattamentoGratuito />} />
         {/* Conferma e calendario sull'ordine del voucher; anche dal link dell'email (?ordine=) */}

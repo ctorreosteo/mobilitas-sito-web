@@ -67,11 +67,12 @@ export const prenotaPrimaVisita = (ordine, dati) =>
 
 // ——— Voucher gratuiti ———
 // Offerte a 0€ (oggi GPADEL_TRATTAMENTO_GRATUITO_2026, /lm-gpadel-trattamento-gratuito): niente PayPal, si attiva il
-// voucher con il suo codice e i dati della persona. Il gestionale crea l'ordine già concluso, il paziente e l'acquisto
-// con lo sconto totale; poi la prima visita si prenota come sopra, col codice dell'ordine.
+// voucher con i dati della persona. Il gestionale crea l'ordine già concluso; poi la prima visita si prenota come sopra,
+// col codice dell'ordine, e lì nascono paziente, acquisto con lo sconto totale e visita.
 // Da fare nel gestionale: docs/gestionale/trattamento-gratuito-gpadel.md.
 
-// dati: { offerta, codiceVoucher, nome, cognome, codiceFiscale, email, cellulare, indirizzo, cap, citta, nazione, consensoPrivacy }
-// → { ordine, numero, descrizione, nome, email, ambiente }; 400 col messaggio (codice sbagliato o già usato, …);
+// dati: { offerta, nome, cognome, codiceFiscale, email, cellulare, indirizzo, cap, citta, nazione, consensoPrivacy }
+// → { ordine, numero, descrizione, nome, email, ambiente }; stesso codice fiscale = stessa attivazione; 400 col
+// messaggio (scaduto, dati non validi, …);
 // 409 se le attivazioni dell'offerta sono finite (tetto max_ordini raggiunto)
 export const attivaOmaggio = (dati) => chiama(`${BASE}/omaggi`, { method: 'POST', body: JSON.stringify(dati) })
