@@ -15,7 +15,7 @@
 | Metodo | Endpoint | Uso |
 |--------|----------|-----|
 | POST | `/api/richieste` | Crea la richiesta (lead) |
-| GET | `/api/sito/prenotazione/disponibilita?studio=<id>&percorso=<p>` | Giorni e orari liberi. `percorso` (`gravidanza` o `pediatria`, facoltativo): solo gli osteopati con la spunta «Prenotabile dal sito per gravidanza e pediatria» nel gestionale |
+| GET | `/api/sito/prenotazione/disponibilita?studio=<id>&percorso=<p>&offerta=<codice>` | Giorni e orari liberi. `percorso` (`gravidanza` o `pediatria`, facoltativo): solo gli osteopati con la spunta «Prenotabile dal sito per gravidanza e pediatria» nel gestionale. `offerta` (facoltativo, prop `offerta` di `PrenotaVisita`): solo gli osteopati che quell'offerta online ha nello studio. Lo manda il trattamento gratuito GPADEL; il gestionale deve ancora aggiungerlo, e finché non c'è lo ignora |
 | POST | `/api/sito/prenotazione` | Prenota: `{ richiestaId, token, studio, data, ora, percorso? }`. 409 se l'orario è stato preso. Il percorso vale anche se la richiesta ha il tag `TAG_DOLORE_GRAVIDANZA` o `TAG_DOLORE_PEDIATRIA` |
 | GET | `/api/sito/video/codice/<codice>` | Video per codice: `cloudflareUid`, `anteprimaUrl`. 404 se non esiste |
 | GET | `/api/sito/recensioni?tag=<tag>&limite=<n>` | Recensioni per tag, `tag` ripetibile |
@@ -23,6 +23,9 @@
 | GET | `/api/sito/checkout/offerte/<codice>` | Offerta da pagare online: `nome`, `importo`, `validaFino`, `disponibile` (e `motivo` se no), `ambiente`, `paypalClientId`. Vedi [Pagamento online](#pagamento-online) |
 | POST | `/api/sito/checkout/ordini` | Crea l'ordine con i dati di fatturazione e `pagatoCon` (`CARTA`, `PAYPAL`, `PAYPAL_RATE`) → `{ ordine, paypalOrderId, ambiente }` |
 | POST | `/api/sito/checkout/ordini/<ordine>/conferma` | Incassa dopo PayPal: `{ paypalOrderId, simulaRifiuto? }` → ricevuta. 402 se il pagamento è rifiutato |
+| GET | `/api/sito/checkout/ordini/<ordine>/prima-visita` | **Da fare nel gestionale.** Se l'ordine può prenotare la prima visita: `{ valido, prenotabile, motivo, nome, prenotata }`. Richiesta completa in `docs/gestionale/prima-visita-ordini-online.md` |
+| POST | `/api/sito/checkout/omaggi` | **Da fare nel gestionale.** Attiva un voucher di un'offerta a 0€, senza PayPal: `{ offerta, codiceVoucher, nome, cognome, codiceFiscale, email, cellulare, indirizzo, cap, citta, nazione, consensoPrivacy }` → `{ ordine, numero, descrizione, nome, email, ambiente }`. 400 col messaggio. Richiesta completa in `docs/gestionale/trattamento-gratuito-gpadel.md` |
+| POST | `/api/sito/checkout/ordini/<ordine>/prima-visita` | **Da fare nel gestionale.** Prenota la prima visita sull'acquisto dell'ordine: `{ studio, data, ora }` → `{ studio, indirizzo, data, ora, oraFine }`. 409 se l'orario è stato preso o la visita c'è già |
 
 Le risposte hanno la forma `{ success, data, message }`.
 
@@ -87,6 +90,24 @@ In alto i tre passi (dati, pagamento, fatto) avanzano da soli; i campi sono in t
 
 4. A pagamento riuscito la pagina salva la ricevuta in `sessionStorage` (`components/checkout/ricevutaSalvata.js`, valida un giorno) e porta a `/black-friday-2026/grazie` (`ConfermaPagamentoBlackFriday.jsx`): coriandoli all'arrivo (non con «riduci movimento»), la carta Black Friday col timbro «Pagata», lo scontrino (numero, intestatario, data, metodo, totale) con «Stampa la ricevuta» che stampa solo quello, i prossimi passi e i due studi con le indicazioni. Regge il ricaricamento finché la scheda è aperta. Aperta senza ricevuta (link diretto, altro browser) mostra un ringraziamento generico, senza dati e senza conversioni. Il gestionale ha già mandato l'email di conferma e l'ordine è nella sua pagina Ordini online. Cornice comune alle due pagine: `components/checkout/CheckoutShell.jsx`, passi in `Passi.jsx`.
 
+### Welcome Pack GPADEL Over 60
+
+`/lm-gpadel-over60/pagamento` (`CheckoutGpadelOver60.jsx`) vende l'offerta `GPADEL_OVER60_2026` con lo stesso form, ma **senza rate** come dice il voucher: solo carta e PayPal (prop `metodi` di `CheckoutOfferta`/`MetodiPagamento`; senza `PAYPAL_RATE` lo script di PayPal si carica con `disable-funding=paylater`). Sotto i bottoni le condizioni del retro del voucher (prop `condizioni`). il form è in `components/checkout/CheckoutOfferta.jsx`, che usa anche il Black Friday, e ogni pagina gli passa codice dell'offerta, testi, riepilogo, passi e indirizzi. I pezzi comuni delle conferme (coriandoli, scontrino, studi) sono in `components/checkout/ConfermaKit.jsx`, i formati in `formato.js`. La ricevuta ha una chiave sua in `sessionStorage` (`mobilitas_ricevuta_gpadel_over60`) e porta il codice dell'ordine.
+
+La conferma `/lm-gpadel-over60/grazie` (`ConfermaPagamentoGpadelOver60.jsx`) fa prenotare la prima visita da soli. Usa il calendario di sempre (`PrenotaVisita`, con `prenotaCon`, `testi` e `prenotataIniziale`), ma prenota con `POST /api/sito/checkout/ordini/<ordine>/prima-visita`: la visita va sull'acquisto pagato, senza il 49€ né `COUPON49`. Il codice dell'ordine arriva dalla ricevuta o dal link dell'email (`?ordine=<codice>`, tenuto in `sessionStorage` e tolto dalla barra degli indirizzi). Cosa mostra:
+
+- `valido` e `prenotabile`: il calendario;
+- prima visita già prenotata: data, ora e studio;
+- `valido: false` o `prenotabile: false`: il motivo;
+- API che risponde 404, 401, 403 o 405, cioè non ancora rilasciata: «Ti scriviamo noi su WhatsApp entro un giorno lavorativo». Finché le API non ci sono, la segreteria deve quindi scrivere a chi ha pagato;
+- gestionale che non risponde: «Riprova» e WhatsApp.
+
+### Voucher trattamento gratuito GPADEL
+
+`/lm-gpadel-trattamento-gratuito/attiva` (`AttivaGpadelTrattamentoGratuito.jsx`) attiva un voucher dell'offerta a 0€ `GPADEL_TRATTAMENTO_GRATUITO_2026`, senza pagamento: il codice del voucher (in cima al form) e gli stessi dati, tutti obbligatori, del pagamento, che servono per creare il paziente. Il form ricalca `CheckoutOfferta` senza `MetodiPagamento`: al posto dei bottoni di PayPal c'è «Attiva il trattamento gratuito», che chiama `POST /api/sito/checkout/omaggi` (`attivaOmaggio` in `checkoutApi.js`). Il gestionale controlla il codice e crea l'ordine a 0€ già concluso, il paziente e l'acquisto della visita con lo sconto totale; il messaggio di un errore (codice sbagliato o già usato) compare sopra il bottone. **Al massimo 3 attivazioni** (`max_ordini` dell'offerta nel gestionale): dopo, la `GET` dell'offerta risponde `esaurita: true`, e la `POST` 409 se l'ultimo posto se ne va mentre si compila. In entrambi i casi la pagina non mostra il form ma «Il trattamento gratuito è già stato usato da tutti e tre i vincitori», con WhatsApp. È l'unico testo che nomina torneo e lotteria. Se l'offerta risponde 404, 401, 403 o 405, cioè il gestionale non è ancora pronto, la pagina non mostra il form ma «Attiviamo insieme il tuo voucher» e WhatsApp. In alto c'è «Dati protetti» al posto di «Pagamento sicuro» (prop `sicuro` di `CheckoutShell`).
+
+L'attivazione va in `sessionStorage` (`mobilitas_attivazione_gpadel_gratuito`, con `ricevutaSalvata.js`) e porta a `/lm-gpadel-trattamento-gratuito/grazie` (`ConfermaGpadelTrattamentoGratuito.jsx`). Lì ci sono il voucher col timbro «Attivo» e lo stesso calendario del Welcome Pack, con `offerta=GPADEL_TRATTAMENTO_GRATUITO_2026`: solo gli orari di Enrico Borgaro a Peyron 54 e di Marco Montin a Lamarmora 35 (decisione di Riccardo). Alla prenotazione il gestionale crea paziente, acquisto `VS` a sconto totale e visita. Per il resto: stesse API della prima visita, stessi casi (calendario, già prenotata, motivo, «Ti scriviamo noi», «Riprova»), anche dal link dell'email `?ordine=<codice>`. La logica comune è in `components/checkout/primaVisitaOrdine.js`; la conferma del Welcome Pack ne ha ancora una copia sua. Nessuna conversione Meta o Google Ads, perché non c'è un acquisto e chi arriva viene da un voucher di carta: resta solo `Schedule` del calendario. Richiesta completa per il gestionale: `docs/gestionale/trattamento-gratuito-gpadel.md`.
+
 **In locale non si paga mai davvero**: il proxy di Vite manda le chiamate al gestionale locale, che non usa mai PayPal vero. Senza credenziali sandbox nel gestionale locale il pagamento è simulato (bottone di prova e «Prova un pagamento rifiutato»); con `PAYPAL_SANDBOX_CLIENT_ID/SECRET` nel gestionale locale ci sono i bottoni veri della sandbox PayPal, con carte e conti di prova. Una striscia azzurra in cima dice quando è una prova. Dettagli e API: `docs/features/ORDINI_ONLINE.md` del gestionale.
 
 ## Tracciamento
@@ -106,6 +127,7 @@ Gli script sono in `index.html`.
 | Meta `Schedule` | Prenotazione dal calendario |
 | Meta `Purchase` | Apertura di `/black-friday-2026/grazie` con la ricevuta di un pagamento vero (`value`, `currency` EUR, `eventID` `ordine-<numero>`), una volta sola per ordine anche ricaricando |
 | Conversione Google Ads | `/black-friday-2026/grazie`, alle stesse condizioni di Meta `Purchase` (`transaction_id` `ordine-<numero>`): parte solo quando `CONVERSIONE_GOOGLE_ADS` in `ConfermaPagamentoBlackFriday.jsx` ha l'etichetta dell'azione «Acquisto» (oggi vuota) |
+| Meta `Purchase` | Apertura di `/lm-gpadel-over60/grazie` con la ricevuta di un pagamento vero, alle stesse condizioni del Black Friday (`content_name` «Welcome Pack GPADEL Over 60 5 trattamenti»). Anche qui `CONVERSIONE_GOOGLE_ADS` è vuota |
 | Conversione Google Ads | `/conferma-richiesta`, solo per le landing in `CONVERSIONI_GOOGLE_ADS` |
 | Conversione Google Ads | `/offerta-influencer-conferma` |
 
@@ -118,7 +140,7 @@ Gli script sono in `index.html`.
 | Vimeo | Video di `/mal-di-schiena` | `mal-di-schiena-sections/VSLSection.jsx` |
 | Wistia | Video di `/gravidanza` | `gravidanza-sections/VSLSection.jsx` |
 | Stripe Payment Links | Pagamento di `/mal-di-schiena` | `mal-di-schiena-sections/OfferSection.jsx` |
-| PayPal | Pagamento di `/black-friday-2026/pagamento`: carta, PayPal, 3 rate | `components/checkout/` |
+| PayPal | Pagamento di `/black-friday-2026/pagamento` (carta, PayPal, 3 rate) e `/lm-gpadel-over60/pagamento` (carta e PayPal, senza rate) | `components/checkout/` |
 | OpenFreeMap | Tile della mappa | `studi-map/mapStyle.js` |
 | Iubenda | Privacy e cookie policy | Footer e form |
 | WhatsApp | Contatto, numero +39 351 819 8457 | Footer, header, FAB, conferma |

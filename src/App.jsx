@@ -51,6 +51,12 @@ import ThankYouRichiesta from './pages/landing-pages/ThankYouRichiesta'
 import LmGPadelInfortuni from './pages/landing-pages/LmGPadelInfortuni'
 import GpadelInfortuniThankYou from './pages/landing-pages/GpadelInfortuniThankYou'
 import LmGpadelSconto39 from './pages/landing-pages/LmGpadelSconto39'
+import LmGpadelOver60 from './pages/landing-pages/LmGpadelOver60'
+import CheckoutGpadelOver60 from './pages/landing-pages/CheckoutGpadelOver60'
+import ConfermaPagamentoGpadelOver60 from './pages/landing-pages/ConfermaPagamentoGpadelOver60'
+import LmGpadelTrattamentoGratuito from './pages/landing-pages/LmGpadelTrattamentoGratuito'
+import AttivaGpadelTrattamentoGratuito from './pages/landing-pages/AttivaGpadelTrattamentoGratuito'
+import ConfermaGpadelTrattamentoGratuito from './pages/landing-pages/ConfermaGpadelTrattamentoGratuito'
 import CofanettoNatale from './pages/landing-pages/CofanettoNatale'
 import BlackFriday from './pages/landing-pages/BlackFriday'
 import CheckoutBlackFriday from './pages/landing-pages/CheckoutBlackFriday'
@@ -187,6 +193,16 @@ function App() {
         <Route path="/lm-gpadel-infortuni" element={<LmGPadelInfortuni />} />
         <Route path="/lm-gpadel-infortuni-grazie" element={<GpadelInfortuniThankYou />} />
         <Route path="/lm-gpadel-sconto39-generico" element={<LmGpadelSconto39 />} />
+        {/* Welcome Pack GPADEL: dal QR dei 24 voucher del Master Finale Over 60 (12/12/2026, GPADEL Torino Cenisia). Si paga online e si prenota da soli la prima visita. L'indirizzo è nel QR stampato: non cambiarlo */}
+        <Route path="/lm-gpadel-over60" element={<Layout hideWhatsApp hideFooterCta><LmGpadelOver60 /></Layout>} />
+        <Route path="/lm-gpadel-over60/pagamento" element={<CheckoutGpadelOver60 />} />
+        {/* Conferma e calendario della prima visita sull'ordine pagato; anche dal link dell'email (?ordine=) */}
+        <Route path="/lm-gpadel-over60/grazie" element={<ConfermaPagamentoGpadelOver60 />} />
+        {/* Voucher «Trattamento gratuito» GPADEL (premio del torneo, lotteria, …: la pagina non dice quale). Si attiva col codice del voucher, senza pagare, e si prenota da soli. L'indirizzo è nel QR stampato: non cambiarlo */}
+        <Route path="/lm-gpadel-trattamento-gratuito" element={<Layout hideWhatsApp hideFooterCta><LmGpadelTrattamentoGratuito /></Layout>} />
+        <Route path="/lm-gpadel-trattamento-gratuito/attiva" element={<AttivaGpadelTrattamentoGratuito />} />
+        {/* Conferma e calendario sull'ordine del voucher; anche dal link dell'email (?ordine=) */}
+        <Route path="/lm-gpadel-trattamento-gratuito/grazie" element={<ConfermaGpadelTrattamentoGratuito />} />
         <Route path="/cofanetto-natale" element={<CofanettoNatale />} />
         {/* Offerta Black Friday per chi è già paziente: 10 visite a 450€ da pagare online (fino al 29/11/2026). Footer senza CTA: l'unico bottone è il pagamento */}
         <Route path="/black-friday-2026" element={<Layout hideWhatsApp hideFooterCta><BlackFriday /></Layout>} />

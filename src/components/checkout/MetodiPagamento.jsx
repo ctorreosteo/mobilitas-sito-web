@@ -4,8 +4,10 @@ import { AlertTriangle, Check, CreditCard, FlaskConical, Loader2, Lock } from 'l
 import { caricaPayPal } from './paypalSdk'
 import { confermaOrdine, creaOrdine } from './checkoutApi'
 
-// Scelta del metodo e bottone di pagamento. Tre metodi, sempre gli stessi: carta (il form della carta di PayPal,
-// senza conto PayPal), PayPal e PayPal in 3 rate. Con ambiente LIVE o SANDBOX i bottoni sono quelli di PayPal
+// Scelta del metodo e bottone di pagamento. Tre metodi: carta (il form della carta di PayPal, senza conto PayPal),
+// PayPal e PayPal in 3 rate. Un'offerta può ammetterne solo alcuni (prop metodi, es. ['CARTA', 'PAYPAL'] per il
+// Welcome Pack GPADEL, «senza rate»): senza PAYPAL_RATE lo script di PayPal si carica con le rate spente, così non
+// compaiono nemmeno dentro la finestra di PayPal. Con ambiente LIVE o SANDBOX i bottoni sono quelli di PayPal
 // (fundingSource fisso, così sappiamo quale metodo ha scelto la persona); con SIMULATO (gestionale locale senza
 // credenziali sandbox) li simula la pagina, con anche il pagamento rifiutato da provare.
 // Ogni clic sul bottone crea un ordine nel gestionale con i dati del form (getDati) e lo conferma dopo PayPal.
@@ -61,9 +63,13 @@ function BottonePayPal({ paypal, metodo, onCreate, onApprove, onErrore, onAnnull
   return <div ref={ref} className="ckx-ppbtn" />
 }
 
-export default function MetodiPagamento({ offerta, getDati, onFatto, disabilitato }) {
+const TUTTI = METODI.map((m) => m.id)
+
+export default function MetodiPagamento({ offerta, getDati, onFatto, disabilitato, metodi = TUTTI }) {
   const simulato = offerta.ambiente === 'SIMULATO'
-  const [metodo, setMetodo] = useState(METODI[0])
+  const ammessi = METODI.filter((m) => metodi.includes(m.id))
+  const conRate = metodi.includes('PAYPAL_RATE')
+  const [metodo, setMetodo] = useState(ammessi[0])
   const [paypal, setPaypal] = useState(null)
   const [statoSdk, setStatoSdk] = useState(simulato ? 'pronto' : 'carica')
   const [nonDisponibili, setNonDisponibili] = useState([])
@@ -74,7 +80,7 @@ export default function MetodiPagamento({ offerta, getDati, onFatto, disabilitat
   useEffect(() => {
     if (simulato) return undefined
     let vivo = true
-    caricaPayPal(offerta.paypalClientId, offerta.ambiente === 'SANDBOX').then(
+    caricaPayPal(offerta.paypalClientId, offerta.ambiente === 'SANDBOX', conRate).then(
       (pp) => {
         if (!vivo) return
         setPaypal(pp)
@@ -85,7 +91,7 @@ export default function MetodiPagamento({ offerta, getDati, onFatto, disabilitat
     return () => {
       vivo = false
     }
-  }, [simulato, offerta.paypalClientId, offerta.ambiente])
+  }, [simulato, offerta.paypalClientId, offerta.ambiente, conRate])
 
   // Crea l'ordine nel gestionale: torna l'id dell'ordine PayPal da approvare
   const crea = async (id) => {
@@ -110,7 +116,8 @@ export default function MetodiPagamento({ offerta, getDati, onFatto, disabilitat
     setErrore(null)
     try {
       const ricevuta = await confermaOrdine(ordineRef.current, paypalOrderId, simulaRifiuto)
-      onFatto(ricevuta)
+      // Con il codice dell'ordine: la conferma lo usa per prenotare la prima visita (offerte che lo prevedono)
+      onFatto({ ...ricevuta, ordine: ordineRef.current })
     } catch (e) {
       // Carta rifiutata: PayPal riapre la finestra per scegliere un'altra carta o un altro conto
       if (e.rifiutato && actions?.restart) {
@@ -138,7 +145,7 @@ export default function MetodiPagamento({ offerta, getDati, onFatto, disabilitat
   return (
     <div className={`ckx-pay ${disabilitato ? 'is-off' : ''}`}>
       <div className="ckx-methods" role="radiogroup" aria-label="Come vuoi pagare">
-        {METODI.map((m) => {
+        {ammessi.map((m) => {
           const off = nonDisponibili.includes(m.id)
           const attivo = metodo.id === m.id
           return (
@@ -218,7 +225,7 @@ export default function MetodiPagamento({ offerta, getDati, onFatto, disabilitat
             onAnnulla={() => setErrore('Pagamento annullato: quando vuoi, riprova.')}
             onNonDisponibile={(id) => {
               setNonDisponibili((l) => (l.includes(id) ? l : [...l, id]))
-              setMetodo((m) => (m.id === id ? METODI.find((x) => x.id !== id) : m))
+              setMetodo((m) => (m.id === id ? ammessi.find((x) => x.id !== id) ?? m : m))
             }}
           />
         ) : (
