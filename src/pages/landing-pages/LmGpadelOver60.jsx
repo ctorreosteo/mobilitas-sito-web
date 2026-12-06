@@ -93,7 +93,7 @@ const PASSI = [
       'Scegli lo studio: Via Peyron 54 o Via Lamarmora 35',
       'Scegli giorno e ora, poi tocca «Prenota la prima visita»',
     ],
-    etichette: ['Scegli tu giorno e ora', 'Niente telefonate'],
+    etichette: ['Scegli tu giorno e ora', 'Niente «la richiamiamo noi»'],
     visuale: { tipo: 'calendario', bottone: 'Prenota la prima visita' },
   },
 ]
@@ -118,7 +118,7 @@ const REGOLE = [
   {
     Icona: CalendarClock,
     t: `Entro ${MESI_TRATTAMENTI} mesi dalla prima visita`,
-    b: `Fai i ${TRATTAMENTI} trattamenti con il ritmo giusto per te, secondo disponibilità.`,
+    b: `Il calendario dei ${TRATTAMENTI} trattamenti lo decidi con il tuo osteopata alla prima visita, secondo disponibilità.`,
   },
   { Icona: CalendarX, t: 'Disdici 24 ore prima', b: 'Basta un messaggio su WhatsApp. Senza disdetta in tempo, la seduta è persa.' },
   { Icona: MapPin, t: 'Due studi a Torino', b: 'Via Peyron 54 (San Donato) o Via Lamarmora 35 (Crocetta): scegli tu.' },
@@ -401,8 +401,7 @@ export default function LmGpadelOver60() {
 
           <motion.p className="bfx-lead bfx-hero__sub" {...entra(0.22)}>
             Il regalo di Mobilitas a chi ha giocato il {EVENTO.nome} al {EVENTO.luogo}.{' '}
-            <strong>Paghi online in due minuti e prenoti tu la prima visita</strong>, subito dopo: niente telefonate,
-            niente attese.
+            <strong>Paghi online in due minuti e prenoti tu la prima visita</strong>.
           </motion.p>
 
           <motion.div className="bfx-hero__offer" ref={heroCtaRef} {...entra(0.28)}>
@@ -452,7 +451,7 @@ export default function LmGpadelOver60() {
               }
               lead={
                 <>
-                  Come sul retro del voucher: <strong>fai tutto dal telefono, in pochi minuti</strong>, senza telefonate.
+                  Come sul retro del voucher: <strong>fai tutto dal telefono, in pochi minuti</strong>, senza aspettare nessuno.
                 </>
               }
               passi={PASSI}

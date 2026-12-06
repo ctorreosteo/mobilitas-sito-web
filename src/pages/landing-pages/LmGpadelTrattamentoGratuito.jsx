@@ -73,7 +73,7 @@ const PASSI = [
       'Scrivi i tuoi dati: nome, codice fiscale, email, cellulare e indirizzo. Poi tocca «Continua»',
       'Scegli lo studio (Via Peyron 54 o Via Lamarmora 35), il giorno e l’ora. Poi tocca «Prenota il trattamento»',
     ],
-    etichette: [`Entro il ${ENTRO}`, 'La visita anche dopo'],
+    etichette: [`Entro il ${ENTRO}`, 'La visita anche dopo', 'Niente «la richiamiamo noi»'],
     visuale: { tipo: 'calendario', bottone: 'Prenota il trattamento' },
   },
   {
@@ -90,9 +90,9 @@ const PASSI = [
 
 // Da sapere: le regole che contano di più, dette semplici (l'elenco completo è sotto, in piccolo)
 const REGOLE = [
-  { Icona: Gift, t: 'Gratuito, davvero', b: 'Non paghi nulla, né online né in studio. Non ti chiediamo carta o PayPal.' },
+  { Icona: Gift, t: 'Gratuito, davvero', b: 'Non paghi nulla, né online né in studio.' },
   { Icona: CalendarClock, t: `Prenota entro il ${ENTRO}`, b: 'Online, dal telefono. La visita può essere fissata anche dopo.' },
-  { Icona: CalendarX, t: 'Disdici 24 ore prima', b: 'Basta un messaggio su WhatsApp. Senza disdetta in tempo, la seduta è persa.' },
+  { Icona: CalendarX, t: 'Disdici 24 ore prima', b: 'Senza disdetta in tempo, la seduta è persa.' },
   { Icona: MapPin, t: 'Due studi a Torino', b: 'Via Peyron 54 (San Donato) o Via Lamarmora 35 (Crocetta): scegli tu.' },
 ]
 
@@ -371,8 +371,8 @@ export default function LmGpadelTrattamentoGratuito() {
             }
             lead={
               <>
-                Come sul retro del tuo premio: <strong>fai tutto dal telefono, in pochi minuti</strong>. Nessuna telefonata e
-                niente da pagare.
+                Come sul retro del tuo premio: <strong>fai tutto dal telefono, in pochi minuti</strong>, senza aspettare
+                nessuno. E non paghi nulla.
               </>
             }
             passi={PASSI}
