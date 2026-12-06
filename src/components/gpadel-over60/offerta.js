@@ -22,11 +22,11 @@ export const PREZZO_TRATTAMENTO = 90
 export const VOUCHER_TOTALI = 24
 
 // Fronte: «Paga online entro il 31.12.2026 · senza rate». Dopo la scadenza la landing non porta più al pagamento.
-// Nessun'altra scadenza per la prima visita: i trattamenti vanno fatti entro 6 mesi dalla prima visita.
+// Nessun'altra scadenza: né per la prima visita né per gli altri trattamenti, che si prenotano quando si vuole. I «6 mesi
+// dalla 1ª visita» sono stati tolti da Riccardo il 06/12/2026, anche dal retro del voucher: non rimetterli.
 export const PAGA_ENTRO = '31.12.2026'
 export const PAGA_ENTRO_ESTESO = '31 dicembre 2026'
 export const SCADENZA = new Date('2026-12-31T23:59:59+01:00')
-export const MESI_TRATTAMENTI = 6
 
 // Senza rate: il pagamento mostra solo carta e PayPal (MetodiPagamento, prop metodi)
 export const METODI_PAGAMENTO = ['CARTA', 'PAYPAL']
@@ -36,7 +36,7 @@ export const CONDIZIONI = [
   'Nominativo, per 1 sola persona, non cedibile',
   'Pagamento entro il 31.12.2026, senza rate',
   'Prenotazione online dopo il pagamento',
-  'Trattamenti entro 6 mesi dalla 1ª visita',
+  'Trattamenti da prenotare quando vuoi',
   'Appuntamenti secondo disponibilità',
   'Oltre le scadenze il voucher decade',
   'Seduta persa se non disdetta 24 h prima',

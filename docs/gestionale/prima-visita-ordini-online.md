@@ -10,7 +10,7 @@ Al Master Finale Over 60 del 12/12/2026 (GPADEL Torino Cenisia) diamo 24 voucher
 
 - si paga online entro il 31/12/2026, senza rate;
 - dopo il pagamento si prenota online;
-- i trattamenti si fanno entro 6 mesi dalla prima visita.
+- gli altri trattamenti si prenotano quando si vuole, senza scadenza.
 
 Il QR porta a `/lm-gpadel-over60`. Da lì si paga con gli ordini online che già esistono, poi si scelgono da soli studio, giorno e ora della prima visita.
 
@@ -277,7 +277,7 @@ Cosa fa, con la riga dell'ordine bloccata come in `OrdineOnlineAcquisti.bloccato
 6. **Cache.** Svuota la cache delle disponibilità dello studio, come fa `prenota`.
 
 **Una sola prima visita per ordine.**
-- «Trattamenti entro 6 mesi dalla 1ª visita»: vale per l'acquisto `FX`. Se ha una scadenza, va messa a 6 mesi dalla prima visita.
+- Nessuna scadenza per i trattamenti (il limite dei 6 mesi è stato tolto il 6/12/2026, anche dal voucher): l'acquisto `FX` non deve avere una data di scadenza.
 - Dopo la prima visita gli acquisti hanno un osteopata e uno studio di riferimento.
 - Gli altri 4 trattamenti (FX1…FX4, sull'acquisto `FX`) si prenotano come sempre: con il link del percorso che già esiste (`PrenotazionePercorsoService`, pagina `/prenota-percorso` del sito) o in studio.
 - L'obbligo di prenotare online vale solo per la prima visita.

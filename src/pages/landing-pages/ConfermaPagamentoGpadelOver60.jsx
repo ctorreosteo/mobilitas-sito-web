@@ -15,7 +15,6 @@ import {
   EVENTO,
   PAGINA,
   PAGINA_GRAZIE,
-  MESI_TRATTAMENTI,
   PAGINA_PAGAMENTO,
   SLUG,
   TELEFONO,
@@ -71,8 +70,8 @@ const TESTI_CALENDARIO = {
   sotto: `In studio non paghi nulla: i ${TRATTAMENTI} trattamenti sono già pagati.`,
   dopo: (
     <>
-      I tuoi {TRATTAMENTI} trattamenti sono già pagati: in studio non paghi nulla. Li fai entro {MESI_TRATTAMENTI} mesi
-      dalla prima visita. Per spostare un appuntamento scrivici su WhatsApp o chiamaci al {TELEFONO.testo} almeno 24 ore
+      I tuoi {TRATTAMENTI} trattamenti sono già pagati: in studio non paghi nulla. Dopo la prima visita
+      prenoti gli altri quando vuoi. Per spostare un appuntamento scrivici su WhatsApp o chiamaci al {TELEFONO.testo} almeno 24 ore
       prima.
     </>
   ),

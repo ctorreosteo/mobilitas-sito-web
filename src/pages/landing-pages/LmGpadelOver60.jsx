@@ -20,7 +20,6 @@ import PassiVoucher from '../../components/gpadel-passi/PassiVoucher'
 import {
   CONDIZIONI,
   EVENTO,
-  MESI_TRATTAMENTI,
   PAGA_ENTRO,
   PAGINA,
   PAGINA_PAGAMENTO,
@@ -45,7 +44,7 @@ import '../../styles/pages/gpadel-over60.css'
 // pagare (FAQ).
 // I testi seguono il voucher definitivo: «Paga online entro il 31.12.2026 · senza rate», «Attivalo in 3 passi»,
 // condizioni del retro parola per parola (dati in components/gpadel-over60/offerta.js). Nessuna scadenza per la prima
-// visita: i trattamenti si fanno entro 6 mesi dalla prima visita. Dopo il 31.12.2026 i bottoni portano a WhatsApp.
+// visita né per gli altri trattamenti: si prenotano quando si vuole. Dopo il 31.12.2026 i bottoni portano a WhatsApp.
 // Stessa grammatica e stessa grafica della landing Black Friday (classi bfx- da black-friday-2026.css: titoli,
 // bottone, regole, passi, FAQ, barra in basso), pezzi propri in gpadel-over60.css (prefisso g60-).
 // Testi: «trattamenti», mai «pacchetto»; «prima visita» solo per il primo appuntamento, come sul voucher. Rispettosi
@@ -117,8 +116,8 @@ const REGOLE = [
   { Icona: UserRound, t: 'Nominativo, per una persona', b: 'Il Welcome Pack è a tuo nome e non è cedibile.' },
   {
     Icona: CalendarClock,
-    t: `Entro ${MESI_TRATTAMENTI} mesi dalla prima visita`,
-    b: `Il calendario dei ${TRATTAMENTI} trattamenti lo decidi con il tuo osteopata alla prima visita, secondo disponibilità.`,
+    t: 'I trattamenti quando vuoi',
+    b: 'Nessuna scadenza: dopo la prima visita prenoti gli altri trattamenti quando ti è più comodo, secondo disponibilità.',
   },
   { Icona: CalendarX, t: 'Disdici 24 ore prima', b: 'Basta un messaggio su WhatsApp. Senza disdetta in tempo, la seduta è persa.' },
   { Icona: MapPin, t: 'Due studi a Torino', b: 'Via Peyron 54 (San Donato) o Via Lamarmora 35 (Crocetta): scegli tu.' },
@@ -166,8 +165,8 @@ const FAQ = [
     question: <>Entro quando devo fare i <strong>trattamenti</strong>?</>,
     answer: (
       <>
-        <strong>Entro {MESI_TRATTAMENTI} mesi dalla prima visita.</strong> Le date le fissi con il tuo osteopata, secondo
-        disponibilità. Oltre le scadenze il voucher decade.
+        <strong>Quando vuoi: non c’è una scadenza.</strong> Dopo la prima visita prenoti gli altri trattamenti quando ti
+        è più comodo, secondo disponibilità. L’unica scadenza è il pagamento, entro il {PAGA_ENTRO}.
       </>
     ),
   },
