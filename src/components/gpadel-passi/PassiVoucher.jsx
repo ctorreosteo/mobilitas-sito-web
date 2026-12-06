@@ -3,15 +3,16 @@ import './passi-voucher.css'
 
 // «Attivalo in 3 passi» delle landing dei voucher GPADEL: Welcome Pack (/lm-gpadel-over60) e trattamento gratuito
 // (/lm-gpadel-trattamento-gratuito). Tre schede grandi, una per passo, come sul retro del voucher. In ognuna:
-//  - in alto una mini schermata di quello che si vedrà (QR, dati, pagamento, calendario), solo da guardare;
+//  - in alto una mini schermata di quello che si vedrà (QR, pagamento, calendario, prenotazione fatta), solo da guardare;
 //  - sotto, il passo detto semplice, un'azione per riga, con le parole dei bottoni veri;
 //  - in fondo le etichette che contano (0€, entro il…, senza rate).
 // Poi «E dopo?»: la conferma e il giorno in studio. Regole, condizioni e bottone restano alla pagina, sotto.
+// Titoli e passi sono quelli del retro di ogni voucher («Attivalo» il Welcome Pack, «Ritiralo» il trattamento gratuito).
 // Pensato per chi non è abituato a comprare online: frasi corte, testo grande, niente da indovinare.
 // Le animazioni allo scorrere usano data-rivela della pagina (useRivela): testa e lista, come le altre sezioni.
 //
 // passi: [{ titolo, testo?, azioni?: [testo], etichette?: [testo], fatto?, visuale: { tipo, … } }]
-//   visuale.tipo: 'qr' | 'dati' (bottone) | 'paga' (prezzo, pieno, bottone) | 'calendario' (bottone)
+//   visuale.tipo: 'qr' | 'paga' (prezzo, pieno, bottone) | 'calendario' (bottone) | 'studio' (nota: la riga verde)
 // dopo: [{ Icona, titolo, testo }]
 
 function Visuale({ v }) {
@@ -28,16 +29,22 @@ function Visuale({ v }) {
       </div>
     )
   }
-  if (v.tipo === 'dati') {
+  if (v.tipo === 'studio') {
     return (
       <div className="vpa-vis vpa-screen">
-        {['Nome e cognome', 'Codice fiscale', 'Cellulare'].map((c) => (
-          <span key={c} className="vpa-field">
-            <i>{c}</i>
-            <b />
+        <span className="vpa-done">
+          <span className="vpa-done__ico">
+            <Check size={15} strokeWidth={3.4} />
           </span>
-        ))}
-        <span className="vpa-btn">{v.bottone}</span>
+          Prenotato
+        </span>
+        <span className="vpa-when">
+          <b>Mar 15</b> · 10:30
+        </span>
+        <span className="vpa-where">
+          <MapPin size={13} /> Via Peyron 54, Torino
+        </span>
+        <span className="vpa-note">{v.nota}</span>
       </div>
     )
   }

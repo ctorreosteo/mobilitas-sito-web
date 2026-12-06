@@ -36,18 +36,18 @@ import '../../styles/pages/gpadel-trattamento-gratuito.css'
 //     o da un altro telefono. Solo il calendario.
 // Il calendario è quello della prima visita delle landing (PrenotaVisita), ma prenota sull'ordine del voucher, come il
 // Welcome Pack: GET e POST /api/sito/checkout/ordini/<ordine>/prima-visita (logica in checkout/primaVisitaOrdine.js).
-// Il gestionale mette la visita su un acquisto VS a sconto totale, non crea la prima visita da 49€.
+// Il gestionale mette la visita su un acquisto FV a sconto totale (0€), non sulla prima visita da 49€.
 // Il calendario mostra solo gli orari degli osteopati dell'offerta (prop offerta di PrenotaVisita): Enrico Borgaro a
 // Peyron 54, Marco Montin a Lamarmora 35 (Riccardo, 05/12/2026). Chi sono lo decide il gestionale, non il sito.
 // Specifiche: docs/gestionale/trattamento-gratuito-gpadel.md e prima-visita-ordini-online.md.
 
-const PASSI = ['I tuoi dati', 'Attivazione', 'Trattamento']
+const PASSI = ['I tuoi dati', 'Conferma', 'Giorno e ora']
 const EASE = [0.16, 1, 0.3, 1]
 
 const SEO = {
   path: PAGINA_GRAZIE,
   title: 'Prenota il trattamento · Voucher Mobilitas × GPADEL | Mobilitas',
-  description: 'Il tuo voucher Mobilitas × GPADEL è attivo: scegli giorno e ora del trattamento gratuito.',
+  description: 'Scegli giorno e ora del tuo trattamento gratuito Mobilitas × GPADEL: prenota online entro il 31.12.2026.',
   ogImage: '/trattamenti/og/spalla_scapola-decubito-laterale_05_orizzontale.jpg',
   ogImageAlt: 'Trattamento osteopatico della spalla nello studio Mobilitas di Torino',
 }
@@ -63,7 +63,7 @@ const TESTI_CALENDARIO = {
   testo: (
     <>
       È gratuito: scegli lo studio più comodo e l’orario che preferisci. Dura circa un’ora. Prenota entro il {ENTRO}:
-      il giorno del trattamento può essere anche dopo.
+      la visita può essere fissata anche dopo.
     </>
   ),
   prezzo: (
@@ -159,7 +159,7 @@ export default function ConfermaGpadelTrattamentoGratuito() {
     )
   } else if (pv.stato === 'manuale') {
     calendario = (
-      <Avviso titolo="Fissiamo insieme il trattamento" wa={`Ciao, ho attivato il voucher Mobilitas × GPADEL${waOrdine} e vorrei prenotare il trattamento gratuito.`}>
+      <Avviso titolo="Fissiamo insieme il trattamento" wa={`Ciao, ho inserito i miei dati per il trattamento gratuito Mobilitas × GPADEL${waOrdine} e vorrei prenotarlo.`}>
         Ti scriviamo noi su WhatsApp entro un giorno lavorativo per scegliere giorno e ora. Se preferisci, scrivici tu:
         ti rispondiamo subito.
       </Avviso>
@@ -168,20 +168,20 @@ export default function ConfermaGpadelTrattamentoGratuito() {
     calendario = (
       <Avviso
         titolo="Non riusciamo a caricare il calendario"
-        wa={`Ciao, ho attivato il voucher Mobilitas × GPADEL${waOrdine} ma non riesco a prenotare il trattamento dal sito.`}
+        wa={`Ciao, ho inserito i miei dati per il trattamento gratuito Mobilitas × GPADEL${waOrdine} ma non riesco a prenotarlo dal sito.`}
         azione={
           <button type="button" className="ckx-pill is-ghost" onClick={pv.riprova}>
             <RotateCw size={16} aria-hidden="true" /> Riprova
           </button>
         }
       >
-        Controlla la connessione e riprova. Il voucher è attivo: se il problema resta, scrivici e lo fissiamo insieme.
+        Controlla la connessione e riprova. I tuoi dati li abbiamo già: se il problema resta, scrivici e lo fissiamo insieme.
       </Avviso>
     )
   } else if (pv.stato === 'chiusa') {
-    // Il motivo lo scrive il gestionale (es. non prenotato entro il 31/12/2026)
+    // Il motivo lo scrive il gestionale (es. non prenotato entro il 31.12.2026)
     calendario = (
-      <Avviso titolo={pv.motivo || 'Da qui non si può più prenotare'} wa={`Ciao, ho il voucher Mobilitas × GPADEL${waOrdine} e vorrei prenotare il trattamento gratuito.`}>
+      <Avviso titolo={pv.motivo || 'Da qui non si può più prenotare'} wa={`Ciao, ho vinto il trattamento gratuito Mobilitas × GPADEL${waOrdine} e vorrei prenotarlo.`}>
         Scrivici su WhatsApp o chiamaci al {TELEFONO.testo}: ti troviamo noi un posto.
       </Avviso>
     )
@@ -191,7 +191,7 @@ export default function ConfermaGpadelTrattamentoGratuito() {
     <CheckoutShell
       ambiente={attivazione?.ambiente}
       prova="Ambiente di prova: l’attivazione non è reale."
-      indietro={{ to: PAGINA, testo: 'Torna al voucher' }}
+      indietro={{ to: PAGINA, testo: 'Torna al premio' }}
       className="g60 gtg"
       sicuro="Dati protetti"
     >
@@ -212,23 +212,23 @@ export default function ConfermaGpadelTrattamentoGratuito() {
           </span>
           {attivazione ? (
             <>
-              <p className="ckx-eyebrow">Voucher attivato</p>
+              <p className="ckx-eyebrow">Dati confermati</p>
               <h1 className="bfx-h ckx-ok-title">
-                Grazie {attivazione.nome},<br /><strong>il tuo trattamento gratuito è attivo.</strong>
+                Grazie {attivazione.nome},<br /><strong>{fatta ? 'il tuo trattamento è fissato.' : 'ora scegli giorno e ora.'}</strong>
               </h1>
               <p className="ckx-ok-lead">
                 {attivazione.email ? (
                   <>
-                    Ti abbiamo mandato la conferma a <span className="ckx-ok-mail"><Mail size={15} aria-hidden="true" /> {attivazione.email}</span>
+                    Ti abbiamo scritto a <span className="ckx-ok-mail"><Mail size={15} aria-hidden="true" /> {attivazione.email}</span>
                     <br />
                   </>
                 ) : null}
-                {fatta ? 'Ci vediamo in studio!' : 'Ora scegli tu giorno e ora.'}
+                {fatta ? 'Ci vediamo in studio: nessun voucher da presentare.' : 'C’è anche il link per prenotare più tardi.'}
               </p>
             </>
           ) : ordine ? (
             <>
-              <p className="ckx-eyebrow">Voucher Mobilitas × GPADEL</p>
+              <p className="ckx-eyebrow">Premio Mobilitas × GPADEL</p>
               <h1 className="bfx-h ckx-ok-title">
                 {nome ? (
                   <>
@@ -242,13 +242,13 @@ export default function ConfermaGpadelTrattamentoGratuito() {
             </>
           ) : (
             <>
-              <p className="ckx-eyebrow">Voucher Mobilitas × GPADEL</p>
+              <p className="ckx-eyebrow">Premio Mobilitas × GPADEL</p>
               <h1 className="bfx-h ckx-ok-title">
                 Grazie,<br /><strong>ci vediamo presto.</strong>
               </h1>
               <p className="ckx-ok-lead">
-                Se hai appena attivato il voucher, nell’email di conferma trovi il link per prenotare il trattamento:
-                guarda anche nello spam.
+                Se hai appena inserito i tuoi dati, nell’email che ti abbiamo mandato trovi il link per prenotare il
+                trattamento: guarda anche nello spam.
               </p>
             </>
           )}
@@ -262,17 +262,17 @@ export default function ConfermaGpadelTrattamentoGratuito() {
               <VoucherOmaggio attivo />
             </div>
             <p className="ckx-ok-pass__cap">
-              <b>Il tuo voucher è attivo.</b> Un trattamento osteopatico specifico, gratuito
+              <b>Il premio è a tuo nome.</b> 1 trattamento osteopatico specifico gratuito
               {attivazione.numero ? <> · n. {attivazione.numero}</> : null}.
             </p>
           </motion.div>
         ) : !ordine ? (
           <motion.div className="ckx-done__actions" {...entra(0.2)}>
-            <a className="ckx-pill" href={waLink('Ciao, ho attivato il voucher Mobilitas × GPADEL e vorrei prenotare il trattamento gratuito.')} target="_blank" rel="noopener noreferrer">
+            <a className="ckx-pill" href={waLink('Ciao, ho vinto il trattamento gratuito Mobilitas × GPADEL e vorrei prenotarlo.')} target="_blank" rel="noopener noreferrer">
               <MessageCircle size={16} aria-hidden="true" /> Scrivici su WhatsApp
             </a>
             <Link className="ckx-pill is-ghost" to={PAGINA_ATTIVA}>
-              <Ticket size={16} aria-hidden="true" /> Devi ancora attivarlo? Vai all’attivazione
+              <Ticket size={16} aria-hidden="true" /> Non hai ancora inserito i tuoi dati? Inizia da qui
             </Link>
           </motion.div>
         ) : null}

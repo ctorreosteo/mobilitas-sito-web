@@ -5,7 +5,8 @@ import { motion, useReducedMotion } from 'framer-motion'
 // «Premio vincitore», niente «1° classificato», niente lotteria, perché la pagina vale per tutti i voucher.
 // Nella pallina «0€ da pagare» al posto della posizione in classifica.
 // Misure in em: tutto scala con --w (font-size = --w / 20). Solo l'entrata e il lampo di luce, mai animazioni continue
-// sul testo. attivo = timbro «Attivo» (conferma). alt vuoto = decorativo (l'offerta è già scritta nella pagina).
+// sul testo. attivo = timbro «A tuo nome» (conferma: il premio è nominativo, come sul retro). alt vuoto = decorativo
+// (l'offerta è già scritta nella pagina).
 
 export default function VoucherOmaggio({ className = '', attivo = false, alt = '' }) {
   const reduce = useReducedMotion()
@@ -30,7 +31,7 @@ export default function VoucherOmaggio({ className = '', attivo = false, alt = '
               <span>×</span>
               <img className="gtg-voucher__gp" src="/partnership/gpadel/logo-gpadel.svg" alt="" width="120" height="40" />
             </p>
-            <p className="gtg-voucher__kicker">Voucher omaggio</p>
+            <p className="gtg-voucher__kicker">Il tuo premio</p>
             <p className="gtg-voucher__title">
               <b>Trattamento</b>
               <i>gratuito.</i>
@@ -44,7 +45,7 @@ export default function VoucherOmaggio({ className = '', attivo = false, alt = '
             <small>da pagare</small>
           </span>
           <span className="gtg-voucher__sweep" />
-          {attivo ? <span className="gtg-voucher__stamp">Attivo</span> : null}
+          {attivo ? <span className="gtg-voucher__stamp">A tuo nome</span> : null}
         </div>
       </motion.div>
     </div>

@@ -11,11 +11,10 @@ import {
   Home,
   Loader2,
   Lock,
-  Mail,
   MessageCircle,
   RotateCw,
   Star,
-  Ticket,
+  TicketCheck,
   UserRound,
 } from 'lucide-react'
 import CheckoutShell, { PRIVACY } from '../../components/checkout/CheckoutShell'
@@ -48,7 +47,7 @@ import '../../styles/pages/gpadel-trattamento-gratuito.css'
 // 05/12/2026), il gestionale accetta al massimo 3 attivazioni, una per codice fiscale, entro il 31/12/2026.
 // POST /api/sito/checkout/omaggi (checkoutApi.js, attivaOmaggio): il gestionale controlla date e tetto, crea
 // l'ordine a 0€ già concluso, manda l'email e risponde col codice dell'ordine. Poi si va a /grazie, dove si prenota da
-// soli: alla prenotazione il gestionale crea paziente, acquisto VS a sconto totale e visita. Specifica: docs/gestionale/trattamento-gratuito-gpadel.md.
+// soli: alla prenotazione il gestionale crea paziente, acquisto FV a sconto totale e visita. Specifica: docs/gestionale/trattamento-gratuito-gpadel.md.
 // Il form ricalca components/checkout/CheckoutOfferta.jsx (stesse classi ckx-, stessi controlli di validazione.js),
 // senza i metodi di pagamento: se un giorno ci saranno altri voucher gratuiti, conviene farne un componente comune.
 // Finché il gestionale non ha l'offerta o l'attivazione (404 e simili, nella GET o nella POST) la pagina non mostra il
@@ -57,14 +56,17 @@ import '../../styles/pages/gpadel-trattamento-gratuito.css'
 // definizione. Se nel gestionale l'offerta ha un prezzo (configurata male), la striscia di prova lo dice; in produzione
 // non si vede, e la POST la rifiuta (docs/gestionale/trattamento-gratuito-gpadel.md, punto 2).
 // Al massimo 3 attivazioni: dopo, la pagina spiega che l'offerta è esaurita (Esaurita, qui sotto).
+// Testi come il retro del voucher (06/12/2026): per chi la usa questa pagina è l'inizio di «Prenota online», quindi
+// «Prenota il tuo trattamento gratuito» e il bottone «Continua», mai «attiva il voucher». «Attivazione» resta solo nel
+// codice e nella striscia di prova.
 
-const PASSI = ['I tuoi dati', 'Attivazione', 'Trattamento']
+const PASSI = ['I tuoi dati', 'Conferma', 'Giorno e ora']
 const EASE = [0.16, 1, 0.3, 1]
 
 const SEO = {
   path: PAGINA_ATTIVA,
-  title: 'Attiva il voucher · Trattamento gratuito Mobilitas × GPADEL | Mobilitas',
-  description: 'Attiva il tuo voucher Mobilitas × GPADEL e prenota subito il trattamento gratuito, entro il 31 dicembre 2026.',
+  title: 'Prenota il trattamento gratuito · Mobilitas × GPADEL | Mobilitas',
+  description: 'Prenota online il tuo trattamento gratuito Mobilitas × GPADEL entro il 31.12.2026: i tuoi dati, poi scegli tu giorno e ora.',
   ogImage: '/trattamenti/og/spalla_scapola-decubito-laterale_05_orizzontale.jpg',
   ogImageAlt: 'Trattamento osteopatico della spalla nello studio Mobilitas di Torino',
 }
@@ -129,12 +131,12 @@ function testoProva(offerta) {
 
 function Riepilogo() {
   return (
-    <aside className="ckx-sum" aria-label="Il tuo voucher">
+    <aside className="ckx-sum" aria-label="Il tuo premio">
       <div className="gtg-sum__card">
         <VoucherOmaggio />
       </div>
       <div className="ckx-sum__head">
-        <p className="ckx-eyebrow">Il tuo voucher</p>
+        <p className="ckx-eyebrow">Il tuo premio</p>
         <span className="ckx-save">Risparmi {euro(VALORE)}</span>
       </div>
       <h2 className="ckx-sum__title">Trattamento osteopatico gratuito</h2>
@@ -145,9 +147,9 @@ function Riepilogo() {
       </dl>
       <div className="ckx-sum__more">
         <ul className="ckx-trust">
-          <li><CalendarCheck size={18} aria-hidden="true" /> <span><b>Prenoti subito tu</b>Appena attivato il voucher scegli studio, giorno e ora</span></li>
+          <li><CalendarCheck size={18} aria-hidden="true" /> <span><b>Prenoti subito tu</b>Dopo i tuoi dati scegli studio, giorno e ora</span></li>
           <li><Gift size={18} aria-hidden="true" /> <span><b>Nessun pagamento</b>Non ti chiediamo carta né PayPal</span></li>
-          <li><Mail size={18} aria-hidden="true" /> <span><b>Conferma subito</b>Ti arriva l’email appena hai attivato il voucher</span></li>
+          <li><TicketCheck size={18} aria-hidden="true" /> <span><b>Nessun voucher da presentare</b>In studio il trattamento è già a tuo nome</span></li>
         </ul>
         <div className="ckx-proof">
           <span className="ckx-proof__stars" aria-hidden="true">
@@ -165,7 +167,7 @@ function Condizioni() {
   return (
     <details className="g60-cond">
       <summary>
-        Attivando accetti le <b>condizioni del voucher</b>
+        Continuando accetti le <b>condizioni del premio</b>
       </summary>
       <ul>
         {CONDIZIONI.map((c) => (
@@ -176,18 +178,18 @@ function Condizioni() {
   )
 }
 
-// Il gestionale non ha ancora l'offerta (o non risponde): niente form, si attiva su WhatsApp
+// Il gestionale non ha ancora l'offerta (o non risponde): niente form, si prenota su WhatsApp
 function Ripiego({ titolo, children, azione }) {
   return (
     <section className="g60-wait" aria-live="polite">
-      <p className="ckx-eyebrow">Il tuo voucher</p>
+      <p className="ckx-eyebrow">Il tuo premio</p>
       <h1 className="bfx-h g60-wait__t">{titolo}</h1>
       <p>{children}</p>
       <div className="ckx-ok-actions">
         {azione}
         <a
           className="ckx-pill"
-          href={waLink('Ciao, ho il voucher Mobilitas × GPADEL per un trattamento gratuito e vorrei attivarlo.')}
+          href={waLink('Ciao, ho vinto il trattamento gratuito Mobilitas × GPADEL e vorrei prenotarlo.')}
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -210,13 +212,13 @@ function Esaurita() {
       <h1 className="bfx-h g60-wait__t">Il trattamento gratuito è già stato usato da tutti e tre i vincitori</h1>
       <p>
         Era il premio per tre persone: la coppia che ha vinto il Master Finale Over 60 di GPADEL e il vincitore della
-        lotteria. Hanno già attivato il loro voucher tutti e tre, quindi l’offerta è chiusa.
+        lotteria. L’hanno già prenotato tutti e tre, quindi l’offerta è chiusa.
       </p>
       <p>Hai un voucher e pensi che sia un errore? Scrivici su WhatsApp con una foto del voucher: controlliamo subito.</p>
       <div className="ckx-ok-actions">
         <a
           className="ckx-pill"
-          href={waLink('Ciao, ho provato ad attivare il voucher Mobilitas × GPADEL per un trattamento gratuito, ma risulta esaurito.')}
+          href={waLink('Ciao, ho provato a prenotare il trattamento gratuito Mobilitas × GPADEL, ma risulta esaurito.')}
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -357,7 +359,7 @@ export default function AttivaGpadelTrattamentoGratuito() {
         <s>{euro(VALORE)}</s>
       </span>
       <button type="button" className="ckx-dock__btn" onClick={avanti}>
-        {completi ? 'Vai all’attivazione' : `Completa i dati · ${fatti}/${CAMPI.length}`}
+        {completi ? 'Vai alla conferma' : `Completa i dati · ${fatti}/${CAMPI.length}`}
         <ArrowRight size={17} aria-hidden="true" />
       </button>
     </div>
@@ -401,28 +403,28 @@ export default function AttivaGpadelTrattamentoGratuito() {
       sicuro="Dati protetti"
     >
       {statoOfferta === 'carica' ? (
-        <p className="ckx-state"><Loader2 className="ckx-spin" size={22} aria-hidden="true" /> Preparo l’attivazione…</p>
+        <p className="ckx-state"><Loader2 className="ckx-spin" size={22} aria-hidden="true" /> Un attimo…</p>
       ) : statoOfferta === 'manuale' ? (
-        <Ripiego titolo="Attiviamo insieme il tuo voucher">
-          Scrivici su WhatsApp: lo attiviamo noi e fissiamo insieme giorno e ora del trattamento. Ti rispondiamo
-          entro un giorno lavorativo.
+        <Ripiego titolo="Prenotiamo insieme il tuo trattamento">
+          Scrivici su WhatsApp: fissiamo insieme giorno e ora del trattamento gratuito. Ti rispondiamo entro un giorno
+          lavorativo.
         </Ripiego>
       ) : statoOfferta === 'errore' ? (
         <Ripiego
-          titolo="Non riusciamo a caricare l’attivazione"
+          titolo="Non riusciamo a caricare la pagina"
           azione={
             <button type="button" className="ckx-pill is-ghost" onClick={() => setGiro((g) => g + 1)}>
               <RotateCw size={16} aria-hidden="true" /> Riprova
             </button>
           }
         >
-          Controlla la connessione e riprova tra qualche secondo. Se il problema resta, scrivici: attiviamo noi il voucher.
+          Controlla la connessione e riprova tra qualche secondo. Se il problema resta, scrivici: prenotiamo noi il trattamento.
         </Ripiego>
       ) : offerta.esaurita ? (
         <Esaurita />
       ) : !offerta.disponibile ? (
         <section className="ckx-state">
-          <h1 className="bfx-h ckx-state__title">{offerta.motivo || 'Questo voucher non si può più attivare.'}</h1>
+          <h1 className="bfx-h ckx-state__title">{offerta.motivo || 'Questo premio non si può più prenotare.'}</h1>
           <p>Per qualsiasi dubbio scrivici su WhatsApp al +39 {TELEFONO.testo}: ti rispondiamo noi.</p>
           <Link to="/" className="ckx-link"><ArrowLeft size={16} aria-hidden="true" /> Torna al sito</Link>
         </section>
@@ -430,10 +432,10 @@ export default function AttivaGpadelTrattamentoGratuito() {
         <>
           <motion.div className="ckx-intro" {...entra()}>
             <Passi passo={passo} passi={PASSI} />
-            <h1 className="bfx-h ckx-title">Attiva il tuo <strong>trattamento gratuito</strong></h1>
+            <h1 className="bfx-h ckx-title">Prenota il tuo <strong>trattamento gratuito</strong></h1>
             <p className="ckx-intro__lead">
-              Un minuto: i tuoi dati, poi scegli tu giorno e ora. <b>Non paghi nulla</b>, né online né in studio. Da
-              prenotare entro il {ENTRO}.
+              Pochi minuti: i tuoi dati, poi scegli tu studio, giorno e ora. <b>Non paghi nulla</b>, né online né in
+              studio. Prenota entro il {ENTRO}: la visita può essere fissata anche dopo.
             </p>
           </motion.div>
 
@@ -477,14 +479,14 @@ export default function AttivaGpadelTrattamentoGratuito() {
 
               <motion.section ref={attivaRef} className="ckx-panel" aria-labelledby="ckx-step2" {...entra(0.16)}>
                 <div className="ckx-panel__head">
-                  <h2 className="ckx-step" id="ckx-step2"><span>2</span> Attivazione</h2>
+                  <h2 className="ckx-step" id="ckx-step2"><span>2</span> Conferma</h2>
                   <span className="ckx-ssl"><Lock size={13} aria-hidden="true" /> Cifrato</span>
                 </div>
                 {!completi ? (
                   <button type="button" className="ckx-unlock" onClick={avanti}>
                     <span className="ckx-unlock__ico"><Lock size={18} aria-hidden="true" /></span>
                     <span className="ckx-unlock__txt">
-                      <b>Mancano {CAMPI.length - fatti} {CAMPI.length - fatti === 1 ? 'dato' : 'dati'} per attivare il voucher</b>
+                      <b>Mancano {CAMPI.length - fatti} {CAMPI.length - fatti === 1 ? 'dato' : 'dati'} per continuare</b>
                       <small>Tocca qui: ti porto al primo da completare</small>
                     </span>
                     <ArrowRight size={18} aria-hidden="true" />
@@ -499,16 +501,16 @@ export default function AttivaGpadelTrattamentoGratuito() {
                   <button type="button" className="ckx-cta" onClick={attiva} disabled={invio} aria-disabled={!completi || undefined}>
                     {invio ? (
                       <>
-                        <Loader2 className="ckx-spin" size={20} aria-hidden="true" /> Attivo il voucher…
+                        <Loader2 className="ckx-spin" size={20} aria-hidden="true" /> Un attimo…
                       </>
                     ) : (
                       <>
-                        <Ticket size={20} aria-hidden="true" /> Attiva il trattamento gratuito
+                        Continua <ArrowRight size={20} aria-hidden="true" />
                       </>
                     )}
                   </button>
                   <p className="gtg-go__free">
-                    <Gift size={16} aria-hidden="true" /> 0€: nessun pagamento, né carta né PayPal
+                    <Gift size={16} aria-hidden="true" /> Poi scegli giorno e ora. 0€: nessun pagamento, né carta né PayPal
                   </p>
                 </div>
                 <Condizioni />

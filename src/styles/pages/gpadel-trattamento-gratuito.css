@@ -161,22 +161,23 @@
   pointer-events: none;
 }
 
-/* Timbro «Attivo» (conferma), in alto a destra sul campo: tra i loghi e la pallina, non copre testi */
+/* Timbro «A tuo nome» (conferma), a destra sotto i loghi: appoggiato al bordo della pallina, non copre testi né loghi */
 .gtg-voucher__stamp {
   position: absolute;
   z-index: 3;
-  right: 1em;
-  top: 1.1em;
+  right: 0.8em;
+  top: 2.1em;
   padding: 0.25em 0.7em;
   border: 0.14em solid #72fa93;
   border-radius: 0.4em;
   color: #72fa93;
   background: rgba(0, 26, 61, 0.78);
-  font-size: 0.9em;
+  font-size: 0.78em;
   font-weight: 900;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  transform: rotate(-10deg);
+  white-space: nowrap;
+  transform: rotate(-8deg);
   box-shadow: 0 0 0 0.25em rgba(114, 250, 147, 0.12);
 }
 

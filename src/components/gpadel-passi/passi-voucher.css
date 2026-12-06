@@ -123,10 +123,25 @@
   text-transform: uppercase;
 }
 
-/* Dati */
-.vpa-field { display: grid; gap: 4px; }
-.vpa-field i { font-size: 0.6875rem; font-style: normal; font-weight: 700; color: rgba(0, 37, 82, 0.6); }
-.vpa-field b { display: block; height: 26px; border-radius: 8px; background: #f1f5f9; box-shadow: inset 0 0 0 1px rgba(0, 37, 82, 0.08); }
+/* Prenotazione fatta (Vieni in studio) */
+.vpa-done { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 800; color: #15803d; }
+.vpa-done__ico { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #16a34a; color: #fff; }
+.vpa-when { font-size: 1.375rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; color: #002552; }
+.vpa-where { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 700; color: rgba(0, 37, 82, 0.7); }
+.vpa-note {
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+  margin-top: 4px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-align: center;
+  box-shadow: inset 0 0 0 1px rgba(22, 163, 74, 0.3);
+}
 
 /* Pagamento */
 .vpa-total { display: flex; align-items: baseline; gap: 8px; padding-bottom: 6px; border-bottom: 1px dashed rgba(0, 37, 82, 0.15); }

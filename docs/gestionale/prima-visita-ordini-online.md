@@ -34,23 +34,31 @@ Il sito è pronto (ramo `landing-gpadel-over60`) e usa già i nomi scritti qui: 
 
 | # | Cosa | Dove |
 |---|------|------|
-| 1 | Servizio `PC`, codice sconto `GPADELOVER60`, lead magnet `GPADEL_225`, offerta `GPADEL_OVER60_2026` | Migrazione |
-| 1 | Colonne nuove di `offerte_online`: `max_ordini`, `rate_ammesse`, `prenota_prima_visita`, `url_prenotazione`, `lead_magnet_id`, `fonte_id` | Migrazione |
+| 1 | Codici sconto `GPADELOVER60FV` e `GPADELOVER60FX`, lead magnet `GPADEL_225`, offerta `GPADEL_OVER60_2026` con due righe (FV e FX). Nessun servizio nuovo | Migrazione |
+| 1 | Colonne nuove di `offerte_online`: `max_ordini`, `rate_ammesse`, `prenota_prima_visita`, `url_prenotazione`, `lead_magnet_id`, `fonte_id`. Tabelle nuove `offerte_online_servizi` e `ordini_online_acquisti` | Migrazione |
 | 2 | Tetto di 24 ordini pagati, con il campo `esaurita` | Checkout del sito |
 | 3 | Niente rate: rifiutare `PAYPAL_RATE` | Checkout del sito |
 | 4 | `GET` e `POST /api/sito/checkout/ordini/{ordine}/prima-visita` | API nuove |
 | 5 | Richiesta `COMPLETED` con fonte GPADEL e lead magnet `GPADEL_225`, per le statistiche marketing | Nella `POST` della prima visita |
 | 6 | Email di conferma con il bottone «Prenota la prima visita», senza «la segreteria ti chiama» | `OrdineOnlineEmail` |
 | 7 | Stato della prima visita nella scheda dell'ordine | Pagina Ordini online |
-| 8 | PC1 trattata come prima visita, e `PC` nella legenda dei compensi | Cartella clinica, WhatsApp, statistiche, compensi |
+| 8 | Un ordine, due acquisti: FV a 45€ e FX a 180€, con un pagamento PayPal da 225€ diviso sui due | `OrdineOnlineAcquisti`, pagina Ordini online |
 
 Sono tutti indispensabili. È facoltativo solo il promemoria automatico del punto 7.
 
-### Decisioni già prese (Riccardo, 5/12/2026)
+### Decisioni già prese (Riccardo, 5 e 6/12/2026)
 
-- **Servizio.** Sigla `PC`, 5 visite, listino 450€.
-  - Segue lo schema delle sigle: la seconda lettera dice quante visite (PS 6, PO 8, PD 10).
-  - Le sigle che iniziano con «GP» vanno evitate: `GP` è già il percorso gravidanza e pediatria.
+- **Acquisti: FV + FX, nessun servizio nuovo** (6/12, al posto del servizio `PC` previsto il 5/12). I 5 trattamenti sono la prima visita `FV` più il percorso `FX`. `FX` è un servizio solo, da 4 visite: FX1…FX4 sono le sue visite.
+
+  | | Listino anticipato | Sconto | Prezzo |
+  |---|---|---|---|
+  | `FV` | 90€ | −50% (`GPADELOVER60FV`) | 45€ |
+  | `FX` | 280€ | −100€ fisso (`GPADELOVER60FX`) | 180€ |
+  | **Totale** | 370€ | | **225€** |
+
+  - Il 50% su tutti e due farebbe 185€, non i 225€ del voucher: per questo `FX` ha uno sconto fisso.
+  - Il «450€» del voucher è il valore di 5 trattamenti a 90€: nel gestionale non serve.
+  - La prima visita è una `FV` vera: cartella clinica, WhatsApp, statistiche e compensi la trattano già come prima visita. Le visite dopo sono FX1…FX4, come in ogni `FX`. Per questo non c'è più niente da cambiare in cartella clinica, WhatsApp, statistiche e compensi.
 - **Tetto di 24 vendite:** sì.
 - **Statistiche marketing:** sì, come pazienti arrivati da GPADEL.
 - **Numero del voucher:** non si chiede al pagamento.
@@ -64,22 +72,33 @@ Il trattamento gratuito aggiunge alcune delle stesse colonne. Con `ADD COLUMN IF
 
 | Cosa | Valore |
 |------|--------|
-| Servizio | `PC`, «Percorso di 5 visite osteopatiche (Welcome Pack GPADEL Over 60)». 5 visite da 60 minuti. Prezzo, anticipato e rate a 450€ (5 × 90€), 1 rata |
-| Codice sconto | `GPADELOVER60`, FISSO = anticipato di `PC` − 225 (cioè 225). Vale solo per `PC` e solo `TUTTO_ANTICIPATO`, fino al 31/12/2026, `max_utilizzi` 24, una volta per paziente. Lo può usare anche la segreteria in studio |
-| Lead magnet | `GPADEL_225`, «Welcome Pack GPADEL Over 60: 5 trattamenti a 225€ invece di 450€», valore commerciale 225. Il nome segue `GPADEL_39`. La fonte `GPADEL` esiste già |
-| Offerta | `GPADEL_OVER60_2026`, importo 225, servizio `PC`, codice `GPADELOVER60`, valida fino al 31/12/2026 23:59:59 ora di Roma, `max_ordini` 24, `rate_ammesse` falso, `prenota_prima_visita` vero, `url_prenotazione` della pagina di conferma, lead magnet `GPADEL_225`, fonte `GPADEL` |
+| Servizi | Quelli che esistono: `FV` (anticipato 90€) e `FX` (4 visite, anticipato 280€). La migrazione si ferma se i prezzi sono diversi, perché i conti 45 + 180 non tornerebbero più |
+| Codici sconto | `GPADELOVER60FV`: PERCENTUALE 50, solo `FV`. `GPADELOVER60FX`: FISSO 100, solo `FX`. Tutti e due solo `TUTTO_ANTICIPATO`, fino al 31/12/2026, `max_utilizzi` 24, una volta per paziente. Li può usare anche la segreteria in studio |
+| Lead magnet | `GPADEL_225`, «Welcome Pack GPADEL Over 60: 5 trattamenti a 225€ invece di 450€», **valore commerciale 45**. Il nome segue `GPADEL_39`. La fonte `GPADEL` esiste già |
+| Offerta | `GPADEL_OVER60_2026`, importo 225, servizio `FV` e codice `GPADELOVER60FV` (la riga della prima visita), valida fino al 31/12/2026 23:59:59 ora di Roma, `max_ordini` 24, `rate_ammesse` falso, `prenota_prima_visita` vero, `url_prenotazione` della pagina di conferma, lead magnet `GPADEL_225`, fonte `GPADEL` |
+| Righe dell'offerta (`offerte_online_servizi`) | `FV` con `GPADELOVER60FV`, `prima_visita` vero (45€). `FX` con `GPADELOVER60FX` (180€). La somma fa l'importo, 225€ |
+
+**I due codici esistono già in produzione:** li ha creati Riccardo a mano dalla pagina Codici sconto del gestionale il 6/12/2026, con i valori di questa tabella (prezzi verificati: FV 90€, FX 280€ «Tutto anticipato»). La migrazione li cerca per nome: se ci sono già non li ricrea e non tocca servizi e modalità. Prima di lanciarla, quindi, controlla che siano così: `GPADELOVER60FV` −50% solo `FV`, `GPADELOVER60FX` −100,00 € solo `FX`, tutti e due solo «Tutto anticipato», fino al 31/12/2026, 24 utilizzi, una volta per paziente.
+
+**Attenzione al valore commerciale del lead magnet: 45, non 225.** Nel gestionale il valore commerciale di un lead magnet è il prezzo della `FV`:
+- `RichiestaService.creaAcquistoFVPerPaziente`, quando si crea il paziente da una richiesta;
+- il cambio di lead magnet su una richiesta, sempre in `RichiestaService`;
+- il prezzo della prossima visita in `VisitaService`, se la FV non ha sconto.
+
+Con 225, una FV ricalcolata da una di queste strade costerebbe 225€.
 
 **Attenzione: il limite di 24 del codice sconto non ferma le vendite online.**
 
 - `OrdineOnlineAcquisti` non ricontrolla date e utilizzi del codice.
 - `motivoNonAcquistabile` guarda solo `attiva` e le date.
 
-Il tetto online lo fa `offerte_online.max_ordini` (punto 2). Il `max_utilizzi` del codice vale solo per l'uso in studio.
+Il tetto online lo fa `offerte_online.max_ordini` (punto 2). Il `max_utilizzi` dei codici vale solo per l'uso in studio.
 
 ```sql
 -- Welcome Pack GPADEL · Master Finale Over 60 (12/12/2026, GPADEL Torino Cenisia): 24 voucher numerati, 5 trattamenti
--- a 225€ invece di 450€, da pagare online entro il 31/12/2026 senza rate. La prima visita si prenota solo dal sito,
--- sull'acquisto dell'ordine. Specifica: docs/gestionale/prima-visita-ordini-online.md del sito.
+-- a 225€ invece di 450€, da pagare online entro il 31/12/2026 senza rate. Nel gestionale: FV a 45€ (−50%) + FX a 180€
+-- (−100€), due acquisti dallo stesso ordine. La prima visita si prenota solo dal sito, sull'acquisto FV.
+-- Specifica: docs/gestionale/prima-visita-ordini-online.md del sito.
 
 -- Colonne nuove delle offerte online (le usa anche il trattamento gratuito GPADEL)
 ALTER TABLE offerte_online ADD COLUMN IF NOT EXISTS max_ordini INTEGER
@@ -92,43 +111,74 @@ ALTER TABLE offerte_online ADD COLUMN IF NOT EXISTS url_prenotazione VARCHAR(300
 ALTER TABLE offerte_online ADD COLUMN IF NOT EXISTS lead_magnet_id BIGINT REFERENCES lead_magnets(id) ON DELETE SET NULL;
 ALTER TABLE offerte_online ADD COLUMN IF NOT EXISTS fonte_id BIGINT REFERENCES fonti(id) ON DELETE SET NULL;
 
--- Servizio PC: 5 visite (come PS 6, PO 8, PD 10), listino 5 × 90€, niente rate
-INSERT INTO servizi (nome, descrizione, numero_visite, prezzo, prezzo_anticipato, prezzo_rate, numero_rate, durata)
-SELECT 'PC', 'Percorso di 5 visite osteopatiche (Welcome Pack GPADEL Over 60)', 5, 450.00, 450.00, 450.00, 1, 60
-WHERE NOT EXISTS (SELECT 1 FROM servizi WHERE UPPER(TRIM(nome)) = 'PC');
+-- Righe dell'offerta: un ordine pagato crea un acquisto per riga. Le offerte senza righe (Black Friday, trattamento
+-- gratuito) restano come oggi: un acquisto con servizio e codice dell'offerta.
+CREATE TABLE IF NOT EXISTS offerte_online_servizi (
+    id BIGSERIAL PRIMARY KEY,
+    offerta_id BIGINT NOT NULL REFERENCES offerte_online(id) ON DELETE CASCADE,
+    servizio_id BIGINT NOT NULL REFERENCES servizi(id),
+    codice_sconto_id BIGINT REFERENCES codici_sconto(id) ON DELETE SET NULL,
+    prima_visita BOOLEAN NOT NULL DEFAULT FALSE, -- la prima visita prenotata dal sito va su questo acquisto
+    posizione INTEGER NOT NULL DEFAULT 0,
+    CONSTRAINT offerte_online_servizi_unica UNIQUE (offerta_id, servizio_id)
+);
 
--- Lead magnet per le statistiche, come GPADEL_39 (la fonte GPADEL esiste già)
+-- Gli acquisti nati da un ordine. ordini_online.acquisto_id resta quello della prima visita.
+CREATE TABLE IF NOT EXISTS ordini_online_acquisti (
+    ordine_id BIGINT NOT NULL REFERENCES ordini_online(id) ON DELETE CASCADE,
+    acquisto_id BIGINT NOT NULL REFERENCES acquisti(id) ON DELETE CASCADE,
+    PRIMARY KEY (ordine_id, acquisto_id)
+);
+
+-- Lead magnet per le statistiche, come GPADEL_39 (la fonte GPADEL esiste già). Valore commerciale 45: nel gestionale
+-- è il prezzo della FV (creaAcquistoFVPerPaziente e simili), e la FV del Welcome Pack costa 45€.
 INSERT INTO lead_magnets (nome, descrizione, valore_commerciale, data_inizio_validita, data_fine_validita, note, attivo, data_creazione)
-SELECT 'GPADEL_225', 'Welcome Pack GPADEL Over 60: 5 trattamenti a 225€ invece di 450€', 225.00, NULL, NULL,
-       'Voucher del Master Finale Over 60, GPADEL Torino Cenisia, 12/12/2026', TRUE, CURRENT_DATE
+SELECT 'GPADEL_225', 'Welcome Pack GPADEL Over 60: 5 trattamenti a 225€ invece di 450€', 45.00, NULL, NULL,
+       'Voucher del Master Finale Over 60, GPADEL Torino Cenisia, 12/12/2026. FV 45€ + FX 180€', TRUE, CURRENT_DATE
 WHERE NOT EXISTS (SELECT 1 FROM lead_magnets WHERE nome = 'GPADEL_225');
 
 DO $$
 DECLARE
-    v_servizio BIGINT;
-    v_visite INTEGER;
-    v_anticipato NUMERIC(10, 2);
-    v_codice BIGINT;
+    v_fv BIGINT;
+    v_fv_ant NUMERIC(10, 2);
+    v_fx BIGINT;
+    v_fx_ant NUMERIC(10, 2);
+    v_fx_visite INTEGER;
+    v_cod_fv BIGINT;
+    v_cod_fx BIGINT;
+    v_offerta BIGINT;
 BEGIN
-    SELECT id, numero_visite, prezzo_anticipato INTO v_servizio, v_visite, v_anticipato
-    FROM servizi WHERE UPPER(TRIM(nome)) = 'PC' ORDER BY id LIMIT 1;
+    SELECT id, prezzo_anticipato INTO v_fv, v_fv_ant FROM servizi WHERE UPPER(TRIM(nome)) = 'FV' ORDER BY id LIMIT 1;
+    SELECT id, prezzo_anticipato, numero_visite INTO v_fx, v_fx_ant, v_fx_visite
+    FROM servizi WHERE UPPER(TRIM(nome)) = 'FX' ORDER BY id LIMIT 1;
 
-    IF v_visite IS DISTINCT FROM 5 OR v_anticipato IS NULL OR v_anticipato <= 225 THEN
-        RAISE EXCEPTION 'Il servizio PC esiste già ma non è il Welcome Pack (5 visite, anticipato sopra 225€): scegliere un''altra sigla';
+    -- I conti del voucher: FV 90 − 50% = 45, FX 280 − 100 = 180, totale 225. Con altri prezzi non tornano più.
+    IF v_fv IS NULL OR v_fv_ant IS DISTINCT FROM 90.00 OR v_fx IS NULL OR v_fx_ant IS DISTINCT FROM 280.00
+       OR v_fx_visite IS DISTINCT FROM 4 THEN
+        RAISE EXCEPTION 'FV (anticipato 90€) o FX (4 visite, anticipato 280€) non sono quelli attesi: rifare i conti del Welcome Pack GPADEL (45 + 180 = 225)';
     END IF;
 
-    SELECT id INTO v_codice FROM codici_sconto WHERE UPPER(codice) = 'GPADELOVER60';
-    IF v_codice IS NULL THEN
-        -- Anticipato 450 - 225 = 225. max_utilizzi vale per l'uso in studio: le vendite online non lo ricontrollano,
-        -- il loro tetto è offerte_online.max_ordini
+    -- max_utilizzi vale per l'uso in studio: le vendite online non lo ricontrollano, il loro tetto è max_ordini
+    SELECT id INTO v_cod_fv FROM codici_sconto WHERE UPPER(codice) = 'GPADELOVER60FV';
+    IF v_cod_fv IS NULL THEN
         INSERT INTO codici_sconto (codice, descrizione, tipo_sconto, valore, data_inizio, data_fine, max_utilizzi,
                                    una_volta_per_paziente, attivo, created_at, updated_at)
-        VALUES ('GPADELOVER60', 'Welcome Pack GPADEL Over 60: PC (5 visite) tutto anticipato a 225€', 'FISSO',
-                v_anticipato - 225, NULL, DATE '2026-12-31', 24, TRUE, TRUE, NOW(), NOW())
-        RETURNING id INTO v_codice;
+        VALUES ('GPADELOVER60FV', 'Welcome Pack GPADEL Over 60: prima visita FV al 50% (45€), tutto anticipato', 'PERCENTUALE',
+                50, NULL, DATE '2026-12-31', 24, TRUE, TRUE, NOW(), NOW())
+        RETURNING id INTO v_cod_fv;
+        INSERT INTO codici_sconto_servizi (codice_sconto_id, servizio_id) VALUES (v_cod_fv, v_fv);
+        INSERT INTO codici_sconto_metodi_pagamento (codice_sconto_id, metodo_pagamento) VALUES (v_cod_fv, 'TUTTO_ANTICIPATO');
+    END IF;
 
-        INSERT INTO codici_sconto_servizi (codice_sconto_id, servizio_id) VALUES (v_codice, v_servizio);
-        INSERT INTO codici_sconto_metodi_pagamento (codice_sconto_id, metodo_pagamento) VALUES (v_codice, 'TUTTO_ANTICIPATO');
+    SELECT id INTO v_cod_fx FROM codici_sconto WHERE UPPER(codice) = 'GPADELOVER60FX';
+    IF v_cod_fx IS NULL THEN
+        INSERT INTO codici_sconto (codice, descrizione, tipo_sconto, valore, data_inizio, data_fine, max_utilizzi,
+                                   una_volta_per_paziente, attivo, created_at, updated_at)
+        VALUES ('GPADELOVER60FX', 'Welcome Pack GPADEL Over 60: percorso FX (4 visite) a 180€, tutto anticipato', 'FISSO',
+                100, NULL, DATE '2026-12-31', 24, TRUE, TRUE, NOW(), NOW())
+        RETURNING id INTO v_cod_fx;
+        INSERT INTO codici_sconto_servizi (codice_sconto_id, servizio_id) VALUES (v_cod_fx, v_fx);
+        INSERT INTO codici_sconto_metodi_pagamento (codice_sconto_id, metodo_pagamento) VALUES (v_cod_fx, 'TUTTO_ANTICIPATO');
     END IF;
 
     INSERT INTO offerte_online (codice, nome, descrizione, importo, servizio_id, codice_sconto_id, valida_dal, valida_fino,
@@ -136,16 +186,22 @@ BEGIN
                                 lead_magnet_id, fonte_id)
     SELECT 'GPADEL_OVER60_2026',
            'Welcome Pack GPADEL Over 60 · 5 trattamenti',
-           '5 trattamenti osteopatici a 225€ invece di 450€: voucher del Master Finale Over 60, GPADEL Torino Cenisia. La prima visita si prenota dal sito.',
-           225.00, v_servizio, v_codice, NULL, TIMESTAMP '2026-12-31 23:59:59', TRUE,
+           '5 trattamenti osteopatici a 225€ invece di 450€: prima visita FV (45€) e percorso FX (180€). Voucher del Master Finale Over 60, GPADEL Torino Cenisia. La prima visita si prenota dal sito.',
+           225.00, v_fv, v_cod_fv, NULL, TIMESTAMP '2026-12-31 23:59:59', TRUE,
            24, FALSE, TRUE, 'https://www.studiomobilitas.it/lm-gpadel-over60/grazie',
            (SELECT id FROM lead_magnets WHERE nome = 'GPADEL_225'),
            (SELECT id FROM fonti WHERE nome = 'GPADEL')
     WHERE NOT EXISTS (SELECT 1 FROM offerte_online WHERE UPPER(codice) = 'GPADEL_OVER60_2026');
+
+    SELECT id INTO v_offerta FROM offerte_online WHERE UPPER(codice) = 'GPADEL_OVER60_2026';
+    INSERT INTO offerte_online_servizi (offerta_id, servizio_id, codice_sconto_id, prima_visita, posizione)
+    VALUES (v_offerta, v_fv, v_cod_fv, TRUE, 1),
+           (v_offerta, v_fx, v_cod_fx, FALSE, 2)
+    ON CONFLICT ON CONSTRAINT offerte_online_servizi_unica DO NOTHING;
 END $$;
 ```
 
-Le nuove colonne vanno aggiunte anche al modello `OffertaOnline`.
+Le nuove colonne e le righe dell'offerta vanno aggiunte anche al modello `OffertaOnline` (e gli acquisti a `OrdineOnline`).
 
 ## 2. Tetto di 24 ordini (`max_ordini`)
 
@@ -212,18 +268,18 @@ Cosa fa, con la riga dell'ordine bloccata come in `OrdineOnlineAcquisti.bloccato
 2. **Paziente.**
    - Se l'ordine non ha ancora il paziente, lo crea dai dati di fatturazione, come `POST /api/ordini-online/{id}/crea-paziente`. Il codice fiscale c'è sempre.
    - Se un solo paziente ha già quel codice fiscale, lo collega invece di crearlo.
-3. **Acquisto.** Si assicura che l'acquisto e il pagamento ci siano (`OrdineOnlineAcquisti.registra`).
+3. **Acquisti.** Si assicura che gli acquisti `FV` e `FX` e il pagamento ci siano (`OrdineOnlineAcquisti.registra`, punto 8).
 4. **Visita.**
-   - Crea una visita `PRENOTATA` da 60 minuti **sull'acquisto dell'ordine**, con la nota «Prenotata dal paziente dal sito (Welcome Pack GPADEL, ordine n. X)».
-   - Passa da `VisitaService.createVisita`, così la conferma WhatsApp è quella di sempre.
-   - Non crea acquisti FV e non tocca `COUPON49`.
+   - Crea una visita `PRENOTATA` da 60 minuti **sull'acquisto `FV` dell'ordine** (la riga con `prima_visita`), con la nota «Prenotata dal paziente dal sito (Welcome Pack GPADEL, ordine n. X)».
+   - Passa da `VisitaService.createVisita`: la sigla è `FV` e la conferma WhatsApp è quella della prima visita, come sempre.
+   - Non crea un'altra FV (da 49€ o da `creaPazienteDaRichiesta`) e non tocca `COUPON49`.
 5. **Statistiche.** Crea la richiesta del punto 5.
 6. **Cache.** Svuota la cache delle disponibilità dello studio, come fa `prenota`.
 
 **Una sola prima visita per ordine.**
-- «Trattamenti entro 6 mesi dalla 1ª visita»: se l'acquisto ha una scadenza, va messa a 6 mesi dalla prima visita.
-- Dopo la prima visita l'acquisto ha un osteopata e uno studio di riferimento.
-- Gli altri 4 trattamenti si prenotano come sempre: con il link del percorso che già esiste (`PrenotazionePercorsoService`, pagina `/prenota-percorso` del sito) o in studio.
+- «Trattamenti entro 6 mesi dalla 1ª visita»: vale per l'acquisto `FX`. Se ha una scadenza, va messa a 6 mesi dalla prima visita.
+- Dopo la prima visita gli acquisti hanno un osteopata e uno studio di riferimento.
+- Gli altri 4 trattamenti (FX1…FX4, sull'acquisto `FX`) si prenotano come sempre: con il link del percorso che già esiste (`PrenotazionePercorsoService`, pagina `/prenota-percorso` del sito) o in studio.
 - L'obbligo di prenotare online vale solo per la prima visita.
 
 ## 5. Statistiche marketing
@@ -236,6 +292,8 @@ Queste persone sono nuovi pazienti arrivati da GPADEL, ma non passano da `/api/r
 - `status_richiesta` `COMPLETED`, `paziente_id`, `prima_visita_id` (la visita appena creata), `data_conversione` adesso.
 
 Se il paziente ha già una richiesta aperta, valgono le regole sui doppioni che il gestionale usa già per le richieste dal sito.
+
+Con la `FV`, `createVisita(visita, richiestaId)` collega da sé la prima visita alla richiesta (`prima_visita_id`), e le statistiche la contano come prima visita.
 
 La richiesta nasce alla prenotazione, perché lì la persona diventa paziente. Dato che la prima visita è obbligatoria, la prenotano tutti quelli che pagano.
 
@@ -261,26 +319,22 @@ La segreteria non chiama chi ha pagato.
 
 **Facoltativo, da decidere:** un promemoria automatico per chi ha pagato e dopo qualche giorno (per esempio 3) non ha ancora prenotato. È la stessa email, con lo stesso bottone. Il voucher non dà una scadenza alla prima visita, quindi senza promemoria qualcuno potrebbe pagare e non prenotare mai.
 
-## 8. PC1 è la prima visita
+## 8. Un ordine, due acquisti (FV + FX)
 
-Nel gestionale chi compra il Welcome Pack ha:
-- l'acquisto `PC`: 450€ − 225€ del codice `GPADELOVER60`, tutto anticipato, con il pagamento PayPal da 225€;
-- la prima visita **`PC1`**.
+Oggi `OrdineOnlineAcquisti.registra` crea **un** acquisto (servizio e codice dell'offerta) e **un** pagamento allocato tutto su quell'acquisto. Per le offerte con righe in `offerte_online_servizi`:
 
-`VisitaService.createVisita` ricalcola le sigle dell'acquisto (`SiglaVisitaService`), quindi le visite dopo saranno PC2…PC5. Le disdette non fanno avanzare il numero.
+1. **Un acquisto per riga**, `TUTTO_ANTICIPATO`, con il codice della riga e la stessa nota di oggi:
+   - `FV` con `GPADELOVER60FV`: 90€ − 50% = 45€;
+   - `FX` con `GPADELOVER60FX`: 280€ − 100€ = 180€.
+2. **Un solo pagamento** PayPal da 225€ con due allocazioni: 45€ sulla `FV`, 180€ sulla `FX`. Tutti e due gli acquisti risultano pagati, e la riconciliazione PayPal ritrova un pagamento solo, come oggi.
+3. **Controllo dei conti.** La somma dei prezzi degli acquisti deve fare l'importo pagato. Se non torna non crea niente e lo scrive in `acquistoErrore`, come oggi quando manca il servizio, così la segreteria lo vede in Ordini online.
+4. **Riferimenti.** `ordini_online.acquisto_id` resta l'acquisto della prima visita (`FV`). Tutti e due vanno in `ordini_online_acquisti`.
+5. **Cambio di paziente.** Cambiando o scollegando il paziente si spostano o si eliminano tutti e due, con le regole di oggi: niente visite, niente fattura.
+6. **Pagina Ordini online.** Nella scheda dell'ordine si vedono tutti e due gli acquisti.
 
-Molte regole del gestionale però riconoscono la prima visita solo dalla sigla `FV`. Per un paziente nuovo che inizia da PC1 servono quattro cose:
+Le offerte senza righe, come il Black Friday e il trattamento gratuito, restano come oggi.
 
-1. **Compensi.** `PC` non è in `legenda_compensi_osteopati`, quindi oggi le visite PC pagherebbero 0€ all'osteopata. Servono le righe di `PC` per ogni ruolo.
-   - **Da decidere** gli importi, totali del percorso che il gestionale divide per 5.
-   - Come riferimento a visita: FX 20–25€, PS 25–30€, PD 23–28€, a seconda del ruolo.
-2. **Cartella clinica.** Il modello della prima visita (`CC_TEMPLATE_FV`, anamnesi completa) si usa solo con `FV` (`CartellaClinicaService`). PC1 deve usare il modello della prima visita, anche quello pediatrico se serve.
-3. **WhatsApp di conferma.** `createVisita` manda il messaggio della prima visita solo per `FV` (`isVisitaFV`). PC1 deve ricevere quello della prima visita.
-4. **Statistiche marketing.**
-   - `RichiestaMarketingStatisticheCalculator.isFv` conta come prima visita solo `FV`. PC1 deve contare come prima visita della richiesta GPADEL, altrimenti nelle statistiche risulta un contatto senza visita.
-   - `createVisita(visita, richiestaId)` collega la visita alla richiesta solo se è `FV`. La POST del punto 4 deve impostare da sé `prima_visita_id` sulla richiesta.
-
-Proposta: una regola sola, «la prima visita di un acquisto `PC` vale come `FV`», nei punti 2, 3 e 4. Oppure, più in generale, «la prima visita di un paziente nuovo vale come `FV` qualunque sia l'acquisto»: servirebbe anche a chi è entrato con il Black Friday (PD1).
+Non serve altro. La prima visita è una `FV` e il percorso è un `FX`, quindi cartella clinica, WhatsApp, statistiche e compensi li trattano già come sempre: `legenda_compensi_osteopati` ha già `FX`.
 
 ## Finché non è pronto
 
@@ -293,9 +347,10 @@ Non dovrebbe succedere, se backend e sito escono nell'ordine giusto. Senza le AP
 Gestionale locale con pagamento `SIMULATO`, sito su `localhost:5173`.
 
 - **Pagamento e prenotazione.** Paga da `/lm-gpadel-over60/pagamento`, poi prenota dalla conferma. Controlla:
-  - la visita `PC1` sull'acquisto `PC` a 225€;
-  - per PC1: cartella clinica con il modello della prima visita, WhatsApp della prima visita, compenso dell'osteopata diverso da 0;
-  - nessun FV da 49€;
+  - l'acquisto `FV` a 45€ con `GPADELOVER60FV` e l'acquisto `FX` a 180€ con `GPADELOVER60FX`, tutti e due pagati;
+  - un pagamento da 225€ diviso 45 + 180;
+  - la visita `FV` sull'acquisto `FV`;
+  - nessuna FV da 49€ né `COUPON49`;
   - la richiesta `COMPLETED` con fonte GPADEL e `GPADEL_225`.
 - **Link dell'email.** Apri `…/grazie?ordine=<token>` in un'altra finestra. Prova anche il 409, cioè due prenotazioni per lo stesso ordine.
 - **Tetto.** Metti `max_ordini` a 1, paga una volta, poi controlla:
@@ -312,8 +367,8 @@ Prima il backend, poi il sito. Senza l'offerta la pagina di pagamento dice che n
 ### 3. In produzione
 
 Fai un acquisto vero di prova, poi il rimborso da PayPal. Controlla:
-- l'ordine con la visita sull'acquisto giusto;
-- nessun FV da 49€;
+- l'ordine con i due acquisti (`FV` 45€, `FX` 180€) e la visita sulla `FV`;
+- nessuna FV da 49€;
 - l'email con il bottone;
 - la richiesta nelle statistiche.
 

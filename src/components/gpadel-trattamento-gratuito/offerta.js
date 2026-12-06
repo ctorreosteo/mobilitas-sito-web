@@ -7,10 +7,14 @@
 // a chi arriva dopo chi l'ha già usata.
 // Gemella del Welcome Pack (/lm-gpadel-over60), ma a 0€: niente pagamento, si attiva il voucher con i propri dati e poi
 // si prenota da soli. Nessun codice sul voucher (Riccardo, 05/12/2026): basta il tetto. Nel gestionale: offerta
-// GPADEL_TRATTAMENTO_GRATUITO_2026 (una VS con sconto totale), al massimo 3 attivazioni, una per codice fiscale, da
+// GPADEL_TRATTAMENTO_GRATUITO_2026 (una FV, prima visita, con sconto totale), al massimo 3 attivazioni, una per codice fiscale, da
 // attivare e prenotare entro il 31/12/2026, e un solo osteopata per studio (Enrico Borgaro a Peyron 54, Marco Montin a
 // Lamarmora 35). Specifica per il gestionale: docs/gestionale/trattamento-gratuito-gpadel.md.
 // Nei testi si parla di «trattamento», come sul voucher; «prima visita» solo per spiegare com'è il primo appuntamento.
+// Parole del retro (definitivo, 06/12/2026): «Ritiralo in 3 passi» · Inquadra il QR code (si apre la pagina del tuo
+// premio) · Prenota online (entro il 31.12.2026: la visita può essere fissata anche dopo) · Vieni in studio (nessun
+// voucher da presentare). Mai «attiva il voucher» nei testi: per chi lo usa, i dati sono l'inizio di «Prenota online».
+// Le URL /attiva e i nomi nel codice restano: non si vedono.
 
 export const SLUG = 'lm-gpadel-trattamento-gratuito'
 export const PAGINA = `/${SLUG}`
@@ -26,21 +30,23 @@ export const CHIAVE_ORDINE = 'mobilitas_ordine_gpadel_gratuito'
 // Prezzo pieno di un trattamento (la prima visita), barrato accanto allo 0€
 export const VALORE = 90
 
-// Scadenza (Riccardo, 05/12/2026): il voucher si attiva e il trattamento si prenota entro il 31/12/2026; il giorno del
-// trattamento può essere anche dopo. La controlla il gestionale (valida_fino dell'offerta, 31/12/2026 23:59 ora di
-// Roma): qui serve solo ai testi. Se cambia, va cambiata anche lì e sul retro del voucher.
-export const ENTRO = '31 dicembre 2026'
+// Scadenza, scritta come sul retro: si prenota online entro il 31.12.2026, la visita può essere fissata anche dopo. La
+// controlla il gestionale (valida_fino dell'offerta, 31/12/2026 23:59 ora di Roma): qui serve solo ai testi. Se
+// cambia, va cambiata anche lì (ma il retro è già stampato).
+export const ENTRO = '31.12.2026'
 
-// Condizioni del voucher: bozza, da allineare parola per parola al retro quando c'è (stesse regole del Welcome Pack,
-// dove valgono).
+// Retro dei due voucher, parola per parola (definitivi, 06/12/2026). Sono uguali tranne la prima condizione: «riservato
+// al vincitore del Campionato Veterani Over 60 2026» (card «Campione.») e «riservato al biglietto estratto alla
+// lotteria» (card «Hai vinto!»). La pagina vale per tutti e due: qui unite con «o». Sulla landing (in piccolo) e
+// nell'attivazione, sotto il bottone.
 export const CONDIZIONI = [
+  'Riservato al vincitore del Campionato Veterani Over 60 2026 o al biglietto estratto alla lotteria',
   'Nominativo, per 1 sola persona, non cedibile',
-  'Da attivare e prenotare entro il 31/12/2026: il trattamento può essere anche dopo',
-  'Prenotazione online dopo l’attivazione',
+  '1 trattamento osteopatico specifico gratuito',
+  'Da prenotare online entro il 31.12.2026, anche per una visita in data successiva',
   'Appuntamenti secondo disponibilità',
   'Seduta persa se non disdetta 24 h prima',
-  'Non cumulabile né convertibile in denaro',
-  'Valido solo in originale',
+  'Non convertibile in denaro',
 ]
 
 // Le due card stampate, il fronte come lo ricevono i vincitori (immagini date da Riccardo il 05/12/2026), in

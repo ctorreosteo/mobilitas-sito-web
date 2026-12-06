@@ -3,15 +3,14 @@ import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowRight,
-  CalendarCheck,
   CalendarClock,
   CalendarX,
-  Check,
   Gift,
   MapPin,
   MessageCircle,
   Plus,
   Ticket,
+  TicketCheck,
 } from 'lucide-react'
 import PageShell from '../../components/site/PageShell'
 import { useSeoOfferta, due } from '../../components/black-friday/offerta'
@@ -34,9 +33,11 @@ import '../../styles/pages/gpadel-trattamento-gratuito.css'
 // Landing /lm-gpadel-trattamento-gratuito: il voucher «Trattamento gratuito» Mobilitas × GPADEL. Ci si arriva dal QR
 // delle due card del Master Finale Over 60: «Campione.» per la coppia che vince il torneo, «Hai vinto!» per il
 // vincitore della lotteria. L'apertura le mostra tutte e due, vere, così ognuno riconosce la sua (Riccardo,
-// 05/12/2026). Obiettivo: attivarlo e prenotare da soli il trattamento, senza segreteria.
+// 05/12/2026). Obiettivo: prenotare da soli il trattamento, senza segreteria.
 // Tutti i bottoni portano a /lm-gpadel-trattamento-gratuito/attiva (i dati della persona, niente codice), poi la
-// conferma apre il calendario. Da attivare e prenotare entro il 31/12/2026 (ENTRO in offerta.js).
+// conferma apre il calendario. Da prenotare entro il 31.12.2026 (ENTRO in offerta.js).
+// I testi seguono il retro definitivo (06/12/2026): «Ritiralo in 3 passi», «Prenota online», «Vieni in studio · Nessun
+// voucher da presentare», condizioni parola per parola (offerta.js). Mai «attiva il voucher»: sul retro non c'è.
 // Gemella del Welcome Pack (/lm-gpadel-over60): stessa struttura e stessa grafica (classi bfx- del Black Friday, g60-
 // del Welcome Pack), pezzi propri in gpadel-trattamento-gratuito.css (prefisso gtg-). Dati in
 // components/gpadel-trattamento-gratuito/offerta.js.
@@ -47,56 +48,50 @@ const SEO = {
   path: PAGINA,
   title: 'Trattamento gratuito · Voucher Mobilitas × GPADEL | Mobilitas',
   description:
-    'Il tuo voucher Mobilitas × GPADEL vale un trattamento osteopatico specifico gratuito. Attivalo in un minuto e scegli tu giorno e ora, in uno dei due studi di Torino.',
+    'Il tuo premio Mobilitas × GPADEL è un trattamento osteopatico specifico gratuito. Prenotalo online entro il 31.12.2026 e scegli tu giorno e ora, in uno dei due studi di Torino.',
   ogImage: '/trattamenti/og/spalla_scapola-decubito-laterale_05_orizzontale.jpg',
   ogImageAlt: 'Trattamento osteopatico della spalla nello studio Mobilitas di Torino',
 }
 
-const WHATSAPP = waLink('Ciao, ho il voucher Mobilitas × GPADEL per un trattamento gratuito e ho una domanda.')
+const WHATSAPP = waLink('Ciao, ho vinto il trattamento gratuito Mobilitas × GPADEL e ho una domanda.')
 
 // ——— Contenuti ———
 
-// Attivalo in 3 passi (PassiVoucher): un'azione per riga, con le parole dei bottoni veri. Il primo l'hai già fatto
-// inquadrando il QR.
+// Ritiralo in 3 passi (PassiVoucher): gli stessi del retro, un'azione per riga con le parole dei bottoni veri. Il
+// primo l'hai già fatto inquadrando il QR. «Prenota online» comprende i dati (/attiva) e il calendario (/grazie).
 const PASSI = [
   {
     titolo: 'Inquadra il QR code',
-    testo: 'Fatto! Sei sulla pagina del tuo voucher.',
+    testo: 'Fatto! Si è aperta la pagina del tuo premio.',
     fatto: true,
     visuale: { tipo: 'qr' },
   },
   {
-    titolo: 'Attiva il voucher',
+    titolo: 'Prenota online',
     azioni: [
-      'Tocca il bottone verde «Attiva il mio trattamento»',
-      'Scrivi i tuoi dati: nome, codice fiscale, email, cellulare e indirizzo',
-      'Tocca «Attiva il trattamento gratuito». Non paghi nulla',
+      'Tocca il bottone verde «Prenota il mio trattamento»',
+      'Scrivi i tuoi dati: nome, codice fiscale, email, cellulare e indirizzo. Poi tocca «Continua»',
+      'Scegli lo studio (Via Peyron 54 o Via Lamarmora 35), il giorno e l’ora. Poi tocca «Prenota il trattamento»',
     ],
-    etichette: ['0€', 'Un minuto'],
-    visuale: { tipo: 'dati', bottone: 'Attiva il trattamento gratuito' },
-  },
-  {
-    titolo: 'Prenota il trattamento',
-    azioni: [
-      'Subito dopo si apre il calendario',
-      'Scegli lo studio: Via Peyron 54 o Via Lamarmora 35',
-      'Scegli giorno e ora, poi tocca «Prenota il trattamento»',
-    ],
-    etichette: [`Entro il ${ENTRO}`, 'Il trattamento anche dopo'],
+    etichette: [`Entro il ${ENTRO}`, 'La visita anche dopo'],
     visuale: { tipo: 'calendario', bottone: 'Prenota il trattamento' },
   },
-]
-
-// E dopo? La conferma e il giorno in studio
-const DOPO = [
-  { Icona: CalendarCheck, titolo: 'Hai subito la conferma', testo: 'Giorno, ora e indirizzo compaiono sullo schermo, e li puoi salvare nel calendario del telefono.' },
-  { Icona: MapPin, titolo: 'Vieni in studio', testo: 'Il trattamento dura circa un’ora e non paghi nulla. Porta vestiti comodi.' },
+  {
+    titolo: 'Vieni in studio',
+    testo: 'Nessun voucher da presentare.',
+    azioni: [
+      'Giorno, ora e indirizzo compaiono subito sullo schermo: li salvi nel calendario del telefono',
+      'Il trattamento dura circa un’ora. Porta vestiti comodi',
+    ],
+    etichette: ['0€', 'Niente da pagare in studio'],
+    visuale: { tipo: 'studio', nota: 'Nessun voucher da presentare' },
+  },
 ]
 
 // Da sapere: le regole che contano di più, dette semplici (l'elenco completo è sotto, in piccolo)
 const REGOLE = [
   { Icona: Gift, t: 'Gratuito, davvero', b: 'Non paghi nulla, né online né in studio. Non ti chiediamo carta o PayPal.' },
-  { Icona: CalendarClock, t: 'Prenota entro il 31 dicembre', b: 'Attiva il voucher e prenota entro il 31/12/2026. Il trattamento può essere anche dopo.' },
+  { Icona: CalendarClock, t: `Prenota entro il ${ENTRO}`, b: 'Online, dal telefono. La visita può essere fissata anche dopo.' },
   { Icona: CalendarX, t: 'Disdici 24 ore prima', b: 'Basta un messaggio su WhatsApp. Senza disdetta in tempo, la seduta è persa.' },
   { Icona: MapPin, t: 'Due studi a Torino', b: 'Via Peyron 54 (San Donato) o Via Lamarmora 35 (Crocetta): scegli tu.' },
 ]
@@ -125,8 +120,26 @@ const FAQ = [
     question: <>Entro quando devo <strong>prenotare</strong>?</>,
     answer: (
       <>
-        Attiva il voucher e prenota il trattamento <strong>entro il {ENTRO}</strong>. Il giorno del trattamento può
-        essere anche dopo: conta che la prenotazione sia fatta entro il 31 dicembre.
+        Prenota online <strong>entro il {ENTRO}</strong>. La visita può essere fissata anche dopo: conta che la
+        prenotazione sia fatta entro il {ENTRO}.
+      </>
+    ),
+  },
+  {
+    question: <>Devo portare il <strong>voucher</strong> in studio?</>,
+    answer: (
+      <>
+        <strong>No</strong>, nessun voucher da presentare. Quando prenoti, il trattamento è già a tuo nome: ti
+        aspettiamo.
+      </>
+    ),
+  },
+  {
+    question: <>Posso <strong>regalarlo</strong> a qualcun altro?</>,
+    answer: (
+      <>
+        <strong>No</strong>: il premio è nominativo, per 1 sola persona, e non è cedibile. Chi ha vinto in coppia ha un
+        voucher a testa.
       </>
     ),
   },
@@ -175,7 +188,7 @@ function OffertaCtas({ className = '', nota }) {
           <Ticket size={20} strokeWidth={2.3} />
         </span>
         <span className="bfx-btn__txt">
-          <b>Attiva il mio trattamento</b>
+          <b>Prenota il mio trattamento</b>
           <small>
             {nota ?? (
               <>
@@ -209,7 +222,7 @@ function OffertaDock({ visible }) {
             type="button"
             className="bfx-dock__main"
             onClick={() => navigate(PAGINA_ATTIVA)}
-            aria-label={`Attiva il mio trattamento: gratuito invece di ${VALORE}€`}
+            aria-label={`Prenota il mio trattamento: gratuito invece di ${VALORE}€`}
           >
             <span className="bfx-dock__info" aria-hidden="true">
               <span className="bfx-dock__price">
@@ -219,7 +232,7 @@ function OffertaDock({ visible }) {
               <span className="bfx-dock__sub">Trattamento gratuito</span>
             </span>
             <span className="bfx-dock__cta" aria-hidden="true">
-              Attivalo
+              Prenotalo
               <span className="bfx-dock__arrow">
                 <ArrowRight size={18} strokeWidth={2.6} />
               </span>
@@ -300,7 +313,7 @@ export default function LmGpadelTrattamentoGratuito() {
             </p>
             <p className="bfx-tag">
               <span className="bfx-tag__dot" aria-hidden="true" />
-              Il tuo voucher omaggio
+              Il tuo premio
             </p>
           </motion.div>
 
@@ -322,9 +335,10 @@ export default function LmGpadelTrattamentoGratuito() {
           </div>
 
           <motion.p className="bfx-lead bfx-hero__sub" {...entra(0.22)}>
-            Hai vinto il torneo o l’estrazione della lotteria: il tuo voucher vale un trattamento osteopatico specifico,
-            offerto da Mobilitas.{' '}
-            <strong>Lo attivi qui in un minuto e prenoti tu giorno e ora</strong>: non paghi nulla, né online né in studio.
+            Hai vinto il torneo o l’estrazione della lotteria: il tuo premio è un trattamento osteopatico specifico
+            gratuito, offerto da Mobilitas.{' '}
+            <strong>Lo prenoti online in pochi minuti e scegli tu giorno e ora</strong>: non paghi nulla, né online né in
+            studio.
           </motion.p>
 
           <motion.div className="bfx-hero__offer" ref={heroCtaRef} {...entra(0.28)}>
@@ -333,35 +347,35 @@ export default function LmGpadelTrattamentoGratuito() {
               <li>
                 <CalendarClock size={18} aria-hidden="true" />
                 <span>
-                  Da prenotare entro il <b>31 dicembre</b>
+                  Prenota online entro il <b>{ENTRO}</b>
                 </span>
               </li>
               <li>
-                <CalendarCheck size={18} aria-hidden="true" />
-                <span>Prenoti online, subito dopo l’attivazione</span>
+                <TicketCheck size={18} aria-hidden="true" />
+                <span>In studio nessun voucher da presentare</span>
               </li>
             </ul>
           </motion.div>
         </div>
       </header>
 
-      {/* ——— Attivalo in 3 passi (PassiVoucher), poi le regole e le condizioni ——— */}
+      {/* ——— Ritiralo in 3 passi, come sul retro (PassiVoucher), poi le regole e le condizioni ——— */}
       <section className="bfx-section bfx-deal g60-how" aria-labelledby="gtg-how-t" data-rivela="sezione">
         <div className="bfx-wrap">
           <PassiVoucher
             id="gtg-how-t"
             titolo={
               <>
-                Attivalo <span className="is-green">in 3 passi</span>
+                Ritiralo <span className="is-green">in 3 passi</span>
               </>
             }
             lead={
               <>
-                <strong>Fai tutto dal telefono, in pochi minuti</strong>: nessuna telefonata e niente da pagare.
+                Come sul retro del tuo premio: <strong>fai tutto dal telefono, in pochi minuti</strong>. Nessuna telefonata e
+                niente da pagare.
               </>
             }
             passi={PASSI}
-            dopo={DOPO}
           />
 
           <div className="bfx-friend bfx-explain g60-explain gtg-know" data-rivela="pannello">
@@ -386,17 +400,17 @@ export default function LmGpadelTrattamentoGratuito() {
           </div>
 
           <div className="bfx-deal__close g60-how__close" data-rivela="sale">
-            <OffertaCtas nota={<>Un minuto, poi <b>prenoti tu il trattamento</b></>} />
+            <OffertaCtas nota={<>I tuoi dati, poi <b>scegli tu giorno e ora</b></>} />
           </div>
         </div>
       </section>
 
-      {/* ——— Prima di attivarlo: le domande che contano ——— */}
+      {/* ——— Prima di prenotare: le domande che contano ——— */}
       <section className="bfx-section bfx-faq" aria-labelledby="gtg-faq-t" data-rivela="sezione">
         <div className="bfx-wrap bfx-faq__grid">
           <div className="bfx-faq__intro" data-rivela="testa">
             <h2 id="gtg-faq-t" className="bfx-h bfx-h2">
-              Prima di attivarlo: <span className="is-green">tutto quello che vuoi sapere</span>
+              Prima di prenotare: <span className="is-green">tutto quello che vuoi sapere</span>
             </h2>
             <a className="bfx-faq__chat" href={WHATSAPP} target="_blank" rel="noopener noreferrer">
               <span className="bfx-faq__chat-ico" aria-hidden="true">
