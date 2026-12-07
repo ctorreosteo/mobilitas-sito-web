@@ -15,7 +15,7 @@ import {
   CHIAVE_ATTIVAZIONE,
   CHIAVE_ORDINE,
   ENTRO,
-  OFFERTA,
+  OSTEOPATI,
   PAGINA,
   PAGINA_ATTIVA,
   PAGINA_GRAZIE,
@@ -37,8 +37,9 @@ import '../../styles/pages/gpadel-trattamento-gratuito.css'
 // Il calendario è quello della prima visita delle landing (PrenotaVisita), ma prenota sull'ordine del voucher, come il
 // Welcome Pack: GET e POST /api/sito/checkout/ordini/<ordine>/prima-visita (logica in checkout/primaVisitaOrdine.js).
 // Il gestionale mette la visita su un acquisto FV a sconto totale (0€), non sulla prima visita da 49€.
-// Il calendario mostra solo gli orari degli osteopati dell'offerta (prop offerta di PrenotaVisita): Enrico Borgaro a
-// Peyron 54, Marco Montin a Lamarmora 35 (Riccardo, 05/12/2026). Chi sono lo decide il gestionale, non il sito.
+// Il calendario mostra solo gli orari di Enrico Borgaro, Lorenzo Frizzi e Marco Montin (OSTEOPATI in offerta.js,
+// prop osteopati di PrenotaVisita), negli studi dove lavorano, senza nomi: l'osteopata lo sceglie il gestionale fra
+// loro (Carlos, 07/12/2026).
 // Specifiche: docs/gestionale/trattamento-gratuito-gpadel.md e prima-visita-ordini-online.md.
 
 const PASSI = ['I tuoi dati', 'Conferma', 'Giorno e ora']
@@ -152,7 +153,7 @@ export default function ConfermaGpadelTrattamentoGratuito() {
           prenotaCon={prenotaCon}
           testi={TESTI_CALENDARIO}
           prenotataIniziale={visitaIniziale}
-          offerta={OFFERTA}
+          osteopati={OSTEOPATI}
           onPrenotata={() => setPrenotataOra(true)}
         />
       </div>

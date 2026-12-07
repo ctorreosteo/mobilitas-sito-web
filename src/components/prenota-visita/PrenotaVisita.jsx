@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, CalendarCheck, CalendarPlus, Check, Clock, Hand, Loader2, MapPin, MessageCircle, Navigation, Search, Shirt, TriangleAlert } from 'lucide-react'
+import { ArrowRight, CalendarCheck, CalendarPlus, Check, Clock, Hand, Loader2, MapPin, MessageCircle, Navigation, Search, Shirt, TriangleAlert, UserRound } from 'lucide-react'
 import Dialog from '../ui/Dialog'
 import StudiMap from '../studi-map/StudiMap'
 import { STUDI } from '../../data/studi'
@@ -13,8 +13,9 @@ import './prenota-visita.css'
 // tipo 'primaVisita': ha chiesto la visita a 49€, qui la blocca subito.
 // tipo 'consulto': ha chiesto la chiamata gratuita, qui gli proponiamo di prendere già la visita scontata.
 // Dalle landing di gravidanza e pediatria il gestionale propone solo gli orari degli osteopati di quel percorso.
-// Con `offerta` (codice di un'offerta online, es. il trattamento gratuito GPADEL) propone solo gli orari degli osteopati
-// che quell'offerta ha in ogni studio.
+// Con `osteopati` (cognomi, es. ['borgaro', 'frizzi', 'montin']) propone solo gli orari di quegli osteopati, in ogni
+// studio dove lavorano. Con `conNomi` il paziente vede anche chi è libero e può scegliere l'osteopata (o «Il primo
+// libero»); senza, vede solo giorni e ore e l'osteopata lo sceglie il gestionale fra quelli del gruppo.
 // Le offerte pagate online (/lm-gpadel-over60/grazie) lo usano con `prenotaCon` (prenotazione sull'ordine, non la
 // prima visita da 49€) e `testi` (niente 49€, niente «paghi in studio»): senza queste props tutto resta com'era.
 
@@ -90,27 +91,36 @@ const googleCalendarUrl = (v, studio, dolore) => {
 }
 
 // Orari liberi dei due studi, chiesti insieme all'apertura: così ogni studio mostra già il primo posto libero
-function useDisponibilita(percorso, offerta) {
+// gruppo: cognomi separati da virgola (o ''); nomi: anche chi è libero (data.osteopati e giorni[].perOsteopata)
+function useDisponibilita(percorso, gruppo, nomi) {
   const [stato, setStato] = useState({})
 
   const carica = (id) => {
     setStato((s) => ({ ...s, [id]: { ...s[id], caricamento: true, errore: false } }))
-    const qs = new URLSearchParams({ studio: id, ...(percorso && { percorso }), ...(offerta && { offerta }) })
+    const qs = new URLSearchParams({ studio: id, ...(percorso && { percorso }), ...(gruppo && { osteopati: gruppo }), ...(nomi && { nomi: 'true' }) })
     return fetch(`${API_BASE}/api/sito/prenotazione/disponibilita?${qs}`)
       .then((res) => res.json())
       .then((json) => {
         if (!json.success) throw new Error(json.message)
-        setStato((s) => ({ ...s, [id]: { giorni: json.data.giorni, caricamento: false } }))
+        setStato((s) => ({ ...s, [id]: { giorni: json.data.giorni, osteopati: json.data.osteopati ?? [], caricamento: false } }))
       })
       .catch(() => setStato((s) => ({ ...s, [id]: { ...s[id], caricamento: false, errore: true } })))
   }
 
   useEffect(() => {
     STUDI.forEach((s) => carica(s.id))
-  }, [percorso, offerta])
+  }, [percorso, gruppo, nomi])
 
   return [stato, carica]
 }
+
+// Con un osteopata scelto (chiave di data.osteopati), solo i suoi giorni e le sue ore; senza, tutti
+const giorniDi = (tutti, chiave) =>
+  chiave
+    ? tutti
+        .map((g) => ({ data: g.data, orari: g.perOsteopata?.find((p) => p.chiave === chiave)?.orari ?? [] }))
+        .filter((g) => g.orari.length)
+    : tutti
 
 // Testi di base, quelli della prima visita a 49€ delle landing dei dolori. `testi` sostituisce le voci che passa.
 const testiDi = (tipo, dolore) => ({
@@ -134,11 +144,11 @@ const testiDi = (tipo, dolore) => ({
 // Prenotazione di base: la prima visita della richiesta appena inviata dal form (POST /api/sito/prenotazione).
 // Ogni prenotazione restituisce { data, ora, oraFine, … } oppure lancia un errore col messaggio da mostrare;
 // conflitto = l'orario è appena stato preso (o la visita c'è già): si ricaricano gli orari.
-const prenotaRichiesta = (richiesta, percorso) => async ({ studio, data, ora }) => {
+const prenotaRichiesta = (richiesta, percorso) => async ({ studio, data, ora, osteopati, osteopata }) => {
   const res = await fetch(`${API_BASE}/api/sito/prenotazione`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ richiestaId: richiesta.id, token: richiesta.token, studio, data, ora, percorso }),
+    body: JSON.stringify({ richiestaId: richiesta.id, token: richiesta.token, studio, data, ora, percorso, osteopati, osteopata }),
   })
   const json = await res.json()
   if (!json.success) {
@@ -150,16 +160,20 @@ const prenotaRichiesta = (richiesta, percorso) => async ({ studio, data, ora }) 
 }
 
 // onPrenotata(visita): la pagina aggiorna i testi intorno (es. il bottone WhatsApp) dopo la prenotazione
-// prenotaCon({ studio, data, ora }): prenotazione diversa da quella della richiesta (vedi prenotaRichiesta)
+// prenotaCon({ studio, data, ora, osteopati?, osteopata? }): prenotazione diversa da quella della richiesta
+// (vedi prenotaRichiesta); osteopati e osteopata ci sono solo se la pagina passa `osteopati` o `conNomi`
 // testi: { kicker, titolo, testo, prezzo, pieno, cta, sotto, dopo } al posto di quelli della prima visita a 49€
 // prenotataIniziale: visita già prenotata ({ data, ora, oraFine, studioId }) che la pagina conosce dal gestionale
-// offerta: codice dell'offerta online, per avere solo gli orari dei suoi osteopati (?offerta= di /disponibilita)
-export default function PrenotaVisita({ richiesta, dolore = null, onPrenotata, prenotaCon, testi, prenotataIniziale, offerta }) {
+// osteopati: cognomi degli unici osteopati da proporre (?osteopati= di /disponibilita); senza, tutti
+// conNomi: mostra chi è libero e fa scegliere l'osteopata (?nomi=true); senza, lo sceglie il gestionale
+export default function PrenotaVisita({ richiesta, dolore = null, onPrenotata, prenotaCon, testi, prenotataIniziale, osteopati, conNomi = false }) {
   const tipo = richiesta.tipo === 'consulto' ? 'consulto' : 'primaVisita'
   const copy = { ...testiDi(tipo, dolore), ...testi }
   const percorso = percorsoDi(richiesta.pageContext)
-  const [disponibilita, ricarica] = useDisponibilita(percorso, offerta)
+  const gruppo = osteopati?.length ? osteopati.join(',') : ''
+  const [disponibilita, ricarica] = useDisponibilita(percorso, gruppo, conNomi)
   const [studioId, setStudioId] = useState(null)
+  const [osteopata, setOsteopata] = useState(null)
   const [giorno, setGiorno] = useState(null)
   const [ora, setOra] = useState(null)
   const [invio, setInvio] = useState(false)
@@ -170,12 +184,25 @@ export default function PrenotaVisita({ richiesta, dolore = null, onPrenotata, p
   // Array stabile: StudiMap ricrea la mappa quando cambia la lista degli studi
   const studiMappa = useMemo(() => (mappa ? [mappa] : []), [mappa])
   const studio = STUDI.find((s) => s.id === studioId)
-  const giorni = useMemo(() => disponibilita[studioId]?.giorni ?? [], [disponibilita, studioId])
+  const osteopatiStudio = conNomi ? (disponibilita[studioId]?.osteopati ?? []) : []
+  const osteopatiScelta = osteopatiStudio.length > 0
+  const nomeOsteopata = osteopatiStudio.find((o) => o.chiave === osteopata)
+  const giorni = useMemo(() => giorniDi(disponibilita[studioId]?.giorni ?? [], osteopata), [disponibilita, studioId, osteopata])
   const orari = useMemo(() => giorni.find((g) => g.data === giorno)?.orari ?? [], [giorni, giorno])
+  // Passi numerati: con la scelta dell'osteopata giorno e ora scalano di uno
+  const passo = osteopatiScelta ? 1 : 0
 
   const scegliStudio = (id) => {
     setStudioId(id)
+    setOsteopata(null)
     setGiorno(disponibilita[id]?.giorni?.[0]?.data ?? null)
+    setOra(null)
+    setErrore(null)
+  }
+
+  const scegliOsteopata = (chiave) => {
+    setOsteopata(chiave)
+    setGiorno(giorniDi(disponibilita[studioId]?.giorni ?? [], chiave)[0]?.data ?? null)
     setOra(null)
     setErrore(null)
   }
@@ -191,8 +218,19 @@ export default function PrenotaVisita({ richiesta, dolore = null, onPrenotata, p
     setErrore(null)
     try {
       const prenotaVisita = prenotaCon ?? prenotaRichiesta(richiesta, percorso)
-      const dati = await prenotaVisita({ studio: studio.id, data: giorno, ora })
-      const visita = { ...dati, richiestaId: richiesta.id, studioId: studio.id }
+      const dati = await prenotaVisita({
+        studio: studio.id,
+        data: giorno,
+        ora,
+        ...(osteopati?.length && { osteopati }),
+        ...(osteopata && { osteopata }),
+      })
+      const visita = {
+        ...dati,
+        osteopata: typeof dati.osteopata === 'string' ? dati.osteopata : nomeOsteopata ? `${nomeOsteopata.nome} ${nomeOsteopata.cognome}` : undefined,
+        richiestaId: richiesta.id,
+        studioId: studio.id,
+      }
       salvaPrenotata(visita)
       setPrenotata(visita)
       onPrenotata?.(visita)
@@ -236,6 +274,12 @@ export default function PrenotaVisita({ richiesta, dolore = null, onPrenotata, p
             {s.nome}, Torino <small>({s.quartiere})</small>
           </span>
         </p>
+        {typeof prenotata.osteopata === 'string' && prenotata.osteopata ? (
+          <p className="mx-pv__where">
+            <UserRound size={18} aria-hidden="true" />
+            <span>Con {prenotata.osteopata}</span>
+          </p>
+        ) : null}
         <div className="mx-pv__done-actions">
           <a className="mx-pv__action" href={googleCalendarUrl(prenotata, s, dolore)} target="_blank" rel="noopener noreferrer">
             <CalendarPlus size={18} aria-hidden="true" /> Aggiungi al calendario
@@ -347,9 +391,32 @@ export default function PrenotaVisita({ richiesta, dolore = null, onPrenotata, p
               <p className="mx-pv__empty">{copy.pieno}</p>
             ) : (
               <>
-                {/* 2. Giorno */}
+                {/* 2. Osteopata (solo con conNomi): «Il primo libero» o uno di quelli liberi nello studio */}
+                {osteopatiScelta && (
+                  <>
+                    <p className="mx-pv__step">
+                      <span>2</span> Scegli l'osteopata
+                    </p>
+                    <div className="mx-pv__osteopati" role="radiogroup" aria-label="Osteopata">
+                      {[{ chiave: null, testo: 'Il primo libero' }, ...osteopatiStudio.map((o) => ({ chiave: o.chiave, testo: `${o.nome} ${o.cognome}` }))].map((o) => (
+                        <button
+                          key={o.chiave ?? 'primo'}
+                          type="button"
+                          role="radio"
+                          aria-checked={osteopata === o.chiave}
+                          className={`mx-pv__time ${osteopata === o.chiave ? 'is-on' : ''}`}
+                          onClick={() => scegliOsteopata(o.chiave)}
+                        >
+                          {o.testo}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                {/* Giorno */}
                 <p className="mx-pv__step">
-                  <span>2</span> Scegli il giorno
+                  <span>{2 + passo}</span> Scegli il giorno
                 </p>
                 <div className="mx-pv__days" role="radiogroup" aria-label="Giorno">
                   {giorni.map((g) => {
@@ -376,9 +443,9 @@ export default function PrenotaVisita({ richiesta, dolore = null, onPrenotata, p
                   })}
                 </div>
 
-                {/* 3. Ora */}
+                {/* Ora */}
                 <p className="mx-pv__step">
-                  <span>3</span> Scegli l'ora
+                  <span>{3 + passo}</span> Scegli l'ora
                 </p>
                 <div className="mx-pv__fasce">
                   {FASCE.map((f) => {
@@ -425,7 +492,7 @@ export default function PrenotaVisita({ richiesta, dolore = null, onPrenotata, p
                 {prima(dataLunga(giorno))}, ore {ora}
               </strong>
               <span>
-                {studio.nome} ({studio.quartiere})
+                {studio.nome} ({studio.quartiere}){nomeOsteopata ? ` · ${nomeOsteopata.nome} ${nomeOsteopata.cognome}` : ''}
               </span>
             </>
           ) : (

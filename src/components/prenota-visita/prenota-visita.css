@@ -321,6 +321,15 @@
 .mx-pv__time:hover { border-color: rgba(114, 250, 147, 0.5); }
 .mx-pv__time.is-on { background: var(--green); border-color: var(--green); color: var(--navy); }
 
+/* Scelta dell'osteopata (calendario con i nomi): stessi bottoni delle ore, più larghi per i nomi */
+.mx-pv__osteopati {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+}
+
+.mx-pv__osteopati .mx-pv__time { padding: 8px 12px; font-size: 0.95rem; line-height: 1.25; }
+
 .mx-pv__empty {
   display: flex;
   align-items: center;

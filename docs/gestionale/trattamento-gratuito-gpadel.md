@@ -7,7 +7,7 @@ Richiesta del sito al responsabile del gestionale (`mobilitas-hq`). Serve a `/lm
 1. Offerta `GPADEL_TRATTAMENTO_GRATUITO_2026` a 0€: servizio `FV`, sconto 100%, al massimo 3, fino al 31/12/2026, fonte GPADEL.
 2. Attivazione senza pagamento: `POST /api/sito/checkout/omaggi`, una per codice fiscale, 409 dopo la terza.
 3. Prenotazione dal sito: paziente, acquisto `FV` a 0€ e visita, solo entro il 31/12/2026. La visita può essere anche dopo.
-4. Osteopati fissi: Peyron 54 solo Enrico Borgaro, Lamarmora 35 solo Marco Montin, sia negli orari sia nella prenotazione.
+4. Osteopati fissi: solo Enrico Borgaro, Lorenzo Frizzi e Marco Montin, negli studi dove lavorano, sia negli orari sia nella prenotazione. Li manda il sito (`osteopati=borgaro,frizzi,montin`).
 5. Email di conferma col bottone «Prenota il trattamento».
 6. Gli omaggi in Ordini online, con l'etichetta «Omaggio».
 
@@ -83,30 +83,17 @@ Errori: **400** col messaggio da mostrare (il sito lo scrive sopra il bottone), 
 Tre regole di Riccardo (5/12/2026), **obbligatorie**:
 
 - **Acquisto FV a sconto totale.** Quando la persona prenota, nasce l'acquisto `FV` con lo sconto `GPADELGRATUITO` (totale 0, nessun pagamento) e la visita va su quell'acquisto. Mai una seconda FV da 49€ (`creaPazienteDaRichiesta`, `COUPON49`), mai un acquisto da pagare. Vale anche per chi è già paziente.
-- **Un solo osteopata per studio.** A Peyron 54 si prenota solo con **Enrico Borgaro**, a Lamarmora 35 solo con **Marco Montin**.
+- **Solo tre osteopati.** Si prenota solo con **Enrico Borgaro**, **Lorenzo Frizzi** e **Marco Montin**, negli studi dove lavorano, senza che il paziente veda i nomi: l'osteopata lo sceglie il gestionale fra loro (Carlos, 07/12/2026; prima era uno per studio, Borgaro a Peyron 54 e Montin a Lamarmora 35).
 - **Prenotare entro il 31/12/2026.** Conta il giorno in cui si prenota, non quello della visita: il 30/12 si può prenotare un trattamento a gennaio.
 
 Le API sono quelle di [prima-visita-ordini-online.md](prima-visita-ordini-online.md) (`GET`/`POST /api/sito/checkout/ordini/{ordine}/prima-visita`), con le differenze qui sotto.
 
-### Osteopati dell'offerta
+### Osteopati
 
-Tabella nuova, generale, così un'altra offerta può avere i suoi osteopati senza toccare il codice:
+Niente tabella degli osteopati dell'offerta: il gruppo lo manda il sito, con lo stesso meccanismo del calendario della prima visita, già nel gestionale (`PrenotazioneSitoService`, vedi `docs/features/PRENOTAZIONE_SITO.md` del backend):
 
-```sql
-CREATE TABLE IF NOT EXISTS offerte_online_osteopati (
-    id           BIGSERIAL PRIMARY KEY,
-    offerta_id   BIGINT NOT NULL REFERENCES offerte_online(id) ON DELETE CASCADE,
-    studio_id    BIGINT NOT NULL REFERENCES studi(id),
-    osteopata_id BIGINT NOT NULL REFERENCES osteopati(id),
-    UNIQUE (offerta_id, studio_id, osteopata_id)
-);
-```
-
-Due righe per `GPADEL_TRATTAMENTO_GRATUITO_2026`: Peyron 54 con Enrico Borgaro, Lamarmora 35 con Marco Montin (`m.montin@studiomobilitas.it`, l'unico Montin). Se un'offerta ha righe, si prenota solo con quegli osteopati. Uno studio senza righe per quell'offerta non ha orari. Le offerte senza righe restano come oggi. Il filtro si aggiunge a `prenotabile_sito`, che oggi è vero per tutti e due.
-
-### Orari: `GET /api/sito/prenotazione/disponibilita?studio=…&offerta=…`
-
-Parametro nuovo `offerta`, come `percorso` per gravidanza e pediatria. Con un'offerta che ha osteopati, la risposta contiene solo i loro orari liberi in quello studio. Con un'offerta sconosciuta, o senza osteopati, la risposta è la stessa di oggi. La chiave della cache diventa studio + percorso + offerta. Il sito manda già `offerta=GPADEL_TRATTAMENTO_GRATUITO_2026` dal calendario della conferma (prop `offerta` di `PrenotaVisita`).
+- **Orari:** `GET /api/sito/prenotazione/disponibilita?studio=…&osteopati=borgaro,frizzi,montin` dà solo gli orari liberi di quei tre nello studio. Senza `nomi=true`: solo giorni e ore.
+- **Prenotazione:** il corpo della `POST …/prima-visita` porta lo stesso elenco, `{ studio, data, ora, osteopati: ["borgaro", "frizzi", "montin"] }`. Il gestionale deve scegliere l'osteopata solo fra loro (`risolviOsteopati` e `candidati` con `soloOsteopati` di `PrenotazioneSitoService`), come fa `POST /api/sito/prenotazione`. Se un giorno la pagina mostrerà i nomi (`conNomi`), arriverà anche `osteopata`: la `chiave` scelta dal paziente.
 
 ### Scadenza nella `GET …/prima-visita`
 
@@ -117,7 +104,7 @@ Dopo `valida_fino` (31/12/2026 23:59:59), se l'ordine non ha ancora una visita p
 Con la riga dell'ordine bloccata, nella stessa transazione:
 
 1. **Scadenza.** Dopo `valida_fino`, risponde 400 col motivo qui sopra.
-2. **Orario.** Candidati dello studio (`candidati`), filtrati sugli osteopati dell'offerta in quello studio, poi `scegliCandidato`. Se l'orario non è più libero per quell'osteopata, risponde 409 come oggi. La data della visita può essere dopo il 31/12.
+2. **Orario.** Candidati dello studio (`candidati`), filtrati sugli `osteopati` del corpo (e su `osteopata`, se c'è), poi `scegliCandidato`. Se l'orario non è più libero per quell'osteopata, risponde 409 come oggi. La data della visita può essere dopo il 31/12.
 3. **Paziente.** Lo collega col codice fiscale. Se non c'è, lo crea dai dati di fatturazione, come `POST /api/ordini-online/{id}/crea-paziente`.
 4. **Acquisto.** Crea l'acquisto `FV` con `GPADELGRATUITO` (`OrdineOnlineAcquisti.registra`). Con importo 0 il pagamento da 0€ si salta. Da verificare che un acquisto a totale 0 risulti saldato e non «da saldare».
 5. **Visita.** `PRENOTATA`, 60 minuti, sull'acquisto FV, con l'osteopata scelto al punto 2 e la nota «Prenotata dal paziente dal sito (voucher trattamento gratuito GPADEL, ordine n. X)». Passa da `VisitaService.createVisita`, così la conferma WhatsApp è quella di sempre.
@@ -127,7 +114,7 @@ Se un passo fallisce, non resta niente: niente acquisto senza visita. Una sola v
 
 **Anche chi è già nostro paziente prenota da qui**, con l'osteopata dello studio che sceglie: la regola di Riccardo vale per tutti.
 
-**Da verificare:** Enrico Borgaro ha disponibilità a Peyron 54 e Marco Montin a Lamarmora 35. Quella di Montin è ricorrente dal 18/06/2026 (V173). Senza disponibilità nelle prossime tre settimane, il calendario dice che quello studio è pieno.
+**Da verificare:** Borgaro, Frizzi e Montin hanno disponibilità nelle prossime tre settimane e `prenotabile_sito` vero. Uno studio dove nessuno dei tre lavora dice che è pieno.
 
 ## 4. Email di conferma
 
@@ -148,14 +135,14 @@ Senza codice sul voucher, la segreteria controlla che i 3 nomi siano quelli dei 
 ## Finché non è pronto
 
 - **Landing.** `/lm-gpadel-trattamento-gratuito` funziona già: non chiama il gestionale.
-- **Attivazione.** Senza l'offerta (404) `/attiva` non mostra il form ma «Prenotiamo insieme il tuo trattamento» con il bottone WhatsApp. Chi scrive va gestito a mano: paziente, acquisto FV con sconto 100% e visita, con Enrico Borgaro a Peyron 54 o Marco Montin a Lamarmora 35. Anche a mano: al massimo 3 e entro il 31/12.
+- **Attivazione.** Senza l'offerta (404) `/attiva` non mostra il form ma «Prenotiamo insieme il tuo trattamento» con il bottone WhatsApp. Chi scrive va gestito a mano: paziente, acquisto FV con sconto 100% e visita, con Enrico Borgaro, Lorenzo Frizzi o Marco Montin. Anche a mano: al massimo 3 e entro il 31/12.
 - **Calendario.** Se l'attivazione c'è ma le API della prima visita no, la conferma dice «Ti scriviamo noi su WhatsApp entro un giorno lavorativo».
 
 ## Prove e rilascio
 
 1. **In locale** (ambiente `SIMULATO`, sito su `localhost:5173`):
    - attiva e prenota dalla conferma, poi controlla l'acquisto `FV` a totale 0 con `GPADELGRATUITO`, la visita su quell'acquisto e nessun pagamento;
-   - controlla che il calendario di Peyron 54 abbia solo gli orari di Enrico Borgaro e quello di Lamarmora 35 solo quelli di Marco Montin, e che la visita prenotata sia loro;
+   - controlla che il calendario abbia solo gli orari di Borgaro, Frizzi e Montin, senza nomi, e che la visita prenotata sia di uno di loro;
    - riattiva con lo stesso codice fiscale: 200 con la stessa attivazione, nessun ordine nuovo;
    - attiva con 3 codici fiscali diversi, poi controlla che la `GET` dell'offerta dia `esaurita: true`, che un quarto codice fiscale riceva 409 e che il terzo, rimandato, riceva ancora 200;
    - porta uno dei 3 ordini fuori da `PAGATO` e `IN_VERIFICA` (es. `RIFIUTATO`) e controlla che l'offerta torni attivabile;
@@ -164,4 +151,4 @@ Senza codice sul voucher, la segreteria controlla che i 3 nomi siano quelli dei 
    - apri il link `…/grazie?ordine=<token>` in un'altra finestra;
    - prova un codice fiscale di un paziente già seguito: prenota come gli altri, con l'osteopata dello studio.
 2. **Ordine di rilascio.** Prima il backend, poi il sito.
-3. **In produzione.** Attiva e prenota con dati di prova, poi controlla: l'ordine a 0€ in Ordini online, l'acquisto `FV` a totale 0 senza pagamento, la visita sull'acquisto con Borgaro o Montin, nessuna FV da 49€ né `COUPON49`, l'email col bottone. Alla fine togli l'ordine dal conteggio (es. `RIFIUTATO`) e cancella visita, acquisto e richiesta di prova. **Va fatto prima che i vincitori attivino i loro voucher**: finché l'ordine di prova conta, occupa uno dei 3 posti.
+3. **In produzione.** Attiva e prenota con dati di prova, poi controlla: l'ordine a 0€ in Ordini online, l'acquisto `FV` a totale 0 senza pagamento, la visita sull’acquisto con Borgaro, Frizzi o Montin, nessuna FV da 49€ né `COUPON49`, l'email col bottone. Alla fine togli l'ordine dal conteggio (es. `RIFIUTATO`) e cancella visita, acquisto e richiesta di prova. **Va fatto prima che i vincitori attivino i loro voucher**: finché l'ordine di prova conta, occupa uno dei 3 posti.

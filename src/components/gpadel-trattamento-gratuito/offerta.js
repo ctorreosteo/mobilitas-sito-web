@@ -8,8 +8,8 @@
 // Gemella del Welcome Pack (/lm-gpadel-over60), ma a 0€: niente pagamento, si attiva il voucher con i propri dati e poi
 // si prenota da soli. Nessun codice sul voucher (Riccardo, 05/12/2026): basta il tetto. Nel gestionale: offerta
 // GPADEL_TRATTAMENTO_GRATUITO_2026 (una FV, prima visita, con sconto totale), al massimo 3 attivazioni, una per codice fiscale, da
-// attivare e prenotare entro il 31/12/2026, e un solo osteopata per studio (Enrico Borgaro a Peyron 54, Marco Montin a
-// Lamarmora 35). Specifica per il gestionale: docs/gestionale/trattamento-gratuito-gpadel.md.
+// attivare e prenotare entro il 31/12/2026. Il calendario propone solo Borgaro, Frizzi e Montin (OSTEOPATI). Specifica
+// per il gestionale: docs/gestionale/trattamento-gratuito-gpadel.md.
 // Nei testi si parla di «trattamento», come sul voucher; «prima visita» solo per spiegare com'è il primo appuntamento.
 // Parole del retro (definitivo, 06/12/2026): «Ritiralo in 3 passi» · Inquadra il QR code (si apre la pagina del tuo
 // premio) · Prenota online (entro il 31.12.2026: la visita può essere fissata anche dopo) · Vieni in studio (nessun
@@ -26,6 +26,10 @@ export const PAGINA_GRAZIE = `/${SLUG}/grazie`
 export const OFFERTA = 'GPADEL_TRATTAMENTO_GRATUITO_2026'
 export const CHIAVE_ATTIVAZIONE = 'mobilitas_attivazione_gpadel_gratuito'
 export const CHIAVE_ORDINE = 'mobilitas_ordine_gpadel_gratuito'
+
+// Gli unici osteopati del calendario della conferma, per cognome (?osteopati= di /api/sito/prenotazione/disponibilita):
+// negli studi dove lavorano, senza nomi, l'osteopata lo sceglie il gestionale fra loro (Carlos, 07/12/2026)
+export const OSTEOPATI = ['borgaro', 'frizzi', 'montin']
 
 // Prezzo pieno di un trattamento (la prima visita), barrato accanto allo 0€
 export const VALORE = 90
