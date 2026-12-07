@@ -1,0 +1,277 @@
+/* Welcome Pack GPADEL · Master Finale Over 60: landing /lm-gpadel-over60, pagamento e conferma.
+   Sopra la base del Black Friday (black-friday-2026.css, prefisso bfx-; per pagamento e conferma anche checkout.css,
+   prefisso ckx-). Qui solo i pezzi propri, prefisso g60-.
+   Elemento firma: il fronte del voucher stampato (components/gpadel-over60/VoucherGpadel.jsx). Solo colori Mobilitas:
+   il giallo è solo nel logo GPADEL e nella pallina del voucher. */
+
+.g60 {
+  --g60-sky: #38bdf8;
+  --g60-grad: linear-gradient(100deg, #72fa93 12%, #5ce0c0 50%, #38bdf8 92%);
+}
+
+/* ======================================================================
+   Il voucher: l'immagine del fronte stampato. --w = larghezza; timbro e angoli in em (font-size = --w / 20)
+   ====================================================================== */
+
+.g60-voucher {
+  --w: min(92vw, 420px);
+  position: relative;
+  width: var(--w);
+  max-width: 100%;
+  font-size: calc(var(--w) / 20);
+  font-family: 'Montserrat', var(--font-primary, sans-serif);
+  pointer-events: none;
+  user-select: none;
+}
+
+.g60-voucher__face {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.55em;
+  background: #002552;
+  box-shadow:
+    0 0 0 1px rgba(244, 244, 244, 0.14),
+    0 1.6em 3.2em -1.2em rgba(0, 0, 0, 0.75),
+    0 0 0 0.35em rgba(114, 250, 147, 0.06);
+}
+
+.g60-voucher__face img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2382 / 1122;
+}
+
+/* Un lampo di luce che attraversa il voucher ogni tanto: si muove il riflesso, mai l'immagine */
+.g60-voucher__sweep {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.09) 49%, transparent 60%);
+  transform: translateX(-100%);
+  animation: g60-lampo 8s ease-in-out 2.4s infinite;
+  pointer-events: none;
+}
+
+/* Timbro «Pagato» (conferma), sul campo a destra: non copre prezzo e testi */
+.g60-voucher__stamp {
+  position: absolute;
+  z-index: 2;
+  right: 1.1em;
+  top: 46%;
+  padding: 0.25em 0.7em;
+  border: 0.14em solid #72fa93;
+  border-radius: 0.4em;
+  color: #72fa93;
+  background: rgba(0, 26, 61, 0.72);
+  font-size: 0.95em;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: rotate(-12deg);
+  box-shadow: 0 0 0 0.25em rgba(114, 250, 147, 0.12);
+}
+
+@keyframes g60-lampo {
+  0%, 70% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g60-voucher__sweep { animation: none; display: none; }
+}
+
+/* ======================================================================
+   Apertura
+   ====================================================================== */
+
+/* Fondo del Black Friday con la luce spostata dietro il voucher */
+.g60-hero__bg { --cx: 50%; --cy: 52%; }
+
+ /* «5 trattamenti.» su una riga: più piccolo del «10 trattamenti.» del Black Friday, che andava a capo */
+.g60-hero .bfx-hero__l1 { font-size: clamp(2.2rem, 10.4vw, 5.4rem); white-space: nowrap; }
+.g60-hero .bfx-hero__l2 { font-size: clamp(1.9rem, 8.6vw, 4.4rem); }
+
+.g60-hero .bfx-hero__l2 {
+  background: var(--g60-grad);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+}
+
+/* Su telefono solo il voucher: arriva subito al bottone. Da 1024px la foto dei nostri osteopati al GPADEL */
+.g60-hero__stage { justify-items: center; margin-top: 12px; }
+.g60-hero__photo { display: none; }
+.g60-hero__voucher { --w: min(calc(100vw - 2 * var(--bfx-gutter)), 440px); position: relative; z-index: 1; }
+
+/* Mobilitas × GPADEL, come in cima al voucher, sopra l'etichetta */
+.g60-hero__brand { grid-area: tag; display: grid; justify-items: start; gap: 16px; }
+/* .bfx-tag ha grid-area: tag: qui dentro creerebbe una colonna in più e andrebbe di lato */
+.g60-hero__brand .bfx-tag { grid-area: auto; }
+.g60-lock { display: flex; align-items: center; gap: 12px; margin: 0; }
+.g60-lock__mob { display: block; width: auto; height: 17px; }
+.g60-lock__gp { display: block; width: auto; height: 30px; }
+.g60-lock span { font-size: 1rem; font-weight: 300; color: rgba(244, 244, 244, 0.55); }
+
+/* Sotto il bottone: le righe del voucher (pagamento entro il…, senza rate) con i giorni che restano */
+.g60-hero__note {
+  display: grid;
+  gap: 10px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--bfx-text);
+}
+.g60-hero__note li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.g60-hero__note svg { flex: none; color: var(--bfx-green); }
+.g60 .g60-hero__note b { color: var(--bfx-cream); font-weight: 700; }
+.g60-count {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(114, 250, 147, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(114, 250, 147, 0.4);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--bfx-green);
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+  .g60-hero__bg { --cx: 72%; --cy: 58%; }
+  .g60-hero .bfx-hero__l1 { font-size: clamp(3rem, 4.4vw, 5.4rem); }
+  .g60-hero .bfx-hero__l2 { font-size: clamp(2.2rem, 3.3vw, 4rem); }
+  .g60-hero__stage { justify-items: stretch; margin: 0; }
+  .g60-hero__photo {
+    display: block;
+    width: 78%;
+    margin: 0 0 0 auto;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 22px;
+    box-shadow: 0 0 0 1px rgba(244, 244, 244, 0.14), 0 40px 80px -36px rgba(0, 0, 0, 0.8);
+  }
+  .g60-hero__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .g60-hero__voucher {
+    --w: clamp(380px, 30vw, 470px);
+    justify-self: start;
+    margin: calc(var(--w) * -0.42) 0 0 -4%;
+  }
+  .g60-hero__note { margin-top: 0; }
+  .g60-lock__mob { height: 19px; }
+  .g60-lock__gp { height: 34px; }
+}
+
+/* ======================================================================
+   Attivalo in 3 passi: i passi sono in components/gpadel-passi (PassiVoucher, prefisso vpa-); qui il pannello
+   «Da sapere» con le regole e le condizioni
+   ====================================================================== */
+
+.g60-explain__small {
+  margin: 32px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: rgba(0, 37, 82, 0.6);
+}
+.g60 .g60-explain__small b { color: rgba(0, 37, 82, 0.85); font-weight: 700; }
+
+.g60-how__close { justify-content: start; }
+
+/* ======================================================================
+   Pagamento: il voucher in cima al riepilogo
+   ====================================================================== */
+
+/* Condizioni del voucher sotto i bottoni di pagamento (pannello chiaro del pagamento) */
+.g60-cond {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(0, 37, 82, 0.05);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ckx-ink-2, rgba(0, 37, 82, 0.75));
+}
+.g60-cond summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+.g60-cond summary::-webkit-details-marker { display: none; }
+.g60-cond summary::after {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s ease;
+}
+.g60-cond[open] summary::after { transform: translateY(1px) rotate(-135deg); }
+.g60-cond summary b { color: var(--ckx-navy, #002552); font-weight: 700; }
+.g60-cond ul { margin: 10px 0 2px; padding: 0 0 0 18px; display: grid; gap: 3px; }
+
+/* Il voucher prende la larghezza del riepilogo (container query), non dello schermo: con 100vw sbordava su telefono */
+.g60-sum__card { container-type: inline-size; display: grid; justify-items: center; margin-bottom: 18px; }
+.g60-sum__card .g60-voucher { --w: min(100cqi, 400px); }
+
+@media (min-width: 1024px) {
+  .g60-sum__card .g60-voucher { --w: min(100cqi, 360px); }
+}
+
+/* ======================================================================
+   Conferma: il calendario della prima visita (PrenotaVisita) fuori dalle pagine mx: qui le sue variabili
+   ====================================================================== */
+
+.g60-cal {
+  --navy: #002552;
+  --green: #72fa93;
+  --cream: #f4f4f4;
+  --line: rgba(244, 244, 244, 0.12);
+  --muted: rgba(244, 244, 244, 0.68);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  z-index: 1;
+  text-align: left;
+}
+
+@layer base {
+  .g60-cal h2.mx-pv__title {
+    margin: 10px 0 0;
+    font-family: 'Montserrat', var(--font-primary, sans-serif) !important;
+    font-size: clamp(1.55rem, 6vw, 2.2rem) !important;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--cream);
+  }
+}
+
+.g60-cal .mx-pv { margin-top: 28px; }
+
+/* Il gestionale non prenota ancora gli ordini (o il link non vale): pannello con WhatsApp */
+.g60-wait {
+  max-width: 720px;
+  margin: 28px auto 0;
+  padding: 26px 22px;
+  border-radius: 28px;
+  text-align: left;
+  background: linear-gradient(165deg, rgba(114, 250, 147, 0.1), rgba(244, 244, 244, 0.03) 55%);
+  border: 1px solid rgba(114, 250, 147, 0.32);
+}
+.g60-wait__t { margin: 8px 0 0; font-size: clamp(1.4rem, 5vw, 1.9rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.g60-wait p { margin: 12px 0 0; font-size: 1rem; line-height: 1.55; color: rgba(244, 244, 244, 0.86); }
+.g60-wait .ckx-pill { margin-top: 18px; }
+
+@media (min-width: 640px) {
+  .g60-wait { padding: 34px; }
+}
+
+/* Conferma: .ckx-ok-pass centra i figli (shrink-to-fit), che con container-type varrebbero 0: la card prende tutta
+   la colonna e il voucher si centra dentro */
+.g60-ok-pass .ckx-ok-pass__card { container-type: inline-size; justify-self: stretch; }
+.g60-ok-pass .g60-voucher { --w: min(100cqi, 420px); margin-inline: auto; }

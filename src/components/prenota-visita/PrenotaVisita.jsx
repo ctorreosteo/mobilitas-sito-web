@@ -13,6 +13,10 @@ import './prenota-visita.css'
 // tipo 'primaVisita': ha chiesto la visita a 49€, qui la blocca subito.
 // tipo 'consulto': ha chiesto la chiamata gratuita, qui gli proponiamo di prendere già la visita scontata.
 // Dalle landing di gravidanza e pediatria il gestionale propone solo gli orari degli osteopati di quel percorso.
+// Con `offerta` (codice di un'offerta online, es. il trattamento gratuito GPADEL) propone solo gli orari degli osteopati
+// che quell'offerta ha in ogni studio.
+// Le offerte pagate online (/lm-gpadel-over60/grazie) lo usano con `prenotaCon` (prenotazione sull'ordine, non la
+// prima visita da 49€) e `testi` (niente 49€, niente «paghi in studio»): senza queste props tutto resta com'era.
 
 const API_BASE = import.meta.env.DEV ? '' : (import.meta.env.VITE_API_BASE ?? 'https://hq.studiomobilitas.it')
 const EASE = [0.16, 1, 0.3, 1]
@@ -86,12 +90,12 @@ const googleCalendarUrl = (v, studio, dolore) => {
 }
 
 // Orari liberi dei due studi, chiesti insieme all'apertura: così ogni studio mostra già il primo posto libero
-function useDisponibilita(percorso) {
+function useDisponibilita(percorso, offerta) {
   const [stato, setStato] = useState({})
 
   const carica = (id) => {
     setStato((s) => ({ ...s, [id]: { ...s[id], caricamento: true, errore: false } }))
-    const qs = new URLSearchParams({ studio: id, ...(percorso && { percorso }) })
+    const qs = new URLSearchParams({ studio: id, ...(percorso && { percorso }), ...(offerta && { offerta }) })
     return fetch(`${API_BASE}/api/sito/prenotazione/disponibilita?${qs}`)
       .then((res) => res.json())
       .then((json) => {
@@ -103,24 +107,65 @@ function useDisponibilita(percorso) {
 
   useEffect(() => {
     STUDI.forEach((s) => carica(s.id))
-  }, [percorso])
+  }, [percorso, offerta])
 
   return [stato, carica]
 }
 
+// Testi di base, quelli della prima visita a 49€ delle landing dei dolori. `testi` sostituisce le voci che passa.
+const testiDi = (tipo, dolore) => ({
+  ...copyPer(tipo, dolore),
+  prezzo: (
+    <span className="mx-pv__price" aria-label="Prima visita 49 euro invece di 90">
+      <s>90€</s>
+      <span>49€</span>
+    </span>
+  ),
+  pieno: "In questo studio le prossime tre settimane sono piene. Prova l'altro studio, oppure ti troviamo noi un posto quando ti chiamiamo.",
+  cta: 'Prenota la prima visita a 49€',
+  sotto: 'Paghi in studio, il giorno della visita. Nessun anticipo online.',
+  dopo: (
+    <>
+      Il prezzo di <strong className="mx-pv__green">49€</strong> è bloccato: paghi in studio, il giorno della visita. Se hai un imprevisto, scrivici su WhatsApp o chiamaci.
+    </>
+  ),
+})
+
+// Prenotazione di base: la prima visita della richiesta appena inviata dal form (POST /api/sito/prenotazione).
+// Ogni prenotazione restituisce { data, ora, oraFine, … } oppure lancia un errore col messaggio da mostrare;
+// conflitto = l'orario è appena stato preso (o la visita c'è già): si ricaricano gli orari.
+const prenotaRichiesta = (richiesta, percorso) => async ({ studio, data, ora }) => {
+  const res = await fetch(`${API_BASE}/api/sito/prenotazione`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ richiestaId: richiesta.id, token: richiesta.token, studio, data, ora, percorso }),
+  })
+  const json = await res.json()
+  if (!json.success) {
+    const errore = new Error(json.message || 'Non siamo riusciti a prenotare. Riprova.')
+    errore.conflitto = res.status === 409
+    throw errore
+  }
+  return json.data
+}
+
 // onPrenotata(visita): la pagina aggiorna i testi intorno (es. il bottone WhatsApp) dopo la prenotazione
-export default function PrenotaVisita({ richiesta, dolore = null, onPrenotata }) {
+// prenotaCon({ studio, data, ora }): prenotazione diversa da quella della richiesta (vedi prenotaRichiesta)
+// testi: { kicker, titolo, testo, prezzo, pieno, cta, sotto, dopo } al posto di quelli della prima visita a 49€
+// prenotataIniziale: visita già prenotata ({ data, ora, oraFine, studioId }) che la pagina conosce dal gestionale
+// offerta: codice dell'offerta online, per avere solo gli orari dei suoi osteopati (?offerta= di /disponibilita)
+export default function PrenotaVisita({ richiesta, dolore = null, onPrenotata, prenotaCon, testi, prenotataIniziale, offerta }) {
   const tipo = richiesta.tipo === 'consulto' ? 'consulto' : 'primaVisita'
-  const copy = copyPer(tipo, dolore)
+  const copy = { ...testiDi(tipo, dolore), ...testi }
   const percorso = percorsoDi(richiesta.pageContext)
-  const [disponibilita, ricarica] = useDisponibilita(percorso)
+  const [disponibilita, ricarica] = useDisponibilita(percorso, offerta)
   const [studioId, setStudioId] = useState(null)
   const [giorno, setGiorno] = useState(null)
   const [ora, setOra] = useState(null)
   const [invio, setInvio] = useState(false)
   const [errore, setErrore] = useState(null)
   const [mappa, setMappa] = useState(null)
-  const [prenotata, setPrenotata] = useState(() => prenotataDi(richiesta))
+  const [prenotata, setPrenotata] = useState(() => prenotataIniziale ?? prenotataDi(richiesta))
 
   // Array stabile: StudiMap ricrea la mappa quando cambia la lista degli studi
   const studiMappa = useMemo(() => (mappa ? [mappa] : []), [mappa])
@@ -145,26 +190,19 @@ export default function PrenotaVisita({ richiesta, dolore = null, onPrenotata })
     setInvio(true)
     setErrore(null)
     try {
-      const res = await fetch(`${API_BASE}/api/sito/prenotazione`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ richiestaId: richiesta.id, token: richiesta.token, studio: studio.id, data: giorno, ora, percorso }),
-      })
-      const json = await res.json()
-      if (!json.success) {
-        // 409: l'orario è appena stato preso (o la visita è già prenotata): ricarica gli orari
-        if (res.status === 409) {
-          setOra(null)
-          ricarica(studio.id)
-        }
-        throw new Error(json.message || 'Non siamo riusciti a prenotare. Riprova.')
-      }
-      const visita = { ...json.data, richiestaId: richiesta.id, studioId: studio.id }
+      const prenotaVisita = prenotaCon ?? prenotaRichiesta(richiesta, percorso)
+      const dati = await prenotaVisita({ studio: studio.id, data: giorno, ora })
+      const visita = { ...dati, richiestaId: richiesta.id, studioId: studio.id }
       salvaPrenotata(visita)
       setPrenotata(visita)
       onPrenotata?.(visita)
       if (typeof window !== 'undefined' && window.fbq) window.fbq('track', 'Schedule')
     } catch (err) {
+      // L'orario è appena stato preso (o la visita è già prenotata): ricarica gli orari
+      if (err.conflitto) {
+        setOra(null)
+        ricarica(studio.id)
+      }
       setErrore(err.message || 'Non siamo riusciti a prenotare. Riprova.')
     } finally {
       setInvio(false)
@@ -206,9 +244,7 @@ export default function PrenotaVisita({ richiesta, dolore = null, onPrenotata })
             <Navigation size={18} aria-hidden="true" /> Indicazioni
           </a>
         </div>
-        <p className="mx-pv__note">
-          Il prezzo di <strong className="mx-pv__green">49€</strong> è bloccato: paghi in studio, il giorno della visita. Se hai un imprevisto, scrivici su WhatsApp o chiamaci.
-        </p>
+        <p className="mx-pv__note">{copy.dopo}</p>
       </motion.section>
     )
   }
@@ -227,10 +263,7 @@ export default function PrenotaVisita({ richiesta, dolore = null, onPrenotata })
           {copy.titolo}
         </h2>
         <p className="mx-pv__text">{copy.testo}</p>
-        <span className="mx-pv__price" aria-label="Prima visita 49 euro invece di 90">
-          <s>90€</s>
-          <span>49€</span>
-        </span>
+        {copy.prezzo}
       </div>
 
       {/* Cosa succede alla prima visita: chi sa cosa lo aspetta prenota più volentieri (dati delle FAQ della landing) */}
@@ -311,7 +344,7 @@ export default function PrenotaVisita({ richiesta, dolore = null, onPrenotata })
                 </button>
               </p>
             ) : !giorni.length ? (
-              <p className="mx-pv__empty">In questo studio le prossime tre settimane sono piene. Prova l'altro studio, oppure ti troviamo noi un posto quando ti chiamiamo.</p>
+              <p className="mx-pv__empty">{copy.pieno}</p>
             ) : (
               <>
                 {/* 2. Giorno */}
@@ -406,14 +439,14 @@ export default function PrenotaVisita({ richiesta, dolore = null, onPrenotata })
             </>
           ) : (
             <>
-              Prenota la prima visita a 49€
+              {copy.cta}
               <span className="mx-pv__cta-icon" aria-hidden="true">
                 <ArrowRight size={20} strokeWidth={2.6} />
               </span>
             </>
           )}
         </button>
-        <p className="mx-pv__small">Paghi in studio, il giorno della visita. Nessun anticipo online.</p>
+        <p className="mx-pv__small">{copy.sotto}</p>
       </div>
 
       <Dialog isOpen={!!mappa} onClose={() => setMappa(null)} title={mappa ? `Mappa ${mappa.nome}` : 'Mappa'} size="lg">
