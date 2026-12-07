@@ -30,9 +30,9 @@ import '../../styles/pages/gpadel-trattamento-gratuito.css'
 // con due aggiunte:
 //  - osteopati: solo Borgaro, Frizzi e Montin (Riccardo, 07/12/2026), negli studi dove lavorano, senza nomi:
 //    l'osteopata lo sceglie il gestionale fra loro;
-//  - datiPrenotazione: il codice GPADELGRATUITO, per la FV a 0€ invece di quella da 49€ (COUPON49). Al 07/12 il
-//    gestionale lo ignora e la segreteria lo applica a mano; quando lo leggerà (opzione B della specifica), finiti i 3
-//    utilizzi risponderà 400 col messaggio, che compare nel calendario.
+//  - datiPrenotazione: il codice GPADELGRATUITO, per la FV a 0€ invece di quella da 49€ (COUPON49). Se il codice non
+//    si può usare (finiti i 3 utilizzi, già usato da quel paziente) il gestionale risponde 400 col messaggio, che
+//    compare nel calendario.
 // Senza la richiesta (link aperto a mano, altra scheda) la pagina non ha niente da prenotare: rimanda a /attiva e a
 // WhatsApp. Nessuna conversione (Purchase, Google Ads): non c'è un acquisto e chi arriva qui viene da un voucher di
 // carta. Resta l'evento Schedule di PrenotaVisita. Specifica: docs/gestionale/trattamento-gratuito-gpadel.md.

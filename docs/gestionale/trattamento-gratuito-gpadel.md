@@ -27,24 +27,15 @@ Il QR porta a `https://www.studiomobilitas.it/lm-gpadel-trattamento-gratuito`: l
 2. **Orari**, da `/lm-gpadel-trattamento-gratuito/grazie`: `GET /api/sito/prenotazione/disponibilita?studio=…&osteopati=borgaro,frizzi,montin`. È il gruppo di osteopati di `f5b32657`, già in produzione. Al 7/12/2026 risponde Borgaro a Peyron 54 e Frizzi e Montin a Lamarmora 35.
 3. **Prenotazione**: `POST /api/sito/prenotazione` con `{ richiestaId, token, studio, data, ora, osteopati: ["borgaro", "frizzi", "montin"], codiceSconto: "GPADELGRATUITO" }`.
 
-## Cosa fa il gestionale oggi
+## Cosa fa il gestionale (fatto da Carlos il 7/12/2026, `a3941b8f`)
 
-La prenotazione crea paziente, FV e visita come per ogni prima visita dal sito. **La FV però nasce con `COUPON49`, cioè 49€**: `PrenotazioneSitoService` sostituisce il lead magnet della richiesta con `COUPON_PRIMA_VISITA`, e `codiceSconto` viene ignorato perché `PrenotazioneSitoDto` non ce l'ha.
+La prenotazione crea paziente, FV e visita come per ogni prima visita dal sito. Con `codiceSconto: "GPADELGRATUITO"`:
+- `PrenotazioneSitoService` non mette `COUPON49` e lascia alla richiesta il suo lead magnet (FREE);
+- applica il codice alla FV con le sue regole (attivo, fino al 31/12/2026, 3 utilizzi, una volta per paziente): la FV va a **0€**;
+- accetta dal sito solo questo codice (`CODICI_SCONTO_SITO`), gli altri danno 400 «Codice sconto non valido.»;
+- se il codice non si può usare (per esempio i 3 posti sono finiti) annulla tutta la prenotazione e risponde 400 con «Il trattamento gratuito non è più prenotabile online: scrivici su WhatsApp e ti aiutiamo.», che il sito mostra nel calendario.
 
-Il paziente non vede mai 49€:
-- il sito dice 0€;
-- la conferma WhatsApp della prima visita (`MESSAGGIO_CONFERMA_FV`) non ha il prezzo.
-
-La FV va comunque portata a 0€ prima della visita, in uno dei due modi qui sotto.
-
-## Due modi: sceglierne uno
-
-**A. A mano, nessuna modifica.** Per ogni prenotazione da questa pagina, la segreteria apre l'acquisto FV del paziente e applica `GPADELGRATUITO`: la FV va a 0€. Si riconosce dalla richiesta, con fonte GPADEL, lead magnet richiesto FREE e la nota. Il codice tiene da solo il tetto di 3 e «una volta per paziente». Sono al massimo 3 persone.
-
-**B. Automatico, piccola modifica.**
-- Aggiungere `codiceSconto` a `PrenotazioneSitoDto`.
-- In `PrenotazioneSitoService`, se arriva `GPADELGRATUITO`, creare la FV con quel codice al posto di `COUPON49`, con le regole del codice (valido, non esaurito, mai usato da quel paziente). Accettare dal sito **solo** quel codice.
-- Se il codice non si può usare, rispondere 400 col messaggio da mostrare, per esempio «I trattamenti gratuiti sono esauriti: scrivici su WhatsApp». Il sito lo mostra nel calendario.
+Provato da Riccardo il 7/12/2026 sul gestionale online: visita prenotata e FV a 0€ con `GPADELGRATUITO`.
 
 ## Prove
 
@@ -53,6 +44,6 @@ La FV va comunque portata a 0€ prima della visita, in uno dei due modi qui sot
   1. lascia i dati e prenota, poi controlla:
      - la richiesta con fonte GPADEL e FREE;
      - la visita con Borgaro, Frizzi o Montin;
-     - la FV con `GPADELGRATUITO` a 0€: a mano con A, da sola con B.
+     - la FV con `GPADELGRATUITO` a 0€.
   2. Alla fine cancella visita, acquisto, paziente e richiesta di prova.
   3. **Ridai l'utilizzo al codice**, altrimenti la prova occupa uno dei 3 posti. Va fatto prima del 12/12, quando i vincitori ricevono i voucher.

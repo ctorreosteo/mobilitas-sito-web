@@ -8,8 +8,7 @@
 // i suoi dati come in ogni landing (POST /api/richieste: fonte GPADEL, lead magnet FREE), poi prenota da sola con il
 // calendario della prima visita (POST /api/sito/prenotazione) mandando anche il codice sconto GPADELGRATUITO (FV −100%,
 // creato da Riccardo nel gestionale: 3 utilizzi, una volta per paziente, fino al 31/12/2026). Il sito manda solo il nome
-// del codice: il gestionale al 07/12 lo ignora e crea la FV con COUPON49, quindi la segreteria applica GPADELGRATUITO a
-// mano finché il gestionale non lo legge (opzioni A e B nella specifica).
+// del codice: è il gestionale che lo mette sulla FV al posto dei 49€ (COUPON49) e che ferma il quarto (Carlos, 07/12/2026).
 // Il calendario propone solo Borgaro, Frizzi e Montin (OSTEOPATI, parametro osteopati del calendario del sito).
 // Specifica per il gestionale: docs/gestionale/trattamento-gratuito-gpadel.md.
 // Nei testi si parla di «trattamento», come sul voucher; «prima visita» solo per spiegare com'è il primo appuntamento.
