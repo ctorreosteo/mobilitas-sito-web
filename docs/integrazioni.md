@@ -24,12 +24,12 @@
 | GET | `/api/sito/video/codice/<codice>` | Video per codice: `cloudflareUid`, `anteprimaUrl`. 404 se non esiste |
 | GET | `/api/sito/recensioni?tag=<tag>&limite=<n>` | Recensioni per tag, `tag` ripetibile |
 | GET | `/api/sito/recensioni/totali` | Totale recensioni Google |
-| GET | `/api/sito/checkout/offerte/<codice>` | Offerta da pagare online: `nome`, `importo`, `validaFino`, `disponibile` (e `motivo` se no), `ambiente`, `paypalClientId`. Vedi [Pagamento online](#pagamento-online) |
-| POST | `/api/sito/checkout/ordini` | Crea l'ordine con i dati di fatturazione e `pagatoCon` (`CARTA`, `PAYPAL`, `PAYPAL_RATE`) → `{ ordine, paypalOrderId, ambiente }` |
+| GET | `/api/sito/checkout/offerte/<codice>` | Offerta da pagare online: `nome`, `importo`, `validaFino`, `disponibile` (e `motivo` se no), `esaurita` (tetto di ordini raggiunto), `ambiente`, `paypalClientId`. Vedi [Pagamento online](#pagamento-online) |
+| POST | `/api/sito/checkout/ordini` | Crea l'ordine con i dati di fatturazione e `pagatoCon` (`CARTA`, `PAYPAL`, `PAYPAL_RATE`) → `{ ordine, paypalOrderId, ambiente }`. 400 col motivo, anche se l'offerta è esaurita o non ammette `PAYPAL_RATE` |
 | POST | `/api/sito/checkout/ordini/<ordine>/conferma` | Incassa dopo PayPal: `{ paypalOrderId, simulaRifiuto? }` → ricevuta. 402 se il pagamento è rifiutato |
-| GET | `/api/sito/checkout/ordini/<ordine>/prima-visita` | **Da fare nel gestionale.** Se l'ordine può prenotare la prima visita: `{ valido, prenotabile, motivo, nome, prenotata }`. Richiesta completa in `docs/gestionale/prima-visita-ordini-online.md` |
+| GET | `/api/sito/checkout/ordini/<ordine>/prima-visita` | Se l'ordine può prenotare la prima visita: `{ valido, prenotabile, motivo, nome, prenotata }`, sempre 200. Specifica in `docs/gestionale/prima-visita-ordini-online.md`, nel gestionale `docs/features/ORDINI_ONLINE.md` |
 | POST | `/api/sito/checkout/omaggi` | **Da fare nel gestionale.** Attiva un voucher di un'offerta a 0€, senza PayPal: `{ offerta, nome, cognome, codiceFiscale, email, cellulare, indirizzo, cap, citta, nazione, consensoPrivacy }` → `{ ordine, numero, descrizione, nome, email, ambiente }`. Stesso codice fiscale = stessa attivazione. 400 col messaggio, 409 se l'offerta è esaurita. Richiesta completa in `docs/gestionale/trattamento-gratuito-gpadel.md` |
-| POST | `/api/sito/checkout/ordini/<ordine>/prima-visita` | **Da fare nel gestionale.** Prenota la prima visita sull'acquisto dell'ordine: `{ studio, data, ora, osteopati?, osteopata? }` (gli ultimi due come in `POST /api/sito/prenotazione`, se la pagina passa `osteopati` o `conNomi`) → `{ studio, indirizzo, data, ora, oraFine }`. 409 se l'orario è stato preso o la visita c'è già |
+| POST | `/api/sito/checkout/ordini/<ordine>/prima-visita` | Prenota la prima visita sull'acquisto dell'ordine: `{ studio, data, ora, osteopati?, osteopata? }` (gli ultimi due come in `POST /api/sito/prenotazione`, se la pagina passa `osteopati` o `conNomi`) → `{ studio, indirizzo, data, ora, oraFine }`. 409 se l'orario è stato preso o la visita c'è già |
 
 Le risposte hanno la forma `{ success, data, message }`.
 
@@ -108,12 +108,12 @@ In alto i tre passi (dati, pagamento, fatto) avanzano da soli; i campi sono in t
 
 `/lm-gpadel-over60/pagamento` (`CheckoutGpadelOver60.jsx`) vende l'offerta `GPADEL_OVER60_2026` con lo stesso form, ma **senza rate** come dice il voucher: solo carta e PayPal (prop `metodi` di `CheckoutOfferta`/`MetodiPagamento`; senza `PAYPAL_RATE` lo script di PayPal si carica con `disable-funding=paylater`). Sotto i bottoni le condizioni del retro del voucher (prop `condizioni`). il form è in `components/checkout/CheckoutOfferta.jsx`, che usa anche il Black Friday, e ogni pagina gli passa codice dell'offerta, testi, riepilogo, passi e indirizzi. I pezzi comuni delle conferme (coriandoli, scontrino, studi) sono in `components/checkout/ConfermaKit.jsx`, i formati in `formato.js`. La ricevuta ha una chiave sua in `sessionStorage` (`mobilitas_ricevuta_gpadel_over60`) e porta il codice dell'ordine.
 
-La conferma `/lm-gpadel-over60/grazie` (`ConfermaPagamentoGpadelOver60.jsx`) fa prenotare la prima visita da soli. Usa il calendario di sempre (`PrenotaVisita`, con `prenotaCon`, `testi` e `prenotataIniziale`), ma prenota con `POST /api/sito/checkout/ordini/<ordine>/prima-visita`: la visita va sull'acquisto pagato, senza il 49€ né `COUPON49`. Il codice dell'ordine arriva dalla ricevuta o dal link dell'email (`?ordine=<codice>`, tenuto in `sessionStorage` e tolto dalla barra degli indirizzi). Cosa mostra:
+La conferma `/lm-gpadel-over60/grazie` (`ConfermaPagamentoGpadelOver60.jsx`) fa prenotare la prima visita da soli. Usa il calendario di sempre (`PrenotaVisita`, con `prenotaCon`, `testi` e `prenotataIniziale`), ma prenota con `POST /api/sito/checkout/ordini/<ordine>/prima-visita`: la visita va sull'acquisto FV dell'ordine (FV 45€ + FX 180€ nel gestionale), senza il 49€ né `COUPON49`. Il calendario propone solo Borgaro, Frizzi e Montin, senza nomi (`OSTEOPATI` in `components/gpadel-over60/offerta.js`, prop `osteopati`): l'osteopata lo sceglie il gestionale fra loro (Carlos, 07/12/2026). Il codice dell'ordine arriva dalla ricevuta o dal link dell'email (`?ordine=<codice>`, tenuto in `sessionStorage` e tolto dalla barra degli indirizzi). Cosa mostra:
 
 - `valido` e `prenotabile`: il calendario;
 - prima visita già prenotata: data, ora e studio;
 - `valido: false` o `prenotabile: false`: il motivo;
-- API che risponde 404, 401, 403 o 405, cioè non ancora rilasciata: «Ti scriviamo noi su WhatsApp entro un giorno lavorativo». Finché le API non ci sono, la segreteria deve quindi scrivere a chi ha pagato;
+- API che risponde 404, 401, 403 o 405 (gestionale senza le API: non dovrebbe più succedere): «Ti scriviamo noi su WhatsApp entro un giorno lavorativo»;
 - gestionale che non risponde: «Riprova» e WhatsApp.
 
 ### Voucher trattamento gratuito GPADEL

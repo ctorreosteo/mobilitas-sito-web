@@ -13,6 +13,7 @@ import VoucherGpadel from '../../components/gpadel-over60/VoucherGpadel'
 import {
   CHIAVE_RICEVUTA,
   EVENTO,
+  OSTEOPATI,
   PAGINA,
   PAGINA_GRAZIE,
   PAGINA_PAGAMENTO,
@@ -32,7 +33,8 @@ import '../../styles/pages/gpadel-over60.css'
 //     altro telefono. Niente ricevuta né conversioni, solo il calendario.
 // Il calendario è quello della prima visita delle landing (PrenotaVisita), ma prenota sull'ordine pagato:
 // GET e POST /api/sito/checkout/ordini/<ordine>/prima-visita (checkoutApi.js). Il gestionale mette la visita
-// sull'acquisto dei 5 trattamenti, non crea la prima visita da 49€. Specifica per il gestionale:
+// sull'acquisto FV dell'ordine (FV 45€ + FX 180€), non crea la prima visita da 49€. Solo gli orari di Borgaro, Frizzi e
+// Montin (OSTEOPATI in offerta.js), senza nomi: l'osteopata lo sceglie il gestionale fra loro. Specifica per il gestionale:
 // docs/gestionale/prima-visita-ordini-online.md. Finché il gestionale non ha queste API (404) la pagina lo dice e
 // rimanda a WhatsApp: il pagamento resta valido e l'ordine è in Ordini online.
 
@@ -212,6 +214,7 @@ export default function ConfermaPagamentoGpadelOver60() {
           prenotaCon={prenotaCon}
           testi={TESTI_CALENDARIO}
           prenotataIniziale={visitaIniziale}
+          osteopati={OSTEOPATI}
           onPrenotata={() => setPrenotataOra(true)}
         />
       </div>

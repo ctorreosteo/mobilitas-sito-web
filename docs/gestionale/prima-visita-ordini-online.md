@@ -2,6 +2,13 @@
 
 Richiesta del sito al responsabile del gestionale (`mobilitas-hq`). Serve al Welcome Pack GPADEL, `/lm-gpadel-over60`, e vale per ogni offerta futura che si paga online e si prenota da soli. Anche il voucher gratuito GPADEL ([trattamento-gratuito-gpadel.md](trattamento-gratuito-gpadel.md)) usa le stesse colonne e le stesse API.
 
+**Fatto nel gestionale il 07/12/2026** (migrazione V683, `PrimaVisitaOrdineService`; documentazione nel gestionale: `docs/features/ORDINI_ONLINE.md`). Differenze rispetto a questa richiesta:
+
+- la prima visita si prenota solo con Borgaro, Frizzi e Montin: il gruppo lo manda il sito (`osteopati` in orari e prenotazione), senza nomi (Carlos, 07/12/2026);
+- il messaggio dell'offerta esaurita è generico («Sono esauriti: tutti i 24 posti di questa offerta sono già stati presi.»);
+- la richiesta per le statistiche nasce sempre nuova, senza le regole sui doppioni delle richieste dal sito;
+- il promemoria automatico (punto 7, facoltativo) non c'è: la scheda dell'ordine propone di scrivere al cliente su WhatsApp.
+
 **Scadenza: in produzione entro venerdì 11/12/2026.** I voucher si consegnano sabato 12/12 e da lì in poi si può scansionare il QR.
 
 ## Perché
