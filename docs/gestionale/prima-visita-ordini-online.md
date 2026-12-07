@@ -1,10 +1,10 @@
 # Gestionale: Welcome Pack GPADEL, pagamento online e prima visita prenotata dal sito
 
-Richiesta del sito al responsabile del gestionale (`mobilitas-hq`). Serve al Welcome Pack GPADEL, `/lm-gpadel-over60`, e vale per ogni offerta futura che si paga online e si prenota da soli. Anche il voucher gratuito GPADEL ([trattamento-gratuito-gpadel.md](trattamento-gratuito-gpadel.md)) usa le stesse colonne e le stesse API.
+Richiesta del sito al responsabile del gestionale (`mobilitas-hq`). Serve al Welcome Pack GPADEL, `/lm-gpadel-over60`, e vale per ogni offerta futura che si paga online e si prenota da soli. **Fatto da Carlos il 7/12/2026** (`6fa21d88`, migrazione V683). Il trattamento gratuito GPADEL invece non usa offerte né queste API: vedi [trattamento-gratuito-gpadel.md](trattamento-gratuito-gpadel.md).
 
 **Fatto nel gestionale il 07/12/2026** (migrazione V683, `PrimaVisitaOrdineService`; documentazione nel gestionale: `docs/features/ORDINI_ONLINE.md`). Differenze rispetto a questa richiesta:
 
-- la prima visita si prenota solo con Borgaro, Frizzi e Montin: il gruppo lo manda il sito (`osteopati` in orari e prenotazione), senza nomi (Carlos, 07/12/2026);
+- il gestionale accetta un gruppo di osteopati mandato dal sito (`osteopati` in orari e prenotazione), ma il Welcome Pack non lo manda: **calendario completo, con tutti gli osteopati**, senza nomi (Riccardo, 07/12/2026; il gruppo Borgaro, Frizzi e Montin vale solo per il trattamento gratuito). La riga «Il sito del Welcome Pack propone solo Borgaro, Frizzi e Montin» di `docs/features/ORDINI_ONLINE.md` del gestionale non è più vera;
 - il messaggio dell'offerta esaurita è generico («Sono esauriti: tutti i 24 posti di questa offerta sono già stati presi.»);
 - la richiesta per le statistiche nasce sempre nuova, senza le regole sui doppioni delle richieste dal sito;
 - il promemoria automatico (punto 7, facoltativo) non c'è: la scheda dell'ordine propone di scrivere al cliente su WhatsApp.
@@ -75,7 +75,7 @@ Sono tutti indispensabili. È facoltativo solo il promemoria automatico del punt
 
 Va numerata dopo l'ultima (oggi V672) e scritta come V617/V619, cioè ripetibile senza danni.
 
-Il trattamento gratuito aggiunge alcune delle stesse colonne. Con `ADD COLUMN IF NOT EXISTS` le due migrazioni si possono rilasciare in qualunque ordine.
+(Il trattamento gratuito non aggiunge più colonne: dal 7/12/2026 non usa le offerte online.)
 
 | Cosa | Valore |
 |------|--------|

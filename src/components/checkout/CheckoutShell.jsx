@@ -11,8 +11,7 @@ export const PRIVACY = '/privacy-policy'
 const INDIETRO = { to: '/black-friday-2026', testo: "Torna all'offerta" }
 
 // sicuro: la scritta col lucchetto in alto a destra (le pagine senza pagamento, come i voucher gratuiti, la cambiano)
-// prova: il testo della striscia di prova al posto di quelli sul pagamento (pagine senza pagamento)
-export default function CheckoutShell({ ambiente, dock = false, children, after, indietro = INDIETRO, className = '', sicuro = 'Pagamento sicuro', prova }) {
+export default function CheckoutShell({ ambiente, dock = false, children, after, indietro = INDIETRO, className = '', sicuro = 'Pagamento sicuro' }) {
   return (
     <div className={`bfx ckx ${dock ? 'has-dock' : ''} ${className}`}>
       <div className="ckx-bg" aria-hidden="true">
@@ -34,9 +33,7 @@ export default function CheckoutShell({ ambiente, dock = false, children, after,
       {ambiente && ambiente !== 'LIVE' ? (
         <div className="ckx-test" role="note">
           <FlaskConical size={16} aria-hidden="true" />
-          {prova
-            ? prova
-            : ambiente === 'SANDBOX'
+          {ambiente === 'SANDBOX'
             ? 'Ambiente di prova PayPal (sandbox): usa le carte e i conti di prova, nessun pagamento è reale.'
             : 'Pagamento simulato dal gestionale locale: nessun pagamento è reale.'}
         </div>

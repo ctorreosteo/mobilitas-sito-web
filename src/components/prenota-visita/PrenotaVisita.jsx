@@ -18,6 +18,8 @@ import './prenota-visita.css'
 // libero»); senza, vede solo giorni e ore e l'osteopata lo sceglie il gestionale fra quelli del gruppo.
 // Le offerte pagate online (/lm-gpadel-over60/grazie) lo usano con `prenotaCon` (prenotazione sull'ordine, non la
 // prima visita da 49€) e `testi` (niente 49€, niente «paghi in studio»): senza queste props tutto resta com'era.
+// Con `datiPrenotazione` la pagina aggiunge campi suoi alla prenotazione della richiesta (es. il trattamento gratuito
+// GPADEL manda codiceSconto: 'GPADELGRATUITO').
 
 const API_BASE = import.meta.env.DEV ? '' : (import.meta.env.VITE_API_BASE ?? 'https://hq.studiomobilitas.it')
 const EASE = [0.16, 1, 0.3, 1]
@@ -144,11 +146,11 @@ const testiDi = (tipo, dolore) => ({
 // Prenotazione di base: la prima visita della richiesta appena inviata dal form (POST /api/sito/prenotazione).
 // Ogni prenotazione restituisce { data, ora, oraFine, … } oppure lancia un errore col messaggio da mostrare;
 // conflitto = l'orario è appena stato preso (o la visita c'è già): si ricaricano gli orari.
-const prenotaRichiesta = (richiesta, percorso) => async ({ studio, data, ora, osteopati, osteopata }) => {
+const prenotaRichiesta = (richiesta, percorso, extra) => async ({ studio, data, ora, osteopati, osteopata }) => {
   const res = await fetch(`${API_BASE}/api/sito/prenotazione`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ richiestaId: richiesta.id, token: richiesta.token, studio, data, ora, percorso, osteopati, osteopata }),
+    body: JSON.stringify({ richiestaId: richiesta.id, token: richiesta.token, studio, data, ora, percorso, osteopati, osteopata, ...extra }),
   })
   const json = await res.json()
   if (!json.success) {
@@ -166,7 +168,8 @@ const prenotaRichiesta = (richiesta, percorso) => async ({ studio, data, ora, os
 // prenotataIniziale: visita già prenotata ({ data, ora, oraFine, studioId }) che la pagina conosce dal gestionale
 // osteopati: cognomi degli unici osteopati da proporre (?osteopati= di /disponibilita); senza, tutti
 // conNomi: mostra chi è libero e fa scegliere l'osteopata (?nomi=true); senza, lo sceglie il gestionale
-export default function PrenotaVisita({ richiesta, dolore = null, onPrenotata, prenotaCon, testi, prenotataIniziale, osteopati, conNomi = false }) {
+// datiPrenotazione: campi in più per POST /api/sito/prenotazione (solo senza prenotaCon), es. { codiceSconto }
+export default function PrenotaVisita({ richiesta, dolore = null, onPrenotata, prenotaCon, testi, prenotataIniziale, osteopati, conNomi = false, datiPrenotazione }) {
   const tipo = richiesta.tipo === 'consulto' ? 'consulto' : 'primaVisita'
   const copy = { ...testiDi(tipo, dolore), ...testi }
   const percorso = percorsoDi(richiesta.pageContext)
@@ -217,7 +220,7 @@ export default function PrenotaVisita({ richiesta, dolore = null, onPrenotata, p
     setInvio(true)
     setErrore(null)
     try {
-      const prenotaVisita = prenotaCon ?? prenotaRichiesta(richiesta, percorso)
+      const prenotaVisita = prenotaCon ?? prenotaRichiesta(richiesta, percorso, datiPrenotazione)
       const dati = await prenotaVisita({
         studio: studio.id,
         data: giorno,

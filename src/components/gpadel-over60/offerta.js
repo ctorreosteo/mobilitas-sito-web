@@ -13,11 +13,6 @@ export const PAGINA_GRAZIE = `/${SLUG}/grazie`
 export const OFFERTA = 'GPADEL_OVER60_2026'
 export const CHIAVE_RICEVUTA = 'mobilitas_ricevuta_gpadel_over60'
 
-// Gli unici osteopati del calendario della prima visita, per cognome (?osteopati= di /api/sito/prenotazione/disponibilita
-// e nella prenotazione): negli studi dove lavorano, senza nomi, l'osteopata lo sceglie il gestionale fra loro (Carlos,
-// 07/12/2026). Gli stessi del trattamento gratuito GPADEL.
-export const OSTEOPATI = ['borgaro', 'frizzi', 'montin']
-
 // Fronte: −50% su 5 trattamenti osteopatici specifici, 225€ invece di 450€. Nei testi «trattamenti», mai
 // «pacchetto»; «prima visita» solo per il primo appuntamento (come sul voucher).
 export const TRATTAMENTI = 5

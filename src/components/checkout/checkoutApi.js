@@ -64,15 +64,3 @@ export const leggiPrimaVisita = (ordine) => chiama(`${BASE}/ordini/${encodeURICo
 // → { studio, indirizzo, data, ora, oraFine }; 409 se l'orario è stato preso o la prima visita c'è già
 export const prenotaPrimaVisita = (ordine, dati) =>
   chiama(`${BASE}/ordini/${encodeURIComponent(ordine)}/prima-visita`, { method: 'POST', body: JSON.stringify(dati) })
-
-// ——— Voucher gratuiti ———
-// Offerte a 0€ (oggi GPADEL_TRATTAMENTO_GRATUITO_2026, /lm-gpadel-trattamento-gratuito): niente PayPal, si attiva il
-// voucher con i dati della persona. Il gestionale crea l'ordine già concluso; poi la prima visita si prenota come sopra,
-// col codice dell'ordine, e lì nascono paziente, acquisto con lo sconto totale e visita.
-// Da fare nel gestionale: docs/gestionale/trattamento-gratuito-gpadel.md.
-
-// dati: { offerta, nome, cognome, codiceFiscale, email, cellulare, indirizzo, cap, citta, nazione, consensoPrivacy }
-// → { ordine, numero, descrizione, nome, email, ambiente }; stesso codice fiscale = stessa attivazione; 400 col
-// messaggio (scaduto, dati non validi, …);
-// 409 se le attivazioni dell'offerta sono finite (tetto max_ordini raggiunto)
-export const attivaOmaggio = (dati) => chiama(`${BASE}/omaggi`, { method: 'POST', body: JSON.stringify(dati) })
