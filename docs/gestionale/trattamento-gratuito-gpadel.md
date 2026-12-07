@@ -48,7 +48,7 @@ La FV va comunque portata a 0€ prima della visita, in uno dei due modi qui sot
 
 ## Prove
 
-- **Da `localhost` non si può provare contro la produzione**: il CORS accetta solo studiomobilitas.it. La prova vera si fa dopo la pubblicazione del sito.
+- **Si può provare contro la produzione anche prima di pubblicare il sito**: basta un Vite locale che manda `/api` al gestionale online (proxy, come quello di `vite.config.js` verso `localhost:8080`). Il gestionale online accetta queste chiamate anche da `localhost` (verificato il 7/12/2026). Meglio togliere dall'`index.html` di quella prova Google Ads, Clarity e il Pixel di Meta, così la prova non conta come conversione.
 - **In produzione**, con dati di prova:
   1. lascia i dati e prenota, poi controlla:
      - la richiesta con fonte GPADEL e FREE;
