@@ -1,24 +1,20 @@
 import { useMemo } from 'react'
 import { motion } from 'framer-motion'
-import { CalendarHeart, Check, HeartHandshake, LockKeyhole, MessageCircle, Receipt, UserCheck, UsersRound } from 'lucide-react'
+import { CalendarHeart, Check, HeartHandshake, MessageCircle, UserCheck } from 'lucide-react'
 import {
   EMAIL_STUDIO,
   ETA_MINIMA,
-  MAX_PERSONE,
   PRENOTAZIONI_DATA,
   SCADENZA,
   SCADENZA_LETTERA,
-  TRATTAMENTI,
   VALIDITA,
   mailLettera,
-  trattamentiPer,
   waLink,
 } from './offerta'
 
 // «Da sapere» della landing /natale-2026: le condizioni del regalo divise per argomento invece di un elenco unico.
-// In alto le date in fila (con la prossima scadenza evidenziata, quelle passate spente), poi quattro schede
-// (chi può regalarlo, una o due persone, pagamento, privacy) e in fondo cosa succede se il trattamento non è
-// indicato. Date e testi da offerta.js.
+// In alto le date in fila (con la prossima scadenza evidenziata, quelle passate spente), poi chi può regalarlo e in
+// fondo cosa succede se il trattamento non è indicato. Date e testi da offerta.js.
 
 const EASE = [0.16, 1, 0.3, 1]
 
@@ -53,25 +49,6 @@ const SCHEDE = [
     I: UserCheck,
     t: 'Chi può regalarlo',
     punti: ['Chi regala è già paziente di Mobilitas.', `Chi riceve ha almeno ${ETA_MINIMA} anni e non è mai stato in trattamento da noi.`],
-  },
-  {
-    I: UsersRound,
-    t: 'Per una o due persone',
-    punti: [`Al massimo ${MAX_PERSONE} persone, allo stesso prezzo.`, 'Per ognuna ci dici chi prenota: chi riceve il regalo o tu.'],
-    chips: [
-      { a: '1 persona', b: `${TRATTAMENTI} trattamenti` },
-      { a: '2 persone', b: `${trattamentiPer(2)} + ${trattamentiPer(2)} trattamenti` },
-    ],
-  },
-  {
-    I: Receipt,
-    t: 'Pagamento e fattura',
-    punti: ['Paghi tu, con carta o PayPal, e la fattura è intestata a te.', 'Acquisti e trattamenti sono a nome di chi riceve il regalo.'],
-  },
-  {
-    I: LockKeyhole,
-    t: 'La sua privacy',
-    punti: ['Non possiamo condividere con chi regala informazioni sulla salute di chi riceve il trattamento.', 'Com’è andata te lo racconterà lui.'],
   },
 ]
 
@@ -119,13 +96,6 @@ export default function DaSapere() {
             <motion.li key={c.t} className="nat-know__card" {...entra(i * 0.08)}>
               <span className="nat-know__ico"><Icona size={22} aria-hidden="true" /></span>
               <h3>{c.t}</h3>
-              {c.chips ? (
-                <span className="nat-know__chips">
-                  {c.chips.map((x) => (
-                    <span key={x.a}><b>{x.a}</b>{x.b}</span>
-                  ))}
-                </span>
-              ) : null}
               <ul>
                 {c.punti.map((p) => (
                   <li key={p}><Check size={15} strokeWidth={3} aria-hidden="true" /> {p}</li>
