@@ -11,9 +11,10 @@ export const PRIVACY = '/privacy-policy'
 const INDIETRO = { to: '/black-friday-2026', testo: "Torna all'offerta" }
 
 // sicuro: la scritta col lucchetto in alto a destra (le pagine senza pagamento, come i voucher gratuiti, la cambiano)
-export default function CheckoutShell({ ambiente, dock = false, children, after, indietro = INDIETRO, className = '', sicuro = 'Pagamento sicuro' }) {
+// style: per il colore d'accento delle offerte create dal gestionale (/paga/<indirizzo>), es. { '--bfx-green': '#38BDF8' }
+export default function CheckoutShell({ ambiente, dock = false, children, after, indietro = INDIETRO, className = '', sicuro = 'Pagamento sicuro', style }) {
   return (
-    <div className={`bfx ckx ${dock ? 'has-dock' : ''} ${className}`}>
+    <div className={`bfx ckx ${dock ? 'has-dock' : ''} ${className}`} style={style}>
       <div className="ckx-bg" aria-hidden="true">
         <span className="ckx-bg__glow is-a" />
         <span className="ckx-bg__glow is-b" />

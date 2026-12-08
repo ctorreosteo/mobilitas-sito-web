@@ -40,6 +40,15 @@ async function chiama(url, options) {
 // esaurita: vera quando l'offerta ha un tetto di ordini (max_ordini) e l'ha raggiunto; allora disponibile è falsa
 export const leggiOfferta = (codice) => chiama(`${BASE}/offerte/${encodeURIComponent(codice)}`)
 
+// L'offerta della pagina generica /paga/<slug>, creata dal marketing nella pagina Offerte online del gestionale: stessa
+// risposta di leggiOfferta più rateAmmesse, prenotaPrimaVisita, prezzoPieno e pagina { slug, titolo, titoloEvidenza,
+// sottotitolo, puntiForza[], condizioni[], colore, immagineUrl (percorso sul gestionale), immagineAlt, titoloGrazie,
+// testoGrazie, prossimiPassi[] }. 404 (stato 404) se l'indirizzo non è di nessuna offerta.
+export const leggiPagina = (slug) => chiama(`${BASE}/pagine/${encodeURIComponent(slug)}`)
+
+// L'immagine della pagina (immagineUrl è un percorso del gestionale, /api/sito/checkout/immagini/<token>)
+export const urlImmagine = (percorso) => (percorso ? `${API_BASE}${percorso}` : null)
+
 // dati: { offerta, pagatoCon (CARTA, PAYPAL, PAYPAL_RATE: il bottone scelto), nome, cognome, indirizzo, citta, cap, nazione, codiceFiscale, email, cellulare, consensoPrivacy }
 // → { ordine, paypalOrderId, ambiente }
 export const creaOrdine = (dati) => chiama(`${BASE}/ordini`, { method: 'POST', body: JSON.stringify(dati) })

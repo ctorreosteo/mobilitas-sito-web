@@ -1,0 +1,86 @@
+/* ======================================================================
+   Offerte create dal gestionale: /paga/<slug> e /paga/<slug>/grazie (PagaOfferta.jsx, ConfermaPagaOfferta.jsx).
+   Sopra checkout.css (ckx-) e black-friday-2026.css (bfx-): qui solo i pezzi propri, prefisso pgo-. Il colore
+   d'accento dell'offerta arriva come --bfx-green sulla cornice (stileAccento in components/paga-offerta).
+   ====================================================================== */
+
+.pgo-sum__img { margin-bottom: 18px; border-radius: 18px; overflow: hidden; box-shadow: 0 18px 40px -22px rgba(0, 20, 50, 0.55); }
+.pgo-sum__img img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+
+.pgo-include { display: grid; gap: 8px; margin: 14px 0 4px; padding: 0; list-style: none; font-size: 0.9375rem; line-height: 1.45; }
+.pgo-include li { display: flex; align-items: flex-start; gap: 8px; }
+.pgo-include svg { flex: none; margin-top: 3px; color: var(--bfx-green); }
+
+/* Condizioni dell'offerta sotto i bottoni di pagamento: chiuse, si aprono con un tocco */
+.pgo-cond {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(0, 37, 82, 0.05);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ckx-ink-2, rgba(0, 37, 82, 0.75));
+}
+.pgo-cond summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+.pgo-cond summary::-webkit-details-marker { display: none; }
+.pgo-cond summary::after {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s ease;
+}
+.pgo-cond[open] summary::after { transform: translateY(1px) rotate(-135deg); }
+.pgo-cond summary b { color: var(--ckx-navy, #002552); font-weight: 700; }
+.pgo-cond ul { margin: 10px 0 2px; padding: 0 0 0 18px; display: grid; gap: 3px; }
+
+/* Conferma: il calendario della prima visita (PrenotaVisita) fuori dalle pagine mx, con le sue variabili */
+.pgo-cal {
+  --navy: #002552;
+  --green: var(--bfx-green);
+  --cream: #f4f4f4;
+  --line: rgba(244, 244, 244, 0.12);
+  --muted: rgba(244, 244, 244, 0.68);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  z-index: 1;
+  text-align: left;
+}
+
+@layer base {
+  .pgo-cal h2.mx-pv__title {
+    margin: 10px 0 0;
+    font-family: 'Montserrat', var(--font-primary, sans-serif) !important;
+    font-size: clamp(1.55rem, 6vw, 2.2rem) !important;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--cream);
+  }
+}
+
+.pgo-cal .mx-pv { margin-top: 28px; }
+
+/* Calendario che non si carica o prenotazione chiusa: pannello con WhatsApp */
+.pgo-wait {
+  max-width: 720px;
+  margin: 28px auto 0;
+  padding: 26px 22px;
+  border-radius: 28px;
+  text-align: left;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--bfx-green) 10%, transparent), rgba(244, 244, 244, 0.03) 55%);
+  border: 1px solid color-mix(in srgb, var(--bfx-green) 32%, transparent);
+}
+.pgo-wait__t { margin: 8px 0 0; font-size: clamp(1.4rem, 5vw, 1.9rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.pgo-wait p { margin: 12px 0 0; font-size: 1rem; line-height: 1.55; color: rgba(244, 244, 244, 0.86); }
+.pgo-wait .ckx-pill { margin-top: 18px; }
+
+@media (min-width: 640px) {
+  .pgo-wait { padding: 34px; }
+}
+
+/* Conferma: la foto dell'offerta accanto alla ricevuta prende la colonna */
+.pgo .ckx-ok-pass .pgo-sum__img { justify-self: stretch; width: 100%; max-width: 420px; margin-inline: auto; }

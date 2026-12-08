@@ -24,7 +24,9 @@
 | GET | `/api/sito/video/codice/<codice>` | Video per codice: `cloudflareUid`, `anteprimaUrl`. 404 se non esiste |
 | GET | `/api/sito/recensioni?tag=<tag>&limite=<n>` | Recensioni per tag, `tag` ripetibile |
 | GET | `/api/sito/recensioni/totali` | Totale recensioni Google |
-| GET | `/api/sito/checkout/offerte/<codice>` | Offerta da pagare online: `nome`, `importo`, `validaFino`, `disponibile` (e `motivo` se no), `esaurita` (tetto di ordini raggiunto), `ambiente`, `paypalClientId`. Vedi [Pagamento online](#pagamento-online) |
+| GET | `/api/sito/checkout/offerte/<codice>` | Offerta da pagare online: `nome`, `importo`, `validaFino`, `disponibile` (e `motivo` se no), `esaurita` (tetto di ordini raggiunto), `ambiente`, `paypalClientId`, e `rateAmmesse`, `prenotaPrimaVisita`, `prezzoPieno`, `pagina` (testi, immagine e colore della pagina generica). Vedi [Pagamento online](#pagamento-online) |
+| GET | `/api/sito/checkout/pagine/<slug>` | La stessa risposta per indirizzo: è l'offerta della pagina generica `/paga/<slug>`, creata nel gestionale. 404 se l'indirizzo non c'è. Vedi [Offerte dal gestionale](#offerte-dal-gestionale) |
+| GET | `/api/sito/checkout/immagini/<token>` | Immagine della pagina di un'offerta (il percorso arriva in `pagina.immagineUrl`), in cache immutabile |
 | POST | `/api/sito/checkout/ordini` | Crea l'ordine con i dati di fatturazione e `pagatoCon` (`CARTA`, `PAYPAL`, `PAYPAL_RATE`) → `{ ordine, paypalOrderId, ambiente }`. 400 col motivo, anche se l'offerta è esaurita o non ammette `PAYPAL_RATE` |
 | POST | `/api/sito/checkout/ordini/<ordine>/conferma` | Incassa dopo PayPal: `{ paypalOrderId, simulaRifiuto? }` → ricevuta. 402 se il pagamento è rifiutato |
 | GET | `/api/sito/checkout/ordini/<ordine>/prima-visita` | Se l'ordine può prenotare la prima visita: `{ valido, prenotabile, motivo, nome, prenotata }`, sempre 200. Specifica in `docs/gestionale/prima-visita-ordini-online.md`, nel gestionale `docs/features/ORDINI_ONLINE.md` |
@@ -115,6 +117,17 @@ La conferma `/lm-gpadel-over60/grazie` (`ConfermaPagamentoGpadelOver60.jsx`) fa 
 - API che risponde 404, 401, 403 o 405 (gestionale senza le API: non dovrebbe più succedere): «Ti scriviamo noi su WhatsApp entro un giorno lavorativo»;
 - gestionale che non risponde: «Riprova» e WhatsApp.
 
+### Offerte dal gestionale
+
+Le offerte nuove non si scrivono più nel sito: il marketing le crea nella pagina «Offerte online» del gestionale (Marketing), con prezzo, date, tetto di ordini, rate sì o no, cosa si compra e la pagina di pagamento. Con un indirizzo l'offerta ha subito la sua pagina, senza toccare il codice:
+
+- `/paga/<slug>` (`pages/landing-pages/PagaOfferta.jsx`): legge l'offerta da `GET /api/sito/checkout/pagine/<slug>` e passa tutto a `CheckoutOfferta` (`precaricata`, così non la rilegge per codice). Titolo (`titolo` più `titoloEvidenza` nel colore dell'offerta), sottotitolo (vuoto: una frase con prezzo e metodi), riepilogo con foto, «Risparmi» e prezzo barrato se c'è `prezzoPieno`, «cosa comprende» (`puntiForza`), totale; sotto i bottoni le `condizioni`, chiuse. Metodi: carta e PayPal, più le 3 rate se `rateAmmesse`. Terzo passo «Prima visita» se `prenotaPrimaVisita`, altrimenti «Fatto». Indirizzo sconosciuto: «Questa offerta non esiste»; gestionale che non risponde: «Riprova».
+- `/paga/<slug>/grazie` (`ConfermaPagaOfferta.jsx`): come la conferma del Welcome Pack. Ricevuta in `sessionStorage` con una chiave per offerta (`mobilitas_ricevuta_paga_<slug>`), coriandoli, Meta `Purchase` una volta per ordine e solo per i pagamenti veri, scontrino e foto. Titolo `titoloGrazie` (vuoto: «è tutto pagato.»), testo `testoGrazie` (vuoto: l'email a cui è andata la conferma). Con `prenotaPrimaVisita` il calendario della prima visita sull'ordine pagato, anche dal link dell'email (`?ordine=`, tenuto in `sessionStorage` e tolto dalla barra), con gli stessi avvisi del Welcome Pack; senza, i `prossimiPassi` in «Cosa succede ora». Niente conversione Google Ads.
+- Il colore dell'offerta (`pagina.colore`) sostituisce `--bfx-green` sulla cornice (`stileAccento` in `components/paga-offerta/pagaOfferta.js`), quindi accenti, bottoni e calendario prendono quel colore. Stile proprio in `styles/pages/paga-offerta.css` (prefisso `pgo-`).
+- Le landing portano a `/paga/<slug>`: il gestionale mostra il link da copiare nella scheda dell'offerta. Black Friday e Welcome Pack restano pagine fatte a mano (senza `slug`).
+
+Specifica del gestionale: `docs/features/OFFERTE_ONLINE.md` del backend.
+
 ### Voucher trattamento gratuito GPADEL
 
 Niente offerta online, attivazione o ordine (decisione di Riccardo e Carlos, 7/12/2026): il trattamento gratuito usa la richiesta e il calendario della prima visita, come le altre landing, più il codice sconto `GPADELGRATUITO` che Riccardo ha creato nel gestionale (FV −100%, 3 utilizzi, una volta per paziente, fino al 31/12/2026).
@@ -157,7 +170,7 @@ Gli script sono in `index.html`.
 | Vimeo | Video di `/mal-di-schiena` | `mal-di-schiena-sections/VSLSection.jsx` |
 | Wistia | Video di `/gravidanza` | `gravidanza-sections/VSLSection.jsx` |
 | Stripe Payment Links | Pagamento di `/mal-di-schiena` | `mal-di-schiena-sections/OfferSection.jsx` |
-| PayPal | Pagamento di `/black-friday-2026/pagamento` (carta, PayPal, 3 rate) e `/lm-gpadel-over60/pagamento` (carta e PayPal, senza rate) | `components/checkout/` |
+| PayPal | Pagamento di `/black-friday-2026/pagamento` (carta, PayPal, 3 rate), `/lm-gpadel-over60/pagamento` (carta e PayPal, senza rate) e `/paga/<slug>` (offerte del gestionale) | `components/checkout/` |
 | OpenFreeMap | Tile della mappa | `studi-map/mapStyle.js` |
 | Iubenda | Testo dell'informativa privacy (letto da `https://www.iubenda.com/api/privacy-policy/67925714/no-markup` a ogni build da `scripts/privacy-policy.mjs`, che genera la pagina statica `/privacy-policy`) e cookie policy (link diretto) | Footer, form e checkout puntano a `/privacy-policy` |
 | WhatsApp | Contatto, numero +39 351 819 8457 | Footer, header, FAB, conferma |

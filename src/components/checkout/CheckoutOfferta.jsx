@@ -11,7 +11,7 @@ import Passi from './Passi'
 import { salvaRicevuta } from './ricevutaSalvata'
 import { euro } from './formato'
 
-// Pagina di pagamento di un'offerta del gestionale (pagine: CheckoutBlackFriday, CheckoutGpadelOver60). Dati di
+// Pagina di pagamento di un'offerta del gestionale (pagine: CheckoutBlackFriday, CheckoutGpadelOver60, PagaOfferta). Dati di
 // fatturazione tutti obbligatori, poi carta, PayPal o PayPal in 3 rate (PayPal; l'offerta può ammetterne solo alcuni). Prezzo, scadenza e disponibilità li
 // decide il gestionale (offerta `codice`): qui si mostrano soltanto, non si manda mai un importo.
 // A pagamento riuscito il gestionale crea l'ordine (pagina Ordini online), lo collega al paziente col codice fiscale e
@@ -26,13 +26,15 @@ import { euro } from './formato'
 //   seo              { path, title, description, ogImage, ogImageAlt }
 //   grazie           pagina di conferma, es. /black-friday-2026/grazie
 //   chiaveRicevuta   chiave della ricevuta in sessionStorage (ricevutaSalvata.js); di base quella del Black Friday
-//   prezzoPieno      prezzo pieno, barrato nella barra in basso su telefono
+//   prezzoPieno      prezzo pieno, barrato nella barra in basso su telefono (facoltativo)
 //   titolo           titolo della pagina (nodo)
 //   lead(importo)    riga sotto il titolo, con l'importo dato dal gestionale
 //   riepilogo(o)     colonna del riepilogo, riceve l'offerta del gestionale
 //   indietro, passi  link in alto (CheckoutShell) ed etichette dei passi (Passi)
 //   metodi           metodi di pagamento ammessi (MetodiPagamento); di base tutti e tre
 //   condizioni       condizioni dell'offerta da mostrare sotto i bottoni di pagamento, prima di pagare (nodo)
+//   precaricata      l'offerta già letta dal gestionale (PagaOfferta la legge per indirizzo): niente seconda lettura
+//   style            stile della cornice, es. { '--bfx-green': '#38BDF8' } per il colore d'accento dell'offerta
 
 const WHATSAPP = '+39 351 819 8457'
 const EASE = [0.16, 1, 0.3, 1]
@@ -96,10 +98,12 @@ export default function CheckoutOfferta({
   metodi,
   condizioni = null,
   className = '',
+  precaricata = null,
+  style,
 }) {
   useSeoOfferta(seo)
-  const [offerta, setOfferta] = useState(null)
-  const [statoOfferta, setStatoOfferta] = useState('carica') // carica | ok | errore
+  const [offerta, setOfferta] = useState(precaricata)
+  const [statoOfferta, setStatoOfferta] = useState(precaricata ? 'ok' : 'carica') // carica | ok | errore
   const [campi, setCampi] = useState(VUOTO)
   const [toccati, setToccati] = useState({})
   const [mostraTutti, setMostraTutti] = useState(false)
@@ -109,6 +113,7 @@ export default function CheckoutOfferta({
   const pagaRef = useRef(null)
 
   useEffect(() => {
+    if (precaricata) return undefined
     let vivo = true
     leggiOfferta(codice).then(
       (o) => {
@@ -121,7 +126,7 @@ export default function CheckoutOfferta({
     return () => {
       vivo = false
     }
-  }, [codice])
+  }, [codice, precaricata])
 
   // Pagamento riuscito: la ricevuta va alla pagina di conferma (sessionStorage, che regge il ricaricamento, e lo stato
   // della navigazione, se il browser blocca lo storage), che fa partire le conversioni
@@ -196,7 +201,7 @@ export default function CheckoutOfferta({
       <span className="ckx-dock__sum">
         <small>Totale</small>
         <b>{euro(offerta.importo)}</b>
-        <s>{euro(prezzoPieno)}</s>
+        {prezzoPieno ? <s>{euro(prezzoPieno)}</s> : null}
       </span>
       <button type="button" className="ckx-dock__btn" onClick={avanti}>
         {completi ? 'Vai al pagamento' : `Completa i dati · ${fatti}/${CAMPI.length}`}
@@ -233,7 +238,7 @@ export default function CheckoutOfferta({
   }
 
   return (
-    <CheckoutShell ambiente={offerta?.ambiente} dock={pronta} after={dock} indietro={indietro} className={className}>
+    <CheckoutShell ambiente={offerta?.ambiente} dock={pronta} after={dock} indietro={indietro} className={className} style={style}>
         {statoOfferta === 'carica' ? (
           <p className="ckx-state"><Loader2 className="ckx-spin" size={22} aria-hidden="true" /> Preparo il pagamento…</p>
         ) : statoOfferta === 'errore' ? (

@@ -54,6 +54,8 @@ import LmGpadelSconto39 from './pages/landing-pages/LmGpadelSconto39'
 import LmGpadelOver60 from './pages/landing-pages/LmGpadelOver60'
 import CheckoutGpadelOver60 from './pages/landing-pages/CheckoutGpadelOver60'
 import ConfermaPagamentoGpadelOver60 from './pages/landing-pages/ConfermaPagamentoGpadelOver60'
+import PagaOfferta from './pages/landing-pages/PagaOfferta'
+import ConfermaPagaOfferta from './pages/landing-pages/ConfermaPagaOfferta'
 import LmGpadelTrattamentoGratuito from './pages/landing-pages/LmGpadelTrattamentoGratuito'
 import AttivaGpadelTrattamentoGratuito from './pages/landing-pages/AttivaGpadelTrattamentoGratuito'
 import ConfermaGpadelTrattamentoGratuito from './pages/landing-pages/ConfermaGpadelTrattamentoGratuito'
@@ -230,6 +232,10 @@ function App() {
         <Route path="/login" element={<Layout><Login /></Layout>} />
         
         {/* 404 Page */}
+        {/* Offerte create dal marketing nel gestionale (pagina «Offerte online»): pagamento e conferma costruiti coi dati
+            del gestionale, niente codice per un'offerta nuova. docs/integrazioni.md#offerte-dal-gestionale */}
+        <Route path="/paga/:slug" element={<PagaOfferta />} />
+        <Route path="/paga/:slug/grazie" element={<ConfermaPagaOfferta />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Router>
