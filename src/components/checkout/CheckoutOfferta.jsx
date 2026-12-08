@@ -35,6 +35,7 @@ import { euro } from './formato'
 //   condizioni       condizioni dell'offerta da mostrare sotto i bottoni di pagamento, prima di pagare (nodo)
 //   precaricata      l'offerta già letta dal gestionale (PagaOfferta la legge per indirizzo): niente seconda lettura
 //   style            stile della cornice, es. { '--bfx-green': '#38BDF8' } per il colore d'accento dell'offerta
+//   datiExtra        dati in più da mandare al gestionale con l'ordine, es. { regalo } per /natale-2026 (facoltativo)
 
 const WHATSAPP = '+39 351 819 8457'
 const EASE = [0.16, 1, 0.3, 1]
@@ -100,6 +101,7 @@ export default function CheckoutOfferta({
   className = '',
   precaricata = null,
   style,
+  datiExtra = null,
 }) {
   useSeoOfferta(seo)
   const [offerta, setOfferta] = useState(precaricata)
@@ -189,6 +191,7 @@ export default function CheckoutOfferta({
       citta: c.citta.trim(),
       nazione: c.nazione.trim(),
       consensoPrivacy: c.consensoPrivacy,
+      ...(datiExtra || {}),
     }
   }
 

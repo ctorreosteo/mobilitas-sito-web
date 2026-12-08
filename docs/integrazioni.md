@@ -117,6 +117,10 @@ La conferma `/lm-gpadel-over60/grazie` (`ConfermaPagamentoGpadelOver60.jsx`) fa 
 - API che risponde 404, 401, 403 o 405 (gestionale senza le API: non dovrebbe più succedere): «Ti scriviamo noi su WhatsApp entro un giorno lavorativo»;
 - gestionale che non risponde: «Riprova» e WhatsApp.
 
+### Regalo di Natale 2026
+
+`/natale-2026/pagamento` usa `CheckoutOfferta` con l'offerta `NATALE_2026` (solo carta e PayPal) e la prop `datiExtra`, che aggiunge all'ordine il campo `regalo` (chi riceve il regalo e chi prenota). Il gestionale oggi lo ignora: cosa deve farne è in [gestionale/natale-2026.md](gestionale/natale-2026.md).
+
 ### Offerte dal gestionale
 
 Le offerte nuove non si scrivono più nel sito: il marketing le crea nella pagina «Offerte online» del gestionale (Marketing), con prezzo, date, tetto di ordini, rate sì o no, cosa si compra e la pagina di pagamento. Con un indirizzo l'offerta ha subito la sua pagina, senza toccare il codice:

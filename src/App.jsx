@@ -60,6 +60,9 @@ import LmGpadelTrattamentoGratuito from './pages/landing-pages/LmGpadelTrattamen
 import AttivaGpadelTrattamentoGratuito from './pages/landing-pages/AttivaGpadelTrattamentoGratuito'
 import ConfermaGpadelTrattamentoGratuito from './pages/landing-pages/ConfermaGpadelTrattamentoGratuito'
 import CofanettoNatale from './pages/landing-pages/CofanettoNatale'
+import Natale2026 from './pages/landing-pages/Natale2026'
+import CheckoutNatale2026 from './pages/landing-pages/CheckoutNatale2026'
+import ConfermaNatale2026 from './pages/landing-pages/ConfermaNatale2026'
 import BlackFriday from './pages/landing-pages/BlackFriday'
 import CheckoutBlackFriday from './pages/landing-pages/CheckoutBlackFriday'
 import ConfermaPagamentoBlackFriday from './pages/landing-pages/ConfermaPagamentoBlackFriday'
@@ -208,6 +211,11 @@ function App() {
         {/* Conferma e calendario sull'ordine del voucher; anche dal link dell'email (?ordine=) */}
         <Route path="/lm-gpadel-trattamento-gratuito/grazie" element={<ConfermaGpadelTrattamentoGratuito />} />
         <Route path="/cofanetto-natale" element={<CofanettoNatale />} />
+        {/* Regalo di Natale 2026 per un genitore o un nonno (4 trattamenti a 199€, fino al 23/12/2026): lo compra un paziente, lo usa chi non è mai stato da noi */}
+        <Route path="/natale-2026" element={<Layout hideWhatsApp hideFooterCta><Natale2026 /></Layout>} />
+        {/* Pagamento del regalo (carta e PayPal): il regalo compilato arriva dalla landing in sessionStorage */}
+        <Route path="/natale-2026/pagamento" element={<CheckoutNatale2026 />} />
+        <Route path="/natale-2026/grazie" element={<ConfermaNatale2026 />} />
         {/* Offerta Black Friday per chi è già paziente: 10 visite a 450€ da pagare online (fino al 29/11/2026). Footer senza CTA: l'unico bottone è il pagamento */}
         <Route path="/black-friday-2026" element={<Layout hideWhatsApp hideFooterCta><BlackFriday /></Layout>} />
         {/* Pagamento online del Black Friday (carta, PayPal, PayPal in 3 rate): pagina a sé, senza menu né piè di pagina del sito */}
