@@ -3,6 +3,8 @@ import { motion } from 'framer-motion'
 import { ArrowUpRight, ArrowUp, MapPin, Clock, Phone, Mail, Facebook, Instagram, Linkedin, Youtube } from 'lucide-react'
 import WhatsAppIcon from './whatsapp/WhatsAppIcon'
 import './Footer.css'
+import { useNataleSito } from '../utils/stagione'
+import { AlberoFooter, NeveSulLogo, SfondoFooter } from './natale-sito/Decorazioni'
 
 const EASE = [0.16, 1, 0.3, 1]
 const PHONE_HREF = 'tel:+393518198457'
@@ -53,11 +55,14 @@ const reveal = (delay = 0) => ({
 // essenziale: niente colonne (studi, orari, contatti, social), solo logo e righe legali (pagine personali di un paziente)
 export default function Footer({ hideCta = false, ctaEvent, essenziale = false }) {
   const year = new Date().getFullYear()
+  // A Natale (utils/stagione.js): cielo con la slitta, neve, ghirlanda, vertebre-lucine, albero, neve sul logo
+  const natale = useNataleSito()
 
   const toTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 
   return (
-    <footer className="mx-footer">
+    <footer className={`mx-footer ${natale ? 'is-xmas mx-noel' : ''}`}>
+      {natale ? <SfondoFooter /> : null}
       {/* La colonna, finalmente allineata */}
       <div className="mx-footer__spine" aria-hidden="true">
         {Array.from({ length: 32 }, (_, i) => (
@@ -69,6 +74,7 @@ export default function Footer({ hideCta = false, ctaEvent, essenziale = false }
         {/* Invito al consulto: nascosto nelle pagine di conferma (vedi Layout) */}
         {!hideCta && (
           <motion.div className="mx-footer__cta" {...reveal()}>
+            {natale ? <AlberoFooter /> : null}
             <p className="mx-footer__kicker">Il primo passo</p>
             {/* Con ctaEvent la pagina apre il suo modulo di consulto; altrimenti WhatsApp */}
             {ctaEvent ? (
@@ -197,7 +203,8 @@ export default function Footer({ hideCta = false, ctaEvent, essenziale = false }
         viewport={{ once: true }}
         transition={{ duration: 1.4, ease: EASE }}
       >
-        <img src="/logo_verde.png" alt="" loading="lazy" decoding="async" />
+        {natale ? <NeveSulLogo src="/logo_verde.png" /> : <img src="/logo_verde.png" alt="" loading="lazy" decoding="async" />}
+        {natale ? <p className="mx-noel-wish">Buone feste da tutti noi</p> : null}
       </motion.div>
 
       <div className="mx-footer__bottom">

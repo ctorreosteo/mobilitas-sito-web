@@ -57,6 +57,8 @@ Tutte le route sono in [src/App.jsx](../src/App.jsx) e sono importate staticamen
 - `hideFooterCta`: niente CTA nel footer (pagine di conferma).
 - `footerEssenziale`: footer senza colonne (studi, orari, contatti, social), solo logo e righe legali (pagine personali di un paziente, come `/prenota-percorso`, che deve vedere solo il suo studio).
 
+Header e footer hanno un aspetto natalizio solo nel periodo scritto in [src/utils/stagione.js](../src/utils/stagione.js) (oggi dall'8 dicembre 2026 al 6 gennaio 2027 compresi, ora italiana): neve sul bordo, cappello sul logo, lucine appese, slitta, cielo stellato, albero e neve sul logo gigante. I pezzi stanno in [src/components/natale-sito/](../src/components/natale-sito/) (prefisso CSS `mx-noel`, perché `mx-xmas` è già della pagina del Cofanetto). Fuori dal periodo il sito è quello di sempre; per il prossimo Natale basta cambiare le due date. Per provarlo in un altro momento: `?natale=1` su qualsiasi pagina, `?natale=0` per spegnerlo.
+
 Le landing senza `Layout` hanno header e footer propri. Firebase riscrive ogni URL su `index.html`, quindi un indirizzo inesistente risponde 200 e mostra `NotFound`.
 
 ## Dati condivisi

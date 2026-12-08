@@ -1,0 +1,264 @@
+/* ======================================================================
+   Header e footer di Natale del sito (Decorazioni.jsx, attivi nel periodo di utils/stagione.js).
+   Prefisso mx-noel. I colori (--nat-*) e i disegni riusati (slitta, cielo, ghirlanda, albero) vengono da
+   styles/pages/natale-2026.css. Tutto fermo con «riduci movimento» (in fondo).
+   ====================================================================== */
+
+/* ——————————————————— Header ——————————————————— */
+
+.is-xmas .mx-header__menu,
+.is-xmas .mx-header__logo,
+.is-xmas .mx-header__actions { position: relative; z-index: 1; }
+
+.mx-noel-hbg { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.mx-noel-hbg__stars {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.85) 0.7px, transparent 1.3px) 0 0 / 53px 31px,
+    radial-gradient(circle, rgba(255, 210, 122, 0.8) 0.8px, transparent 1.4px) 21px 13px / 89px 43px;
+  animation: mx-noel-twinkle 3.6s ease-in-out infinite alternate;
+}
+@keyframes mx-noel-twinkle { from { opacity: 0.35; } to { opacity: 1; } }
+
+/* Neve sul bordo alto della barra */
+.mx-noel-hbg__snow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 11px;
+  background:
+    linear-gradient(#fff, #fff) 0 0 / 100% 3px no-repeat,
+    radial-gradient(ellipse 13px 5px at 50% 0, #fff 96%, transparent) 0 0 / 31px 6px repeat-x,
+    radial-gradient(ellipse 4px 9px at 50% 0, rgba(255, 255, 255, 0.95) 96%, transparent) 17px 0 / 53px 10px repeat-x,
+    radial-gradient(ellipse 3px 6px at 50% 0, rgba(255, 255, 255, 0.9) 96%, transparent) 38px 0 / 71px 8px repeat-x;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.15));
+}
+
+/* La slitta che ogni tanto attraversa la barra, dietro a logo e bottoni */
+.mx-noel-hbg__sleigh.nat-sleigh {
+  top: 50%;
+  left: 0;
+  width: 104px;
+  opacity: 0.55;
+  transform: translate3d(-150px, -40%, 0);
+  animation: mx-noel-hfly 22s linear 3s infinite;
+}
+@media (min-width: 640px) { .mx-noel-hbg__sleigh.nat-sleigh { width: 132px; } }
+@keyframes mx-noel-hfly {
+  0% { transform: translate3d(-150px, -30%, 0) rotate(-4deg); }
+  22% { transform: translate3d(50vw, -55%, 0) rotate(2deg); }
+  44% { transform: translate3d(calc(100vw + 20px), -40%, 0) rotate(-3deg); }
+  100% { transform: translate3d(calc(100vw + 20px), -40%, 0) rotate(-3deg); }
+}
+
+/* Cappello di Babbo Natale sulla M del logo */
+.is-xmas .mx-header__logo { position: relative; }
+.mx-noel-hat {
+  position: absolute;
+  top: -12px;
+  left: -12px;
+  width: 25px;
+  height: auto;
+  rotate: -22deg;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35));
+  transition: rotate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+@media (min-width: 640px) { .mx-noel-hat { top: -15px; left: -14px; width: 31px; } }
+.is-floating .mx-noel-hat { top: -10px; left: -10px; width: 22px; }
+.is-xmas .mx-header__logo:hover .mx-noel-hat { rotate: -8deg; }
+.mx-noel-hat__pom { transform-box: fill-box; transform-origin: center; animation: mx-noel-pom 2.2s ease-in-out infinite; }
+@keyframes mx-noel-pom { 50% { transform: translateY(3px) scale(1.1); } }
+
+/* Bottone Prenota innevato */
+.is-xmas .mx-header__book { position: relative; }
+.is-xmas .mx-header__book::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 10px;
+  right: 10px;
+  height: 8px;
+  border-radius: 4px 4px 0 0;
+  background:
+    linear-gradient(#fff, #fff) 0 0 / 100% 3px no-repeat,
+    radial-gradient(ellipse 7px 4px at 50% 0, #fff 96%, transparent) 0 0 / 17px 5px repeat-x,
+    radial-gradient(ellipse 2.5px 6px at 50% 0, #fff 96%, transparent) 9px 0 / 29px 7px repeat-x;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2));
+  pointer-events: none;
+}
+
+/* Avanzamento di lettura nei colori del Natale */
+.is-xmas .mx-header__progress {
+  height: 3px;
+  background: linear-gradient(90deg, #e8434a, #ffd27a 50%, #72fa93);
+  box-shadow: 0 0 12px rgba(255, 210, 122, 0.7);
+}
+
+/* Lucine appese sotto la barra (seguono la capsula quando diventa sospesa) */
+.mx-noel-lights {
+  position: relative;
+  height: 30px;
+  max-width: 100%;
+  margin: -1px auto 0;
+  pointer-events: none;
+  transition: max-width 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.is-floating .mx-noel-lights { max-width: 1180px; }
+.mx-noel-lights__in { position: relative; height: 100%; margin: 0; transition: margin 0.55s cubic-bezier(0.16, 1, 0.3, 1); }
+.is-floating .mx-noel-lights__in { margin: 0 34px; }
+.mx-noel-lights__wire { position: absolute; top: 0; left: 0; width: 100%; height: 14px; overflow: visible; }
+.mx-noel-lights i { position: absolute; display: block; width: 0; height: 0; }
+.mx-noel-lights i::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: -4px;
+  width: 8px;
+  height: 12px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--c);
+  transform-origin: 4px -2px;
+  rotate: var(--r);
+  box-shadow: 0 0 9px var(--c), 0 0 2px var(--c);
+  animation: mx-noel-bulb 2.4s ease-in-out infinite;
+  animation-delay: inherit;
+}
+.mx-noel-lights i::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -2.5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 1.5px;
+  background: #1b4d3a;
+  rotate: var(--r);
+}
+@keyframes mx-noel-bulb {
+  0%, 100% { opacity: 1; filter: brightness(1.15); }
+  50% { opacity: 0.35; box-shadow: none; }
+}
+@media (max-width: 639px) { .mx-noel-lights i.is-odd { display: none; } }
+
+/* ——————————————————— Footer ——————————————————— */
+
+.mx-noel-fbg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.mx-noel-fbg .nat-moon { top: 110px; right: 6%; width: clamp(48px, 6vw, 84px); }
+.mx-noel-fbg__garland { position: absolute; top: 28px; left: 0; width: 100%; height: 64px; }
+.mx-noel-fbg__sleigh.nat-sleigh { top: 88px; z-index: 0; width: clamp(150px, 17vw, 240px); opacity: 0.95; }
+
+/* Neve che scende nel footer: due strati di fiocchi a velocità diverse */
+.mx-noel-fbg__fall {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 12% 18%, #fff 1.4px, transparent 2px),
+    radial-gradient(circle at 47% 63%, rgba(255, 255, 255, 0.7) 1px, transparent 1.6px),
+    radial-gradient(circle at 81% 31%, #fff 1.2px, transparent 1.8px),
+    radial-gradient(circle at 29% 88%, rgba(255, 255, 255, 0.85) 1.6px, transparent 2.2px),
+    radial-gradient(circle at 66% 9%, rgba(255, 255, 255, 0.6) 1px, transparent 1.6px),
+    radial-gradient(circle at 92% 77%, #fff 1.3px, transparent 1.9px),
+    radial-gradient(circle at 5% 52%, rgba(255, 255, 255, 0.7) 1.1px, transparent 1.7px);
+  background-size: 263px 263px;
+  animation: mx-noel-fall-a 18s linear infinite;
+}
+.mx-noel-fbg__fall.is-b {
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.8) 2.4px, transparent 3.2px),
+    radial-gradient(circle at 70% 75%, rgba(255, 255, 255, 0.6) 2px, transparent 2.8px),
+    radial-gradient(circle at 88% 12%, rgba(255, 255, 255, 0.7) 2.6px, transparent 3.4px),
+    radial-gradient(circle at 40% 92%, rgba(255, 255, 255, 0.5) 2.2px, transparent 3px);
+  background-size: 419px 419px;
+  filter: blur(0.8px);
+  animation: mx-noel-fall-b 30s linear infinite;
+}
+@keyframes mx-noel-fall-a { to { background-position: 263px 526px; } }
+@keyframes mx-noel-fall-b { to { background-position: -419px 838px; } }
+
+.is-xmas .mx-footer__mark,
+.is-xmas .mx-footer__bottom { position: relative; z-index: 1; }
+
+/* Le vertebre della colonna diventano lampadine su un filo */
+.is-xmas .mx-footer__spine {
+  position: relative;
+  z-index: 2;
+  align-items: flex-start;
+  height: 30px;
+  padding-top: 8px;
+  background: linear-gradient(180deg, transparent 0 7px, #0b3a2a 7px 9px, transparent 9px);
+}
+.is-xmas .mx-footer__spine span {
+  width: 8px;
+  height: 12px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--b);
+  box-shadow: 0 0 10px var(--b);
+  opacity: 1;
+  animation-name: mx-noel-bulb;
+  animation-duration: 2.4s;
+}
+.is-xmas .mx-footer__spine span:nth-child(4n + 1) { --b: #ff6869; }
+.is-xmas .mx-footer__spine span:nth-child(4n + 2) { --b: #ffd27a; }
+.is-xmas .mx-footer__spine span:nth-child(4n + 3) { --b: #72fa93; }
+.is-xmas .mx-footer__spine span:nth-child(4n + 4) { --b: #38bdf8; }
+
+/* L'invito lascia spazio alla ghirlanda e all'albero */
+.is-xmas .mx-footer__cta { position: relative; padding-top: clamp(150px, 14vw, 190px); }
+.mx-noel-tree { display: none; }
+@media (min-width: 1100px) {
+  .mx-noel-tree {
+    position: absolute;
+    right: 0;
+    bottom: 36px;
+    display: block;
+    width: 190px;
+    pointer-events: none;
+  }
+  .is-xmas .mx-footer__cta > *:not(.mx-noel-tree) { max-width: calc(100% - 220px); }
+}
+.mx-noel-tree__halo {
+  position: absolute;
+  inset: -25% -45%;
+  background: radial-gradient(circle, rgba(255, 210, 122, 0.28), transparent 60%);
+  animation: nat-glow 4s ease-in-out infinite;
+}
+
+/* Neve sulle lettere del logo gigante (strato ritagliato con la forma del logo) */
+.mx-noel-marksnow { position: relative; display: block; }
+.mx-noel-marksnow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #fff 0 8%, rgba(255, 255, 255, 0.6) 11%, transparent 15%);
+  -webkit-mask: var(--logo) center / 100% 100% no-repeat;
+  mask: var(--logo) center / 100% 100% no-repeat;
+}
+
+.mx-noel-wish {
+  position: absolute;
+  top: 14%;
+  left: 50%;
+  z-index: 2;
+  margin: 0;
+  color: var(--nat-gold);
+  font-family: var(--nat-hand);
+  font-size: clamp(34px, 7vw, 96px);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 0 40px rgba(255, 210, 122, 0.45);
+  transform: translateX(-50%) rotate(-4deg);
+}
+
+/* ——————————————————— Riduci movimento ——————————————————— */
+
+@media (prefers-reduced-motion: reduce) {
+  .mx-noel *,
+  .mx-noel *::before,
+  .mx-noel *::after { animation: none !important; }
+  .mx-noel-hbg__sleigh,
+  .mx-noel-fbg__sleigh { display: none; }
+}

@@ -7,8 +7,10 @@
    Tutte le animazioni si fermano con «riduci movimento» (in fondo al file).
    ====================================================================== */
 
+/* .mx-noel: header e footer di Natale del sito (components/natale-sito/) */
 .nat,
-.nat-ck {
+.nat-ck,
+.mx-noel {
   --nat-night: #002552;
   --nat-deep: #001a3d;
   --nat-ink: #000f2b;
@@ -2164,3 +2166,6 @@
 @media (max-width: 899px) {
   .nat-santa__bubble { display: none; }
 }
+
+/* Nel periodo di Natale l'header del sito ha già le sue lucine (components/natale-sito/): niente doppia ghirlanda */
+body:has(.mx-noel-lights) .nat-hero__garland { display: none; }
