@@ -50,7 +50,7 @@ import '../../styles/pages/natale-2026.css'
 
 // Landing /natale-2026: il regalo di Natale per un genitore o un nonno. Ci arrivano i nostri pazienti (email, SMS,
 // ads Meta sulla lista pazienti, chiamate della segreteria): chi compra è già paziente, chi riceve non è mai stato da
-// noi e ha almeno 65 anni. 4 trattamenti a 199€ invece di 360€, anche divisi tra due persone, con una lettera di
+// noi e ha almeno 75 anni. 4 trattamenti a 199€ invece di 360€, anche divisi tra due persone, con una lettera di
 // auguri via email. Offerta, date e testi ripetuti: components/natale-2026/offerta.js.
 //
 // Testi dallo studio «Natale 75+ — Studio dei due target e benefici polarizzanti» (08/12/2026): la pagina parla a
@@ -248,7 +248,7 @@ const FAQ = [
   },
   {
     q: 'Si offenderà se gli regalo una cosa da malati?',
-    a: 'Non è una visita per malati: è un’ora di attenzione tutta per lui, per continuare a muoversi e a fare le sue cose. La lettera non parla di età né di acciacchi: parla di tempo per sé.',
+    a: 'Non è una visita per malati: è un gesto d’affetto, un’ora di attenzione tutta per lui, per continuare a muoversi e a fare le sue cose. La lettera non parla di età: parla di tempo per sé, e di quanto tieni a lui.',
   },
   {
     q: 'Posso regalarlo a mamma e papà insieme?',
@@ -341,8 +341,8 @@ export default function Natale2026() {
                 <TitoloNeve testo="tutta la vita." className="is-gold" delay={0.55} />
               </h1>
               <motion.p className="nat-hero__lead" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.9 }}>
-                {TRATTAMENTI} trattamenti osteopatici per tua mamma, tuo papà o i tuoi nonni, con una lettera di auguri a loro nome.
-                Per continuare a muoversi da soli, a casa loro, con le loro abitudini.
+                Quest’anno ricambi tu. {TRATTAMENTI} trattamenti osteopatici per tua mamma, tuo papà, i tuoi nonni o un tuo caro, con una lettera
+                di auguri a loro nome: per continuare a muoversi con libertà, a casa loro, e a esserci in ogni momento di famiglia.
               </motion.p>
 
               <motion.div className="nat-hero__offer" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 1.05 }}>
@@ -423,16 +423,16 @@ export default function Natale2026() {
             <motion.blockquote className="nat-quote" {...entra()}>
               <span className="nat-quote__mark" aria-hidden="true">“</span>
               <p className="nat-quote__big">
-                Non è la paura di perderli. <em>È la paura di vederli invecchiare male.</em>
+                Non chiedi tanto. <em>Solo di vederli stare bene, accanto a te.</em>
               </p>
               <p>
-                Meno sicuri, più fermi in casa, con il bisogno di qualcuno accanto. E sai che, se un giorno arriva quella telefonata,
-                cambia la vita di tutta la famiglia.
+                Liberi di uscire, di venire a pranzo la domenica, di prendere in braccio un nipote. E sai che, se un giorno arrivasse
+                quella telefonata, cambierebbe la vita di tutta la famiglia.
               </p>
               <p className="nat-quote__end">
                 Dire «vai a farti vedere» non è bastato.{' '}
                 <b>
-                  Quest’anno puoi fare qualcosa tu.
+                  Quest’anno tocca a te prenderti cura di lui.
                   <svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true">
                     <motion.path
                       d="M2 9 C 60 2 120 12 180 6 S 270 4 298 8"
@@ -461,7 +461,8 @@ export default function Natale2026() {
               <Kicker light centro>Apri le finestrelle</Kicker>
               <Titolo a="Cosa può aiutarlo a fare," b="da qui al prossimo Natale." light centro />
               <motion.p className="nat-body is-light is-center" {...entra(0.1)}>
-                Non promesse grandi e vaghe: i gesti di ogni giorno, quelli che vuoi vedergli fare ancora a lungo.
+                Niente promesse grandi e vaghe: i piccoli gesti che tengono unita una famiglia. Quelli che vuoi vedergli fare ancora
+                a lungo.
               </motion.p>
             </div>
             <Avvento />
@@ -515,8 +516,9 @@ export default function Natale2026() {
               <Kicker light>Sotto l’albero</Kicker>
               <Titolo a="Una lettera" b="a suo nome." light />
               <motion.p className="nat-body is-light" {...entra(0.1)}>
-                Dopo il pagamento ti mandiamo per email una lettera di auguri da stampare e mettere sotto l’albero. Parla a lui,
-                non della sua età: di tempo per sé e di continuare a fare le sue cose.
+                È il momento più bello del regalo: quando la apre e capisce che hai pensato a lui. Te la mandiamo per email dopo il
+                pagamento, da stampare e mettere sotto l’albero. Parla di tempo per sé e di continuare a fare le sue cose, mai della
+                sua età.
               </motion.p>
               <motion.div className="nat-letter-sec__note" {...entra(0.15)}>
                 <span className="nat-letter-sec__ico"><Mail size={20} aria-hidden="true" /></span>
@@ -631,9 +633,9 @@ export default function Natale2026() {
               <Albero />
             </motion.div>
             <motion.p className="nat-final__hand" {...entra()}>Buone feste da tutti noi</motion.p>
-            <Titolo a="Il regalo che si usa," b="non quello che si dimentica." light centro />
+            <Titolo a="Il regalo più bello" b="è il tempo insieme." light centro />
             <motion.p className="nat-body is-light is-center" {...entra(0.08)}>
-              Al prossimo Natale vuoi trovarlo così: presente, sereno, ancora lui.
+              Al prossimo Natale vuoi ritrovarlo così: seduto a tavola con tutti voi, sereno, ancora lui.
             </motion.p>
             <motion.div {...entra(0.14)}>
               <Cta />

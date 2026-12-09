@@ -4,7 +4,7 @@ Nota del sito per il responsabile del gestionale (`mobilitas-hq`). Serve a `/nat
 
 ## L'offerta
 
-Un nostro paziente regala a un genitore o a un nonno **4 trattamenti a 199€ invece di 360€**, con una lettera di auguri che riceve per email e stampa. Chi riceve il regalo ha almeno 65 anni e non è mai stato da noi. Il regalo vale per una persona (4 trattamenti) o per due (2 a testa: FV + VS e FV + VS).
+Un nostro paziente regala a un genitore o a un nonno **4 trattamenti a 199€ invece di 360€**, con una lettera di auguri che riceve per email e stampa. Chi riceve il regalo ha almeno 75 anni e non è mai stato da noi. Il regalo vale per una persona (4 trattamenti) o per due (2 a testa: FV + VS e FV + VS).
 
 | Dato | Valore |
 |------|--------|
@@ -41,7 +41,7 @@ L'ordine parte con la solita `POST /api/sito/checkout/ordini` (offerta `NATALE_2
 ```
 
 - `prenota`: `DESTINATARIO` = prenota da sé (il cellulare c'è sempre); `ACQUIRENTE` = prenota chi regala, a nome di chi riceve (il cellulare può mancare).
-- `dichiarazione`: chi regala conferma che chi riceve ha almeno 65 anni e non è mai stato in trattamento da noi.
+- `dichiarazione`: chi regala conferma che chi riceve ha almeno 75 anni e non è mai stato in trattamento da noi.
 
 **Oggi il gestionale ignora `regalo`** (Jackson scarta i campi sconosciuti): senza le modifiche sotto, i dati di chi riceve si perdono.
 

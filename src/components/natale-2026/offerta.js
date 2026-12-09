@@ -1,5 +1,5 @@
 // Natale 2026: il regalo per un genitore o un nonno. Lo compra un nostro paziente, lo usa chi non è mai stato da noi
-// (65 anni o più). 4 trattamenti a 199€ invece di 360€, divisibili tra due persone (2 a testa: prima visita +
+// (75 anni o più). 4 trattamenti a 199€ invece di 360€, divisibili tra due persone (2 a testa: prima visita +
 // seconda), con una lettera di auguri a suo nome che mandiamo per email a chi regala e che lui stampa.
 // Landing /natale-2026, pagamento /natale-2026/pagamento, conferma /natale-2026/grazie.
 // Cosa serve al gestionale (offerta, codici sconto, dati di chi riceve, contatto per prenotare dal 27/12):
@@ -14,7 +14,7 @@ export const PREZZO = 199
 export const PREZZO_PIENO = 360
 export const PREZZO_TRATTAMENTO = 90
 export const MAX_PERSONE = 2
-export const ETA_MINIMA = 65
+export const ETA_MINIMA = 75
 
 // Fine dell'offerta: mercoledì 23 dicembre 2026 alle 23:59 (ora italiana)
 export const SCADENZA = new Date('2026-12-23T23:59:59+01:00')
