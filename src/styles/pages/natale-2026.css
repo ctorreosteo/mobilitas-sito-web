@@ -315,6 +315,18 @@
   line-height: 1.65;
 }
 
+.nat-hero__lead p {
+  margin: 0;
+}
+
+.nat-hero__lead p + p {
+  margin-top: 12px;
+}
+
+.nat-hero__lead p:first-child {
+  font-weight: 600;
+}
+
 .nat-hero__offer {
   display: flex;
   align-items: center;
@@ -697,7 +709,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 34px 16px;
-  margin: 0 0 clamp(70px, 9vw, 110px);
+  margin: 0 0 clamp(48px, 6vw, 72px);
   padding-top: 30px;
 }
 @media (min-width: 900px) { .nat-polaroids { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px; } }
@@ -1349,16 +1361,6 @@
 .nat .nat-trip__card h3 { position: relative; margin: 0 0 6px; color: var(--nat-night); font-size: 1.15rem !important; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; }
 .nat-trip__card p { position: relative; margin: 0; color: var(--nat-text-navy); font-size: 14.5px; line-height: 1.6; }
 
-/* Tu e noi */
-.nat-trip__split { display: grid; gap: 10px; max-width: 820px; margin: clamp(34px, 5vw, 52px) auto 0; }
-@media (min-width: 640px) { .nat-trip__split { grid-template-columns: 1fr 1.35fr; } }
-.nat-trip__split > span { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-radius: 18px; font-size: 14.5px; line-height: 1.4; }
-.nat-trip__split b { margin-right: 4px; font-family: var(--nat-serif); font-size: 20px; font-style: italic; font-weight: 600; }
-.nat-trip__split .is-te { background: #fff; color: var(--nat-night); box-shadow: inset 0 0 0 1.5px rgba(232, 67, 74, 0.35); }
-.nat-trip__split .is-te svg { color: var(--nat-xred); }
-.nat-trip__split .is-noi { background: linear-gradient(135deg, var(--nat-night), #003a7a); color: var(--nat-cream); box-shadow: 0 18px 36px -20px rgba(0, 37, 82, 0.8); }
-.nat-trip__split .is-noi svg, .nat-trip__split .is-noi b { color: var(--nat-gold); }
-.nat-trip__split svg { flex: none; }
 .nat-trip__cta { display: flex; justify-content: center; margin-top: 30px; }
 
 @keyframes nat-float { 50% { transform: translateY(-5px) rotate(-3deg); } }
@@ -1376,7 +1378,6 @@
 .nat-gift-sec__garland { position: absolute; top: 0; left: 0; width: 100%; height: 70px; z-index: 1; }
 .nat-gift-sec__grid { display: grid; gap: 48px; align-items: start; }
 @media (min-width: 1024px) { .nat-gift-sec__grid { grid-template-columns: 0.85fr 1.15fr; gap: 56px; } }
-@media (min-width: 1024px) { .nat-gift-sec__side { position: sticky; top: 96px; } }
 
 .nat-gift-stage {
   position: relative;
@@ -1528,6 +1529,11 @@
   box-shadow: 8px 4px 0 -2px #fff, 30px 3px 0 -1px #fff;
 }
 
+/* Dentro al modulo (carta chiara): il conto alla rovescia resta un riquadro di notte, centrato */
+.nat-gift-sec__form .nat-count { margin-top: 26px; background: var(--nat-night); box-shadow: inset 0 0 0 1px rgba(255, 210, 122, 0.35); }
+.nat-gift-sec__form .nat-count__label { justify-content: center; text-align: center; }
+.nat-gift-sec__form .nat-count__row { justify-content: center; }
+
 /* Modulo del regalo: una scatola incartata */
 .nat-gift-sec__form {
   position: relative;
@@ -1634,6 +1640,29 @@
 .nat-field.has-err input { border-color: var(--nat-xred); }
 .nat-field__err { margin: 0; color: #c8323a; font-size: 12.5px; font-weight: 600; }
 .nat-field__hint { margin: 0; color: var(--nat-text-navy); font-size: 12.5px; }
+
+/* Chi è per te: pillole piccole, una sola scelta */
+.nat-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.nat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1.5px solid rgba(0, 37, 82, 0.14);
+  border-radius: 999px;
+  background: #fffdf9;
+  color: var(--nat-night);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.25s, background 0.25s, color 0.25s, transform 0.25s var(--nat-ease);
+}
+.nat-chip:hover { transform: translateY(-1px); border-color: rgba(232, 67, 74, 0.5); }
+.nat-chip.is-on { border-color: var(--nat-xred); background: var(--nat-xred); color: #fff; }
+.nat-chip:focus-visible { outline: 3px solid var(--nat-gold); outline-offset: 2px; }
+.nat-chips.has-err .nat-chip { border-color: rgba(232, 67, 74, 0.55); }
 
 .nat-choice { display: grid; gap: 8px; }
 @media (min-width: 560px) { .nat-choice { grid-template-columns: 1fr 1fr; } }
@@ -1785,90 +1814,45 @@
 .nat-timeline__item.is-past { opacity: 0.5; }
 .nat-timeline__item.is-past .nat-timeline__txt b { text-decoration: line-through; text-decoration-color: rgba(0, 37, 82, 0.35); }
 
-/* Le quattro schede */
-.nat-know__grid { display: grid; gap: clamp(18px, 2.4vw, 26px); margin: 0; padding: 0; list-style: none; }
-.nat-know__card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 26px 24px;
-  border-radius: 24px;
-  background: #fff;
-  box-shadow: 0 24px 50px -34px rgba(0, 37, 82, 0.5), inset 0 0 0 1px rgba(196, 140, 50, 0.16);
-  transition: transform 0.45s var(--nat-ease), box-shadow 0.45s var(--nat-ease);
-}
-.nat-know__card:hover { transform: translateY(-3px); box-shadow: 0 30px 60px -34px rgba(0, 37, 82, 0.55), inset 0 0 0 1px rgba(196, 140, 50, 0.3); }
-.nat-know__ico {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 15px;
-  background: var(--nat-night);
-  color: var(--nat-gold);
-  box-shadow: 0 12px 24px -12px rgba(0, 37, 82, 0.7);
-}
-.nat .nat-know h3 { margin: 2px 0 0; color: var(--nat-night); font-size: 1.15rem !important; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
-.nat-know__card ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-@media (min-width: 768px) { .nat-know__card ul { grid-template-columns: 1fr 1fr; gap: 24px; } }
-.nat-know__card li { display: flex; gap: 10px; color: var(--nat-text-navy); font-size: 14.5px; line-height: 1.55; }
-.nat-know__card li svg { flex: none; margin-top: 3px; padding: 2px; width: 19px; height: 19px; border-radius: 50%; background: rgba(15, 91, 59, 0.12); color: var(--nat-pine); }
-
-/* Se il trattamento non è indicato */
-.nat-know__promise {
-  display: grid;
-  gap: 16px;
-  align-items: center;
-  padding: 26px 24px;
-  border-radius: 24px;
-  background:
-    radial-gradient(circle, rgba(255, 210, 122, 0.14) 1px, transparent 1.6px) 0 0 / 22px 22px,
-    linear-gradient(135deg, var(--nat-night), #003a7a);
-  color: var(--nat-cream);
-  box-shadow: 0 30px 60px -34px rgba(0, 37, 82, 0.8), inset 0 0 0 1px rgba(255, 210, 122, 0.35);
-}
-@media (min-width: 900px) { .nat-know__promise { grid-template-columns: auto 1fr auto; gap: 24px; padding: 28px 32px; } }
-.nat-know__promise-ico { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe6ad, var(--nat-gold) 55%, var(--nat-gold-2)); color: var(--nat-night); box-shadow: 0 0 30px rgba(255, 210, 122, 0.35); }
-.nat .nat-know__promise h3 { color: #fff; }
-.nat-know__promise p { margin: 6px 0 0; color: var(--nat-text); font-size: 14.5px; line-height: 1.6; }
-.nat-know__wa {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 13px 18px;
-  border-radius: 999px;
-  background: var(--nat-green);
-  color: var(--nat-night);
-  font-size: 14px;
-  font-weight: 800;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: transform 0.3s var(--nat-ease);
-}
-.nat-know__wa:hover { transform: translateY(-2px); }
+/* Chi può regalarlo: una frase sotto al titolo, avvicinata al titolo */
+.nat-know__who { margin: calc(-1 * clamp(16px, 3vw, 34px)) auto 4px; }
 
 /* ——— Domande ——— */
 .nat-faq-sec__grid { display: grid; gap: 36px; align-items: start; }
 @media (min-width: 1024px) { .nat-faq-sec__grid { grid-template-columns: 0.8fr 1.2fr; gap: 72px; } .nat-faq-sec__side { position: sticky; top: 110px; } }
 .nat-wa-card {
-  display: flex;
-  align-items: center;
+  display: grid;
   gap: 14px;
   max-width: 400px;
   margin-top: 10px;
-  padding: 16px 20px 16px 16px;
+  padding: 18px;
   border-radius: 20px;
-  background: rgba(114, 250, 147, 0.08);
-  box-shadow: inset 0 0 0 1px rgba(114, 250, 147, 0.35);
+  background: rgba(37, 211, 102, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(37, 211, 102, 0.4);
   color: var(--nat-cream);
-  text-decoration: none;
-  transition: transform 0.35s var(--nat-ease), background 0.35s;
 }
-.nat-wa-card:hover { transform: translateY(-2px); background: rgba(114, 250, 147, 0.14); }
+.nat-wa-card__top { display: flex; align-items: center; gap: 14px; }
 .nat-wa-card b { display: block; font-size: 16px; font-weight: 800; }
 .nat-wa-card small { display: block; color: var(--nat-text); font-size: 13.5px; }
-.nat-wa-card__ico { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--nat-green); color: var(--nat-night); }
+.nat-wa-card__ico { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #25d366; color: #fff; }
+.nat-wa-card__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: #25d366;
+  color: var(--nat-night);
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 14px 28px -14px rgba(37, 211, 102, 0.8);
+  transition: transform 0.35s var(--nat-ease), background 0.35s;
+}
+.nat-wa-card__btn:hover { transform: translateY(-2px); background: #1ebe5b; }
+.nat-wa-card__btn:focus-visible { outline: 3px solid var(--nat-gold); outline-offset: 3px; }
 
 .nat-faq { margin: 0; padding: 0; list-style: none; border-top: 1px solid rgba(244, 244, 244, 0.14); }
 .nat-faq__item { border-bottom: 1px solid rgba(244, 244, 244, 0.14); transition: background 0.3s; }
@@ -2087,7 +2071,42 @@
 .nat-ck-people b { display: block; font-size: 15px; font-weight: 800; }
 .nat-ck-people small { display: block; font-size: 12.5px; opacity: 0.75; }
 .nat-ck-people__ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: rgba(255, 210, 122, 0.15); color: var(--nat-gold); }
-.nat-ck-edit { margin: 4px 0 16px; font-size: 13px; }
+/* Cosa regali: blocco dorato ben in vista */
+.nat-ck-what {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 20px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(255, 210, 122, 0.2), rgba(255, 210, 122, 0.07));
+  box-shadow: inset 0 0 0 1.5px rgba(255, 210, 122, 0.55);
+}
+.nat-ck-what__ico { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--nat-gold); color: var(--nat-night); }
+.nat-ck-what__txt b { display: block; color: #fff; font-size: 1.15rem; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; }
+.nat-ck-what__txt small { display: block; margin-top: 3px; color: var(--nat-gold); font-size: 12.5px; font-weight: 600; }
+
+/* A chi lo regali + tasto Modifica */
+.nat-ck-who { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.nat-ck-who__label { margin: 0; color: var(--bfx-text); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.nat-ck-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(255, 210, 122, 0.12);
+  box-shadow: inset 0 0 0 1.5px var(--nat-gold);
+  color: var(--nat-gold);
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background 0.25s, color 0.25s, transform 0.25s var(--nat-ease);
+}
+.nat-ck-edit:hover { background: var(--nat-gold); color: var(--nat-night); transform: translateY(-1px); }
+.nat-ck-edit:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.nat-ck-people { margin-bottom: 20px !important; }
 .nat-ck-note { margin-top: 10px; }
 .nat-ok-gift {
   display: grid;
@@ -2157,9 +2176,191 @@
 /* Nel periodo di Natale l'header del sito ha già le sue lucine (components/natale-sito/): niente doppia ghirlanda */
 body:has(.mx-noel-lights) .nat-hero__garland { display: none; }
 
-/* «Chi può regalarlo» è rimasta l'unica scheda: su schermi larghi sta su una riga sola */
-@media (min-width: 768px) {
-  .nat-know__card { flex-direction: row; align-items: center; gap: 18px 24px; padding: 22px 28px; }
-  .nat .nat-know__card h3 { flex: none; margin: 0; white-space: nowrap; }
-  .nat-know__card ul { flex: 1; }
+/* ——— Sigillo «75+» timbrato sul cartellino del prezzo (Sigillo.jsx) ——— */
+.nat-seal {
+  position: relative;
+  display: block;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 18px rgba(232, 67, 74, 0.35));
 }
+.nat-seal svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.nat-seal__ring { transform-origin: 60px 60px; animation: nat-seal-spin 26s linear infinite; }
+@keyframes nat-seal-spin { to { transform: rotate(360deg); } }
+.nat-seal__txt { fill: #fff3dc; font-family: 'Montserrat', var(--font-primary, sans-serif); font-size: 7.6px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.nat-seal__num { font-family: var(--nat-serif); font-size: 31px; font-style: italic; font-weight: 600; letter-spacing: -0.04em; }
+.nat-seal__plus { font-family: var(--nat-serif); font-size: 20px; font-weight: 600; }
+.nat-seal__anni { fill: #fff3dc; font-family: 'Montserrat', var(--font-primary, sans-serif); font-size: 6.6px; font-weight: 800; letter-spacing: 0.3em; text-transform: uppercase; }
+.nat-seal__shine {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.45) 50%, transparent 62%);
+  background-size: 250% 100%;
+  background-position: 130% 0;
+  mix-blend-mode: soft-light;
+  animation: nat-seal-shine 5s ease-in-out 2.4s infinite;
+  pointer-events: none;
+}
+@keyframes nat-seal-shine { 0%, 60% { background-position: 130% 0; } 85%, 100% { background-position: -30% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .nat-seal__ring, .nat-seal__shine { animation: none !important; }
+}
+
+/* ——— Punto «Riservato a chi ha 75 anni e più» con il sigillo piccolo ——— */
+.nat-hero__perks li.is-age { gap: 10px; color: #fff; font-size: 15px; }
+.nat-hero__perks li.is-age b { color: var(--nat-gold); font-weight: 800; }
+.nat-seal.is-mini {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  margin: -6px 0 -6px -7px;
+  rotate: -12deg;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 10px rgba(232, 67, 74, 0.35));
+}
+.nat-seal__num.is-mini { font-size: 46px; }
+.nat-seal__plus.is-mini { font-size: 30px; }
+
+/* ——— «Lo affidi alle stesse mani che hanno seguito te»: biglietto scritto a mano nel regalo ——— */
+.nat-trustnote {
+  position: relative;
+  margin: 0 0 22px;
+  padding: 20px 22px 18px 24px;
+  border-radius: 6px 18px 18px 6px;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 29px, rgba(0, 37, 82, 0.07) 29px 30px),
+    linear-gradient(170deg, #fffdf6, #f6ecd9);
+  color: var(--nat-night);
+  rotate: -1.2deg;
+  box-shadow: 0 22px 40px -22px rgba(0, 0, 0, 0.8), inset 3px 0 0 var(--nat-xred);
+}
+.nat-trustnote__holly { position: absolute; top: -18px; right: 14px; rotate: 14deg; filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.3)); }
+.nat-trustnote blockquote {
+  margin: 0 46px 6px 0;
+  color: var(--nat-xred);
+  font-family: var(--nat-hand);
+  font-size: clamp(25px, 2.4vw, 29px);
+  font-weight: 700;
+  line-height: 1.05;
+}
+.nat-trustnote figcaption { color: rgba(0, 37, 82, 0.78); font-size: 13.5px; line-height: 1.55; }
+
+/* ——— Sezione unica «A Natale lo rivedi»: polaroid, frase, finestrelle dell'avvento ——— */
+.nat-notice .nat-quote { margin-bottom: clamp(52px, 7vw, 84px); }
+.nat-notice .nat-quote p.nat-quote__big { margin-bottom: 14px; }
+.nat-notice .nat-quote p.nat-quote__end { margin-top: 0; }
+.nat-notice__sub {
+  max-width: 720px;
+  margin: 0 auto clamp(24px, 3vw, 34px);
+  color: var(--nat-night);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-wrap: balance;
+}
+.nat-notice__sub span {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--nat-xred);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+@layer base {
+  .nat h3.nat-notice__sub { font-size: clamp(1.35rem, 2.6vw, 1.85rem) !important; }
+}
+.nat-notice .nat-quote__big em { display: block; }
+@media (min-width: 900px) { .nat-notice .nat-door { min-height: 200px; } }
+@media (max-width: 559px) { .nat-quote__end b { max-width: 13em; white-space: normal; text-wrap: balance; } }
+
+/* Link all'informativa privacy dentro la casella del modulo del regalo */
+.nat-check__link { color: var(--nat-night); font-weight: 700; text-decoration: underline; text-decoration-color: var(--nat-gold-2); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.nat-check + .nat-check,
+.nat-field__err + .nat-check { margin-top: 12px; }
+
+/* ——— Finestrelle dell'avvento: si richiudono con un tocco, tremano da chiuse, bottoncino «Apri» ——— */
+
+/* Chiusa: ogni tanto la porticina trema sul cardine (sfalsata per porta, ferma al passaggio del mouse) */
+.nat-door:not(.is-open) .nat-door__front { animation: nat-door-shake 5s ease-in-out var(--shake-delay, 0s) infinite; }
+.nat-door:not(.is-open) .nat-door__front:hover { animation-play-state: paused; }
+@keyframes nat-door-shake {
+  0%, 80%, 100% { rotate: 0deg; }
+  83% { rotate: -1.8deg; }
+  86% { rotate: 1.5deg; }
+  89% { rotate: -1.1deg; }
+  92% { rotate: 0.7deg; }
+  95% { rotate: 0deg; }
+}
+
+/* Il bottoncino «Apri»: oro, con un riflesso che passa, un alone che pulsa e la manina che bussa */
+.nat-door__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+  padding: 6px 13px 6px 10px;
+  background: linear-gradient(180deg, #ffe6ad, var(--nat-gold) 55%, var(--nat-gold-2));
+  color: var(--nat-night);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  box-shadow: 0 6px 14px -6px rgba(160, 100, 20, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  animation: nat-hint-pulse 2.4s ease-in-out infinite;
+  transition: transform 0.35s var(--nat-spring);
+}
+.nat-door__hint svg { position: relative; animation: nat-hint-tap 2.4s ease-in-out infinite; }
+.nat-door__hint-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.85) 50%, transparent 70%);
+  transform: translateX(-130%);
+  animation: nat-shine 3.2s ease-in-out infinite;
+}
+.nat-door__front:hover .nat-door__hint { transform: translateY(-2px) scale(1.06); }
+@keyframes nat-hint-pulse {
+  0%, 100% { box-shadow: 0 6px 14px -6px rgba(160, 100, 20, 0.8), 0 0 0 0 rgba(229, 172, 74, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.75); }
+  60% { box-shadow: 0 6px 14px -6px rgba(160, 100, 20, 0.8), 0 0 0 8px rgba(229, 172, 74, 0), inset 0 1px 0 rgba(255, 255, 255, 0.75); }
+}
+@keyframes nat-hint-tap { 0%, 55%, 100% { transform: translateY(0) rotate(0); } 65% { transform: translateY(2px) rotate(-12deg); } 75% { transform: translateY(0) rotate(0); } 85% { transform: translateY(2px) rotate(-12deg); } }
+
+/* Aperta: tutto il riquadro è un bottone che la richiude, con l'etichetta «Chiudi» in alto a destra */
+.nat-door__close {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  cursor: pointer;
+}
+.nat-door__close:focus-visible { outline: 2px solid var(--nat-gold); outline-offset: 3px; }
+.nat-door__close-chip {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px 5px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 244, 220, 0.9);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: inset 0 0 0 1px rgba(255, 210, 122, 0.4);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.4s 0.5s, transform 0.4s 0.5s var(--nat-ease), background 0.25s, color 0.25s;
+}
+.nat-door.is-open .nat-door__close-chip { opacity: 1; transform: none; }
+.nat-door__close:hover .nat-door__close-chip,
+.nat-door__close:focus-visible .nat-door__close-chip { background: var(--nat-gold); color: var(--nat-night); }
+/* «Apri» ai piedi della porticina: il numero resta da solo al centro */
+.nat-door__hint { position: absolute; left: 50%; bottom: 20px; translate: -50% 0; }
+.nat-door__num { margin-top: -6px; }
+@media (max-width: 559px) { .nat-door__hint { bottom: 16px; } }

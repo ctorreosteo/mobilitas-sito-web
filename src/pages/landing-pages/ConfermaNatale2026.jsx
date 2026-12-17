@@ -30,7 +30,7 @@ import '../../styles/pages/natale-2026.css'
 
 // Conferma del regalo di Natale 2026 (/natale-2026/grazie): ci porta il pagamento riuscito, con la ricevuta in
 // sessionStorage (chiave propria). Con la ricevuta: neve, ricevuta a scontrino, chi riceve il regalo, cosa succede
-// ora (lettera, personalizzazione entro il 23/12 alle 14, contatto per prenotare dal 27/12) e, una volta sola per ordine e solo per
+// ora (lettera, personalizzazione entro il 22/12 alle 14, contatto per prenotare dal 4/1/2027) e, una volta sola per ordine e solo per
 // i pagamenti veri, la conversione Meta Purchase. Senza ricevuta: un ringraziamento generico.
 
 const EASE = [0.16, 1, 0.3, 1]

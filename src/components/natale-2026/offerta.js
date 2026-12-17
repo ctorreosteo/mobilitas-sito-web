@@ -2,7 +2,7 @@
 // (75 anni o più). 4 trattamenti a 199€ invece di 360€, divisibili tra due persone (2 a testa: prima visita +
 // seconda), con una lettera di auguri a suo nome che mandiamo per email a chi regala e che lui stampa.
 // Landing /natale-2026, pagamento /natale-2026/pagamento, conferma /natale-2026/grazie.
-// Cosa serve al gestionale (offerta, codici sconto, dati di chi riceve, contatto per prenotare dal 27/12):
+// Cosa serve al gestionale (offerta, codici sconto, dati di chi riceve, contatto per prenotare dal 4/1/2027):
 // docs/gestionale/natale-2026.md. Se cambia l'offerta, cambiala qui.
 
 // Offerta del gestionale (pagina Offerte online): prezzo e disponibilità li decide lui, qui si mostrano soltanto
@@ -16,16 +16,16 @@ export const PREZZO_TRATTAMENTO = 90
 export const MAX_PERSONE = 2
 export const ETA_MINIMA = 75
 
-// Fine dell'offerta: mercoledì 23 dicembre 2026 alle 23:59 (ora italiana)
-export const SCADENZA = new Date('2026-12-23T23:59:59+01:00')
-export const SCADENZA_TESTO = 'mercoledì 23 dicembre alle 23:59'
-// Lettera personalizzata: il testo va mandato per email entro il 23/12 alle 14:00, altrimenti parte quella standard
-export const SCADENZA_LETTERA = new Date('2026-12-23T14:00:00+01:00')
-export const SCADENZA_LETTERA_TESTO = 'mercoledì 23 dicembre alle 14:00'
+// Fine dell'offerta: domenica 20 dicembre 2026 alle 23:59 (ora italiana)
+export const SCADENZA = new Date('2026-12-20T23:59:59+01:00')
+export const SCADENZA_TESTO = 'domenica 20 dicembre alle 23:59'
+// Lettera personalizzata: il testo va mandato per email entro il 22/12 alle 14:00, altrimenti parte quella standard
+export const SCADENZA_LETTERA = new Date('2026-12-22T14:00:00+01:00')
+export const SCADENZA_LETTERA_TESTO = 'martedì 22 dicembre alle 14:00'
 export const EMAIL_STUDIO = 'studio@studiomobilitas.it'
 // Da quando contattiamo chi prenota (WhatsApp o telefonata). Prima mai: il regalo è una sorpresa
-export const PRENOTAZIONI_DATA = new Date('2026-12-27T09:00:00+01:00')
-export const PRENOTAZIONI_DAL = 'domenica 27 dicembre'
+export const PRENOTAZIONI_DATA = new Date('2027-01-04T09:00:00+01:00')
+export const PRENOTAZIONI_DAL = 'lunedì 4 gennaio'
 // Trattamenti utilizzabili fino a
 export const VALIDITA = new Date('2027-12-31T23:59:59+01:00')
 export const VALIDITA_TESTO = '31 dicembre 2027'
@@ -49,7 +49,7 @@ export const OG_IMAGE = '/trattamenti/og/collo_cervicale-e-spalle-supino_02_oriz
 export const PRENOTA = { LUI: 'DESTINATARIO', IO: 'ACQUIRENTE' }
 
 // Il regalo compilato sulla landing, passato alla pagina di pagamento in sessionStorage come la ricevuta
-// regalo = { persone: 1 | 2, destinatari: [{ nome, cognome, cellulare, prenota }], dichiarazione: true }
+// regalo = { persone: 1 | 2, destinatari: [{ nome, cognome, relazione, cellulare, prenota }], dichiarazione: true, consensoPrivacy: true }
 export function salvaRegalo(regalo) {
   try {
     sessionStorage.setItem(CHIAVE_REGALO, JSON.stringify({ ...regalo, salvatoIl: Date.now() }))

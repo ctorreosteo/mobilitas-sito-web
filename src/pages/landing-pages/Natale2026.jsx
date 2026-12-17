@@ -3,34 +3,36 @@ import { MotionConfig, motion, useScroll, useTransform } from 'framer-motion'
 import {
   Armchair,
   ArrowDown,
+  Baby,
   Check,
   Footprints,
   Gift,
-  HandHeart,
   Mail,
   MessageCircle,
-  MoonStar,
   PersonStanding,
   Plus,
-  ShieldCheck,
   Snowflake,
   Star,
   Volume2,
 } from 'lucide-react'
+import WhatsAppIcon from '../../components/whatsapp/WhatsAppIcon'
 import VslPlayer from '../../components/condition-landing/VslPlayer'
 import { prefetchHeroVideo, useHeroVideo } from '../../components/condition-landing/heroVideo'
 import { due, useMancano, useSeoOfferta } from '../../components/black-friday/offerta'
 import { RECENSIONI_TOTALI } from '../../data/studi'
+import useRecensioniTotali from '../../hooks/useRecensioniTotali'
 import Neve from '../../components/natale-2026/Neve'
 import Lettera from '../../components/natale-2026/Lettera'
 import Avvento from '../../components/natale-2026/Avvento'
 import DaSapere from '../../components/natale-2026/DaSapere'
 import Viaggio from '../../components/natale-2026/Viaggio'
+import Sigillo from '../../components/natale-2026/Sigillo'
 import RegaloForm, { Pacco } from '../../components/natale-2026/RegaloForm'
-import { Albero, BabboSbircia, Cielo, Corona, Fiocco, Ghirlanda, Pallina, ScieStelline, Slitta, Torino } from '../../components/natale-2026/Decori'
+import { Agrifoglio, Albero, BabboSbircia, Cielo, Fiocco, Ghirlanda, Pallina, ScieStelline, Slitta, Torino } from '../../components/natale-2026/Decori'
 import { caricaFontNatale, scoppioStelline } from '../../components/natale-2026/effetti'
 import {
   EMAIL_STUDIO,
+  ETA_MINIMA,
   OG_IMAGE,
   PATH,
   PRENOTAZIONI_DAL,
@@ -72,7 +74,7 @@ const EASE = [0.16, 1, 0.3, 1]
 const SEO = {
   path: PATH,
   title: 'Natale 2026 · Il regalo per chi si è preso cura di te | Mobilitas',
-  description: `${TRATTAMENTI} trattamenti osteopatici da regalare a un genitore o a un nonno, con una lettera di auguri a suo nome. ${PREZZO}€ invece di ${PREZZO_PIENO}€, anche per due persone.`,
+  description: `${TRATTAMENTI} trattamenti osteopatici da regalare a un genitore, a un nonno o a una persona cara, con una lettera di auguri a suo nome. ${PREZZO}€ invece di ${PREZZO_PIENO}€, anche per due persone.`,
   ogImage: OG_IMAGE,
   ogImageAlt: 'Trattamento osteopatico nello studio Mobilitas di Torino',
 }
@@ -171,7 +173,7 @@ function Cifra({ v, etichetta }) {
 
 function Countdown() {
   const m = useMancano(SCADENZA)
-  if (!m) return <p className="nat-count is-over">Il regalo di Natale non è più disponibile.</p>
+  if (!m) return <p className="nat-count is-over">Il regalo di Natale di quest’anno non è più disponibile: grazie a tutte le famiglie che l’hanno scelto.</p>
   return (
     <div className="nat-count" role="timer" aria-label={`Si può regalare fino a ${SCADENZA_TESTO}`}>
       <p className="nat-count__label"><Snowflake size={14} aria-hidden="true" /> Si può regalare fino a {SCADENZA_TESTO}</p>
@@ -215,56 +217,31 @@ function MediaApertura() {
 }
 
 const POLAROID = [
-  { t: 'Un po’ più curvo dell’anno scorso', s: 'nella foto di gruppo', r: -5, I: PersonStanding, tono: 'is-warm' },
-  { t: 'Il passo più corto', s: 'e la mano che cerca il mobile', r: 4, I: Footprints, tono: 'is-red' },
-  { t: 'La fatica ad alzarsi', s: 'da tavola, dalla poltrona', r: -3, I: Armchair, tono: 'is-green' },
-  { t: '«Col buio non esco più»', s: 'detto a mezza voce', r: 5, I: MoonStar, tono: 'is-blue' },
-]
-
-const FIDUCIA = [
-  { I: HandHeart, t: 'Dolce e su misura', s: 'Prima ascoltiamo la sua storia e le cure che segue, poi scegliamo tecniche delicate, senza movimenti bruschi.' },
-  { I: ShieldCheck, t: 'Lo affidi a chi conosci', s: 'Sai già come lavoriamo: lo stesso studio, la stessa attenzione che hai trovato tu.' },
+  { t: 'Un po’ più curvo dell’anno scorso', s: 'nella foto di famiglia, tutti stretti vicini', r: -5, I: PersonStanding, tono: 'is-warm' },
+  { t: 'Il passo più corto', s: 'e la mano che cerca il mobile per appoggiarsi', r: 4, I: Footprints, tono: 'is-red' },
+  { t: 'La fatica ad alzarsi', s: 'da tavola o dalla sua poltrona preferita', r: -3, I: Armchair, tono: 'is-green' },
+  { t: 'Non si china più verso i nipoti', s: 'e li abbraccia restando seduto', r: 5, I: Baby, tono: 'is-blue' },
 ]
 
 const INCLUSO = [
-  { I: Gift, t: `${TRATTAMENTI} trattamenti osteopatici da un’ora`, s: 'per una persona, o divisi tra due' },
-  { I: Mail, t: 'La lettera di auguri a suo nome', s: 'da stampare e mettere sotto l’albero' },
-  { I: MessageCircle, t: 'Prenota chi scegli tu', s: `lui stesso, o tu a suo nome. Prima di ${PRENOTAZIONI_DAL} non lo contattiamo` },
-  { I: Snowflake, t: `Da usare entro il ${VALIDITA_TESTO}`, s: 'con calma, quando gli è comodo' },
+  { I: Gift, t: `${TRATTAMENTI} trattamenti osteopatici da un’ora`, s: 'per una persona sola, oppure da dividere tra due persone care' },
+  { I: Mail, t: 'La lettera di auguri a suo nome', s: 'da stampare e mettere sotto l’albero, accanto agli altri regali' },
+  { I: MessageCircle, t: 'Prenota chi scegli tu', s: `può farlo lui stesso oppure tu a suo nome, e prima di ${PRENOTAZIONI_DAL} non lo contattiamo` },
+  { I: Snowflake, t: `Da usare entro il ${VALIDITA_TESTO}`, s: 'con tutta la calma, nei momenti che gli sono più comodi' },
 ]
 
 const FAQ = [
-  {
-    q: 'Come fa a sapere del regalo?',
-    a: `Dopo il pagamento ti mandiamo per email una lettera di auguri a suo nome: la stampi e la metti sotto l’albero. Se vuoi scriverla tu, mandaci il testo a ${EMAIL_STUDIO} entro ${SCADENZA_LETTERA_TESTO}.`,
-  },
   {
     q: 'E se poi non ci va?',
     a: `Non deve organizzarsi da solo, e scegli tu chi prenota. Se prenota lui, da ${PRENOTAZIONI_DAL} lo contattiamo noi, su WhatsApp o con una telefonata, e fissiamo insieme il primo appuntamento quando gli è comodo. Se preferisci occupartene tu, contattiamo te. Prima di quella data non sveliamo niente: la sorpresa resta tua. Ha tempo fino al ${VALIDITA_TESTO}.`,
   },
   {
-    q: 'Ha l’osteoporosi, una protesi o prende diversi farmaci: va bene lo stesso?',
-    a: 'Il primo trattamento comincia ascoltando la sua storia e le cure che segue. Le tecniche si scelgono di conseguenza: dolci, senza manovre brusche. Il trattamento si affianca alle cure del medico, non le sostituisce, e non cambia nulla delle terapie in corso.',
-  },
-  {
-    q: 'Si offenderà se gli regalo una cosa da malati?',
-    a: 'Non è una visita per malati: è un gesto d’affetto, un’ora di attenzione tutta per lui, per continuare a muoversi e a fare le sue cose. La lettera non parla di età: parla di tempo per sé, e di quanto tieni a lui.',
-  },
-  {
-    q: 'Posso regalarlo a mamma e papà insieme?',
-    a: `Sì: il regalo vale per una persona oppure per due, allo stesso prezzo. In due, ${TRATTAMENTI / 2} trattamenti a testa. Per ognuno ci dici chi prenota: lui stesso o tu.`,
-  },
-  {
-    q: 'Chi lo accompagna?',
-    a: 'Può venire con chi vuole: chi accompagna è il benvenuto. Per qualsiasi dubbio su come arrivare allo studio, chiamaci e ti aiutiamo.',
-  },
-  {
-    q: 'Saprò com’è andata?',
-    a: 'Per legge non possiamo raccontare a te come sta: sono dati sulla sua salute. Te lo racconterà lui, ed è il bello del regalo.',
+    q: 'Ha l’artrosi, l’osteoporosi, una protesi o un altro problema di salute: va bene lo stesso?',
+    a: 'Sì, nella maggior parte dei casi. Il primo trattamento comincia ascoltando con calma la sua storia, i problemi di salute che ha e le cure che segue, e le tecniche si scelgono di conseguenza, dolci e senza manovre brusche. Il trattamento si affianca alle cure del medico, non le sostituisce e non cambia nulla delle terapie in corso.',
   },
   {
     q: 'Posso pagare in studio o con bonifico?',
-    a: 'Sì: scrivici su WhatsApp o passa in segreteria e prepariamo noi il regalo. Online paghi con carta o PayPal.',
+    a: 'Sì, scrivici su WhatsApp o passa in segreteria e prepariamo noi il regalo insieme a te. Online, invece, puoi pagare con carta o PayPal.',
   },
 ]
 
@@ -309,6 +286,7 @@ export default function Natale2026() {
     return () => window.removeEventListener('scroll', scorri)
   }, [])
   const dockOn = dock && !regaloInVista
+  const recensioni = useRecensioniTotali()
 
   useEffect(caricaFontNatale, [])
 
@@ -340,10 +318,14 @@ export default function Natale2026() {
                 <TitoloNeve testo="si è preso cura di te" delay={0.25} />
                 <TitoloNeve testo="tutta la vita." className="is-gold" delay={0.55} />
               </h1>
-              <motion.p className="nat-hero__lead" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.9 }}>
-                Quest’anno ricambi tu. {TRATTAMENTI} trattamenti osteopatici per tua mamma, tuo papà, i tuoi nonni o un tuo caro, con una lettera
-                di auguri a loro nome: per continuare a muoversi con libertà, a casa loro, e a esserci in ogni momento di famiglia.
-              </motion.p>
+              <motion.div className="nat-hero__lead" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.9 }}>
+                <p>Per tutti gli anni in cui ti ha tenuto per mano, questo Natale puoi essere tu a restituirgli un po’ di quell’amore, di quella cura e di quell’attenzione.</p>
+                <p>
+                  Regala a tua mamma, a tuo papà, ai tuoi nonni o a una persona cara, come uno zio o un amico, un percorso osteopatico pensato per il suo benessere, con una lettera
+                  di auguri a suo nome.
+                </p>
+                <p>È un modo per aiutarlo a muoversi con più sicurezza e a godersi ancora a lungo il tempo con la sua famiglia.</p>
+              </motion.div>
 
               <motion.div className="nat-hero__offer" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 1.05 }}>
                 <span className="nat-ticket">
@@ -355,8 +337,8 @@ export default function Natale2026() {
                   </span>
                 </span>
                 <ul className="nat-hero__perks">
-                  <li><Check size={15} strokeWidth={3} aria-hidden="true" /> anche per due persone</li>
-                  <li><Check size={15} strokeWidth={3} aria-hidden="true" /> lettera di auguri inclusa</li>
+                  <li className="is-age"><Sigillo mini /> <span>Riservato a chi ha <b>{ETA_MINIMA} anni e più</b></span></li>
+                  <li><Check size={15} strokeWidth={3} aria-hidden="true" /> lettera di auguri</li>
                   <li><Check size={15} strokeWidth={3} aria-hidden="true" /> da usare per tutto il 2027</li>
                 </ul>
               </motion.div>
@@ -365,7 +347,14 @@ export default function Natale2026() {
                 <Cta />
                 <p className="nat-hero__proof">
                   <Star size={14} fill="currentColor" aria-hidden="true" />
-                  Oltre {RECENSIONI_TOTALI} recensioni · 2 studi a Torino
+                  {recensioni ? (
+                    <>
+                      <b>{recensioni.media.toLocaleString('it-IT', { maximumFractionDigits: 1 })}</b> su Google ·{' '}
+                      {recensioni.totale.toLocaleString('it-IT', { useGrouping: 'always' })} recensioni
+                    </>
+                  ) : (
+                    <>Oltre {RECENSIONI_TOTALI} recensioni su Google</>
+                  )}
                 </p>
               </motion.div>
             </div>
@@ -380,15 +369,16 @@ export default function Natale2026() {
           </motion.div>
         </header>
 
-        {/* ——— A Natale ci si ritrova: quello che noti ——— */}
+        {/* ——— A Natale ci si ritrova: quello che noti, cosa desideri per lui, cosa può aiutarlo a fare (finestrelle) ——— */}
         <section className="nat-sec nat-sec--paper nat-notice">
           <div className="nat-wrap">
             <div className="nat-head is-center">
               <Kicker centro>Il pranzo di Natale</Kicker>
-              <Titolo a="A Natale lo rivedi." b="E noti che qualcosa è cambiato." centro />
+              <Titolo a="A Natale ci si ritrova tutti insieme" b="e ogni abbraccio vale di più." centro />
               <motion.p className="nat-body is-center" {...entra(0.1)}>
-                La foto di gruppo, il momento in cui si alza da tavola. Chi lo vede ogni giorno non se ne accorge. Tu, da un Natale
-                all’altro, sì.
+                Intorno alla tavola apparecchiata, tra la foto tutti insieme e i racconti che conosci a memoria, è lì, con gli occhi di
+                chi gli vuole bene, che ti accorgi delle piccole fatiche che durante l’anno ti erano sfuggite. Ed è lì che capisci
+                quanto desideri una cosa sola: vederlo sereno, accanto a voi, per tanti Natali ancora.
               </motion.p>
             </div>
 
@@ -420,19 +410,13 @@ export default function Natale2026() {
               ))}
             </div>
 
-            <motion.blockquote className="nat-quote" {...entra()}>
-              <span className="nat-quote__mark" aria-hidden="true">“</span>
+            <motion.div className="nat-quote" {...entra()}>
               <p className="nat-quote__big">
-                Non chiedi tanto. <em>Solo di vederli stare bene, accanto a te.</em>
-              </p>
-              <p>
-                Liberi di uscire, di venire a pranzo la domenica, di prendere in braccio un nipote. E sai che, se un giorno arrivasse
-                quella telefonata, cambierebbe la vita di tutta la famiglia.
+                Non chiedi niente di straordinario, <em>solo di averli accanto a te, sereni, ancora a lungo.</em>
               </p>
               <p className="nat-quote__end">
-                Dire «vai a farti vedere» non è bastato.{' '}
                 <b>
-                  Quest’anno tocca a te prenderti cura di lui.
+                  Quest’anno sei tu a prenderti cura di lui, come lui ha fatto con te.
                   <svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true">
                     <motion.path
                       d="M2 9 C 60 2 120 12 180 6 S 270 4 298 8"
@@ -448,63 +432,17 @@ export default function Natale2026() {
                   </svg>
                 </b>
               </p>
-            </motion.blockquote>
-          </div>
-        </section>
+            </motion.div>
 
-        {/* ——— Calendario dell'avvento: i benefici ——— */}
-        <section className="nat-sec nat-sec--night nat-benefits">
-          <Pallina colore="#38bdf8" lunghezza={80} size={38} className="nat-sec__bb is-l" />
-          <Pallina colore="#e8434a" lunghezza={130} size={30} className="nat-sec__bb is-r" style={{ animationDelay: '-1s' }} />
-          <div className="nat-wrap">
-            <div className="nat-head is-center">
-              <Kicker light centro>Apri le finestrelle</Kicker>
-              <Titolo a="Cosa può aiutarlo a fare," b="da qui al prossimo Natale." light centro />
-              <motion.p className="nat-body is-light is-center" {...entra(0.1)}>
-                Niente promesse grandi e vaghe: i piccoli gesti che tengono unita una famiglia. Quelli che vuoi vedergli fare ancora
-                a lungo.
-              </motion.p>
-            </div>
+            <motion.h3 className="nat-notice__sub" {...entra()}>
+              <span>Apri le finestrelle</span>
+              I piccoli gesti che il percorso osteopatico può aiutarlo a ritrovare
+            </motion.h3>
             <Avvento />
-            <p className="nat-small is-light is-center">
-              Ogni persona è diversa: questi sono gli obiettivi del percorso, che l’osteopata costruisce con lui dopo il primo
-              trattamento. Il trattamento si affianca alle cure del medico, non le sostituisce.
+            <p className="nat-small is-center">
+              Ogni persona è diversa, per questo sono obiettivi del percorso che l’osteopata costruisce insieme a lui dopo il primo
+              trattamento. Il trattamento si affianca alle cure del medico e non le sostituisce.
             </p>
-          </div>
-        </section>
-
-        {/* ——— Perché da noi ——— */}
-        <section className="nat-sec nat-sec--paper nat-trust">
-          <div className="nat-wrap">
-            <div className="nat-trust__grid">
-              <div>
-                <Kicker>Ci vai anche tu</Kicker>
-                <Titolo a="Lo affidi a chi" b="ha già seguito te." />
-                <motion.p className="nat-body" {...entra(0.1)}>
-                  Sai già come lavoriamo, perché ci sei passato tu. Lui troverà le stesse persone e la stessa cura: qualcuno che lo
-                  ascolta, che gli spiega con parole chiare cosa succede al suo corpo e che se ne occupa quando tu non puoi esserci.
-                </motion.p>
-              </div>
-              <motion.div className="nat-trust__wreath" initial={{ opacity: 0, scale: 0.85, rotate: -8 }} whileInView={{ opacity: 1, scale: 1, rotate: 0 }} viewport={{ once: true }} transition={{ duration: 1.1, ease: EASE }}>
-                <Corona>
-                  <small>oltre</small>
-                  <b>{RECENSIONI_TOTALI}</b>
-                  <span>recensioni dei nostri pazienti</span>
-                </Corona>
-              </motion.div>
-            </div>
-            <ul className="nat-trust__list">
-              {FIDUCIA.map((f, i) => {
-                const Icona = f.I
-                return (
-                  <motion.li key={f.t} {...entra(i * 0.08)}>
-                    <span className="nat-trust__ico"><Icona size={22} aria-hidden="true" /></span>
-                    <b>{f.t}</b>
-                    <small>{f.s}</small>
-                  </motion.li>
-                )
-              })}
-            </ul>
           </div>
         </section>
 
@@ -516,16 +454,15 @@ export default function Natale2026() {
               <Kicker light>Sotto l’albero</Kicker>
               <Titolo a="Una lettera" b="a suo nome." light />
               <motion.p className="nat-body is-light" {...entra(0.1)}>
-                È il momento più bello del regalo: quando la apre e capisce che hai pensato a lui. Te la mandiamo per email dopo il
-                pagamento, da stampare e mettere sotto l’albero. Parla di tempo per sé e di continuare a fare le sue cose, mai della
-                sua età.
+                È il momento più bello del regalo, quello in cui apre la busta davanti a tutta la famiglia e capisce che hai pensato a
+                lui. Parla di affetto e di tempo per sé, mai della sua età, e naturalmente puoi personalizzarla come preferisci.
               </motion.p>
               <motion.div className="nat-letter-sec__note" {...entra(0.15)}>
                 <span className="nat-letter-sec__ico"><Mail size={20} aria-hidden="true" /></span>
                 <p>
                   <b>Vuoi scriverla con parole tue?</b>
-                  Mandaci il testo a <a className="nat-link" href={mailLettera()}>{EMAIL_STUDIO}</a> entro {SCADENZA_LETTERA_TESTO}:
-                  la impaginiamo noi.
+                  Mandaci il testo a <a className="nat-link" href={mailLettera()}>{EMAIL_STUDIO}</a> entro {SCADENZA_LETTERA_TESTO} e
+                  la impaginiamo noi con cura, perché nessuno sa dirgli quanto gli vuoi bene meglio di te.
                 </p>
               </motion.div>
             </div>
@@ -538,7 +475,7 @@ export default function Natale2026() {
           <div className="nat-wrap">
             <div className="nat-head is-center">
               <Kicker centro>Come funziona</Kicker>
-              <Titolo a="Due minuti per te." b="Al resto pensiamo noi." centro />
+              <Titolo a="A te bastano due minuti," b="al resto pensiamo noi, con cura." centro />
             </div>
             <Viaggio />
             <motion.div className="nat-trip__cta" {...entra(0.1)}>
@@ -578,23 +515,31 @@ export default function Natale2026() {
                     )
                   })}
                 </ul>
-                <Countdown />
+                <figure className="nat-trustnote">
+                  <Agrifoglio className="nat-trustnote__holly" size={58} />
+                  <blockquote>Ci prenderemo cura di lui come faresti tu.</blockquote>
+                  <figcaption>
+                    Lo accogliamo con calma e ascoltiamo la sua storia e le cure che segue, perché si senta a casa. Poi scegliamo per
+                    lui tecniche dolci, senza movimenti bruschi, rispettando i suoi tempi.
+                  </figcaption>
+                </figure>
               </div>
               <motion.div className="nat-gift-sec__form" {...entra(0.1)}>
                 <span className="nat-formcard__ribbon" aria-hidden="true" />
                 <span className="nat-formcard__bow" aria-hidden="true"><i /><i /><b /></span>
                 <RegaloForm />
+                <Countdown />
               </motion.div>
             </div>
           </div>
         </motion.section>
 
-        {/* ——— Condizioni: date, regole per argomento, se il trattamento non è indicato ——— */}
+        {/* ——— Condizioni: chi può regalarlo e le date ——— */}
         <section className="nat-sec nat-sec--paper nat-terms">
           <div className="nat-wrap">
             <div className="nat-head is-center">
               <Kicker centro>Da sapere</Kicker>
-              <Titolo a="Le regole del regalo," b="tutte in un colpo d’occhio." centro />
+              <Titolo a="Tutto quello che c’è da sapere," b="spiegato in modo semplice." centro />
             </div>
             <DaSapere />
           </div>
@@ -606,19 +551,23 @@ export default function Natale2026() {
             <div className="nat-faq-sec__side">
               <Kicker light>Domande</Kicker>
               <Titolo a="Quello che ci chiedete" b="prima di regalarlo." light />
-              <motion.a
-                className="nat-wa-card"
-                href={waLink('Ciao, ho una domanda sul regalo di Natale per i miei genitori.')}
-                target="_blank"
-                rel="noopener noreferrer"
-                {...entra(0.1)}
-              >
-                <span className="nat-wa-card__ico"><MessageCircle size={22} aria-hidden="true" /></span>
-                <span>
-                  <b>Altri dubbi?</b>
-                  <small>Scrivici su WhatsApp, ti rispondiamo noi.</small>
+              <motion.div className="nat-wa-card" {...entra(0.1)}>
+                <span className="nat-wa-card__top">
+                  <span className="nat-wa-card__ico"><WhatsAppIcon size={24} /></span>
+                  <span>
+                    <b>Altri dubbi?</b>
+                    <small>Scrivici su WhatsApp: ti risponde una persona del nostro studio.</small>
+                  </span>
                 </span>
-              </motion.a>
+                <a
+                  className="nat-wa-card__btn"
+                  href={waLink('Ciao, ho una domanda sul regalo di Natale di Mobilitas.')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <WhatsAppIcon size={18} /> Apri la chat su WhatsApp
+                </a>
+              </motion.div>
             </div>
             <Faq />
           </div>
@@ -635,7 +584,8 @@ export default function Natale2026() {
             <motion.p className="nat-final__hand" {...entra()}>Buone feste da tutti noi</motion.p>
             <Titolo a="Il regalo più bello" b="è il tempo insieme." light centro />
             <motion.p className="nat-body is-light is-center" {...entra(0.08)}>
-              Al prossimo Natale vuoi ritrovarlo così: seduto a tavola con tutti voi, sereno, ancora lui.
+              Il prossimo Natale vorresti ritrovarlo proprio così, seduto a tavola in mezzo alla sua famiglia, sereno, con la voglia
+              di raccontare e di ridere insieme a voi. Questo regalo nasce per aiutarvi ad arrivarci.
             </motion.p>
             <motion.div {...entra(0.14)}>
               <Cta />

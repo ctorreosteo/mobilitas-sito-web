@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Gift, Mail, MessageCircle, PhoneCall, ShieldCheck, Star, UserRound } from 'lucide-react'
+import { Gift, Mail, Pencil, PhoneCall, ShieldCheck, Sparkles, Star, UserRound } from 'lucide-react'
 import { RECENSIONI_TOTALI } from '../../data/studi'
 import CheckoutOfferta from '../../components/checkout/CheckoutOfferta'
 import CheckoutShell from '../../components/checkout/CheckoutShell'
+import StatoCheckout from '../../components/checkout/StatoCheckout'
 import { euro } from '../../components/checkout/formato'
 import { useSeoOfferta } from '../../components/black-friday/offerta'
 import {
@@ -36,7 +37,7 @@ const INDIETRO = { to: `${PATH}#regalo`, testo: 'Torna al regalo' }
 const SEO = {
   path: PATH_PAGAMENTO,
   title: 'Pagamento · Il regalo di Natale Mobilitas',
-  description: `Paga online il regalo di Natale: ${TRATTAMENTI} trattamenti osteopatici per un genitore o un nonno, con carta o PayPal.`,
+  description: `Paga online il regalo di Natale: ${TRATTAMENTI} trattamenti osteopatici per un genitore, un nonno o una persona cara, con carta o PayPal.`,
   ogImage: OG_IMAGE,
   ogImageAlt: 'Trattamento osteopatico nello studio Mobilitas di Torino',
 }
@@ -52,8 +53,22 @@ function Riepilogo({ offerta, regalo }) {
         <p className="ckx-eyebrow">Il tuo regalo</p>
         <span className="ckx-save">Risparmi {euro(PREZZO_PIENO - importo)}</span>
       </div>
-      <h2 className="ckx-sum__title">{`${TRATTAMENTI} trattamenti · Natale 2026`}</h2>
+      <h2 className="ckx-sum__title">Natale 2026</h2>
 
+      {/* Cosa regali: il cuore del riepilogo, ben in vista */}
+      <div className="nat-ck-what">
+        <span className="nat-ck-what__ico"><Sparkles size={22} aria-hidden="true" /></span>
+        <span className="nat-ck-what__txt">
+          <b>{TRATTAMENTI} trattamenti osteopatici</b>
+          <small>da un’ora ciascuno · validi fino al {VALIDITA_TESTO}</small>
+        </span>
+      </div>
+
+      {/* A chi lo regali, con il tasto per cambiarlo */}
+      <div className="nat-ck-who">
+        <p className="nat-ck-who__label">A chi lo regali</p>
+        <Link to={`${PATH}#regalo`} className="nat-ck-edit"><Pencil size={14} aria-hidden="true" /> Modifica</Link>
+      </div>
       <ul className="nat-ck-people">
         {regalo.destinatari.map((d, i) => (
           <li key={i}>
@@ -68,7 +83,6 @@ function Riepilogo({ offerta, regalo }) {
           </li>
         ))}
       </ul>
-      <Link to={`${PATH}#regalo`} className="ckx-link nat-ck-edit"><ArrowLeft size={14} aria-hidden="true" /> Cambia chi riceve il regalo</Link>
 
       <dl className="ckx-ledger">
         <div><dt>{TRATTAMENTI} trattamenti osteopatici</dt><dd><s>{euro(PREZZO_PIENO)}</s></dd></div>
@@ -97,12 +111,14 @@ function SenzaRegalo() {
   useSeoOfferta(SEO)
   return (
     <CheckoutShell indietro={INDIETRO} className="nat-ck">
-      <section className="ckx-state">
-        <h1 className="bfx-h ckx-state__title">Prima dicci a chi è il regalo</h1>
-        <p>Servono il nome di chi lo riceve e chi prenoterà i trattamenti: ci vuole un minuto.</p>
-        <Link to={`${PATH}#regalo`} className="ckx-pill"><Gift size={16} aria-hidden="true" /> Prepara il regalo</Link>
-        <p className="ckx-help"><MessageCircle size={16} aria-hidden="true" /> <span>Dubbi? Scrivici su WhatsApp al <b>+39 351 819 8457</b>.</span></p>
-      </section>
+      <StatoCheckout
+        icona={Gift}
+        titolo="Prima dicci a chi è il regalo"
+        messaggio="Ciao, vorrei preparare il regalo di Natale per una persona cara."
+        azione={<Link to={`${PATH}#regalo`} className="ckx-pill is-ghost"><Gift size={16} aria-hidden="true" /> Prepara il regalo</Link>}
+      >
+        <p>Ci servono il nome di chi lo riceve e chi prenoterà i trattamenti: basta un minuto.</p>
+      </StatoCheckout>
     </CheckoutShell>
   )
 }
@@ -123,10 +139,11 @@ export default function CheckoutNatale2026() {
       className="nat-ck"
       titolo={<>Il regalo per <strong>{per}</strong> è quasi pronto</>}
       lead={(importo) => (
-        <>I tuoi dati per la fattura, poi paghi <b>{euro(importo)}</b> invece di {euro(PREZZO_PIENO)} con carta o PayPal.</>
+        <>Ci basta il tuo codice fiscale, poi paghi <b>{euro(importo)}</b> invece di {euro(PREZZO_PIENO)} con carta o PayPal.</>
       )}
       riepilogo={(offerta) => <Riepilogo offerta={offerta} regalo={regalo} />}
-      datiExtra={{ regalo: { persone: regalo.persone, dichiarazione: regalo.dichiarazione, destinatari: regalo.destinatari } }}
+      messaggioWhatsApp="Ciao, vorrei fare il regalo di Natale ma la pagina di pagamento non si carica: mi aiutate?"
+      datiExtra={{ regalo: { persone: regalo.persone, dichiarazione: regalo.dichiarazione, consensoPrivacy: regalo.consensoPrivacy === true, destinatari: regalo.destinatari } }}
       condizioni={
         <p className="ckx-fine nat-ck-note">
           Il regalo è intestato a te; acquisti e trattamenti sono a nome di chi lo riceve. Per la privacy non possiamo

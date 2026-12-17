@@ -13,10 +13,10 @@ import { PRENOTAZIONI_DAL, PREZZO } from './offerta'
 // telefono, senza misure scritte a mano. Con «riduci movimento» i biglietti sono tutti accesi e la slitta non c'è.
 
 const PASSI = [
-  { I: UsersRound, chi: 'te', tempo: '30 secondi', t: 'Scegli per chi', s: 'Una persona, oppure due: ad esempio mamma e papà. Ci lasci nome, cognome e chi prenota.', tono: 'is-red' },
-  { I: CreditCard, chi: 'te', tempo: '1 minuto', t: 'Paghi online', s: `${PREZZO}€ con carta o PayPal. La conferma ti arriva subito per email.`, tono: 'is-green' },
-  { I: Mail, chi: 'noi', tempo: 'subito', t: 'Ricevi la lettera', s: 'Te la mandiamo per email: la stampi e la metti sotto l’albero.', tono: 'is-gold' },
-  { I: MessageCircle, chi: 'noi', tempo: 'dopo Natale', t: 'Fissiamo il primo trattamento', s: `Da ${PRENOTAZIONI_DAL} contattiamo chi hai scelto: lui, su WhatsApp o con una telefonata, oppure te. Prima non sveliamo niente.`, tono: 'is-blue' },
+  { I: UsersRound, chi: 'te', tempo: '30 secondi', t: 'Scegli per chi', s: 'Puoi regalarlo a una persona oppure a due, come mamma e papà insieme: ci lasci nome e cognome e ci dici chi prenoterà.', tono: 'is-red' },
+  { I: CreditCard, chi: 'te', tempo: '1 minuto', t: 'Paghi online', s: `Paghi ${PREZZO}€ con carta o PayPal e la conferma ti arriva subito per email.`, tono: 'is-green' },
+  { I: Mail, chi: 'noi', tempo: 'subito', t: 'Ricevi la lettera', s: 'Te la mandiamo per email, così puoi stamparla e metterla sotto l’albero, pronta da aprire tutti insieme.', tono: 'is-gold' },
+  { I: MessageCircle, chi: 'noi', tempo: 'a gennaio', t: 'Fissiamo il primo trattamento', s: `Da ${PRENOTAZIONI_DAL} contattiamo lui oppure te, come preferisci, per fissare insieme il primo appuntamento. Fino ad allora la sorpresa resta un segreto.`, tono: 'is-blue' },
 ]
 
 // Curva morbida che passa per tutti i punti (Catmull-Rom convertita in curve di Bézier)
@@ -194,17 +194,6 @@ export default function Viaggio() {
             )
           })}
         </ol>
-      </div>
-
-      <div className="nat-trip__split">
-        <span className="is-te">
-          <UserRound size={18} aria-hidden="true" />
-          <span><b>Tu</b> passi 1 e 2 · circa due minuti</span>
-        </span>
-        <span className="is-noi">
-          <Sparkles size={18} aria-hidden="true" />
-          <span><b>Noi</b> passi 3 e 4 · tutto il resto</span>
-        </span>
       </div>
     </div>
   )

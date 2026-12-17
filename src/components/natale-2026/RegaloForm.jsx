@@ -4,14 +4,24 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Check, Gift, PhoneCall, UserRound, Users } from 'lucide-react'
 import { ETA_MINIMA, PATH_PAGAMENTO, PRENOTA, PRENOTAZIONI_DAL, PREZZO, PREZZO_PIENO, TRATTAMENTI, salvaRegalo, trattamentiPer } from './offerta'
 import { scoppioStelline } from './effetti'
+import { PRIVACY } from '../checkout/CheckoutShell'
 
 // «Prepara il regalo» (#regalo) della landing /natale-2026: per una persona o per due (2 trattamenti a testa), e per
-// ognuna nome, cognome, chi prenota (lei da sola, e allora la contattiamo noi al suo cellulare, oppure chi regala, a
+// ognuna nome, cognome, chi è per chi regala (mamma, papà, nonno, parente, amico), chi prenota (lei da sola, e allora la contattiamo noi al suo cellulare, oppure chi regala, a
 // suo nome) e il cellulare. Il regalo va in sessionStorage (offerta.js) e la pagina di pagamento lo manda al
 // gestionale con l'ordine (campo `regalo`, vedi docs/gestionale/natale-2026.md).
 
 const EASE = [0.16, 1, 0.3, 1]
-const VUOTO = { nome: '', cognome: '', cellulare: '', prenota: PRENOTA.LUI }
+const VUOTO = { nome: '', cognome: '', relazione: '', cellulare: '', prenota: PRENOTA.LUI }
+
+// Chi è per chi regala: poche scelte, generiche (il gestionale accetta solo questi valori)
+const RELAZIONI = [
+  { v: 'MAMMA', t: 'Mamma' },
+  { v: 'PAPA', t: 'Papà' },
+  { v: 'NONNO', t: 'Nonno o nonna' },
+  { v: 'PARENTE', t: 'Un parente' },
+  { v: 'AMICO', t: 'Un amico' },
+]
 
 const pulisciCell = (v) => (v || '').replace(/[\s./()-]/g, '')
 
@@ -19,6 +29,7 @@ function erroriPersona(d) {
   const e = {}
   if (!d.nome.trim()) e.nome = 'Scrivi il suo nome'
   if (!d.cognome.trim()) e.cognome = 'Scrivi il suo cognome'
+  if (!d.relazione) e.relazione = 'Scegli chi è per te'
   const cell = pulisciCell(d.cellulare)
   if (d.prenota === PRENOTA.LUI && !cell) e.cellulare = 'Serve il suo cellulare: lo chiamiamo noi per fissare i trattamenti'
   else if (cell && !/^\+?[0-9]{6,15}$/.test(cell)) e.cellulare = 'Il numero non sembra giusto'
@@ -56,10 +67,24 @@ function Persona({ i, dati, set, errori, mostra, totale }) {
         </div>
       </div>
 
+      <p className="nat-person__q" id={id('relazione')}>Chi è per te?</p>
+      <div className={`nat-chips ${err('relazione') ? 'has-err' : ''}`} role="radiogroup" aria-labelledby={id('relazione')}>
+        {RELAZIONI.map((r) => {
+          const on = dati.relazione === r.v
+          return (
+            <button key={r.v} type="button" role="radio" aria-checked={on} className={`nat-chip ${on ? 'is-on' : ''}`} onClick={() => set(i, { ...dati, relazione: r.v })}>
+              {on ? <Check size={13} strokeWidth={3} aria-hidden="true" /> : null}
+              {r.t}
+            </button>
+          )
+        })}
+      </div>
+      {err('relazione') ? <p className="nat-field__err" role="alert">{err('relazione')}</p> : null}
+
       <p className="nat-person__q" id={id('prenota')}>Chi prenota i trattamenti?</p>
       <div className="nat-choice" role="radiogroup" aria-labelledby={id('prenota')}>
         {[
-          { v: PRENOTA.LUI, t: 'Prenota da sé', s: 'Dal 27 dicembre lo contattiamo noi, su WhatsApp o al telefono', I: PhoneCall },
+          { v: PRENOTA.LUI, t: 'Prenota da sé', s: `Da ${PRENOTAZIONI_DAL} lo contattiamo noi, su WhatsApp o al telefono`, I: PhoneCall },
           { v: PRENOTA.IO, t: 'Prenoto io per lui o per lei', s: 'Contattiamo te: i trattamenti restano a suo nome', I: UserRound },
         ].map((o) => {
           const on = dati.prenota === o.v
@@ -125,13 +150,14 @@ export default function RegaloForm() {
   const [persone, setPersone] = useState(1)
   const [destinatari, setDestinatari] = useState([{ ...VUOTO }, { ...VUOTO }])
   const [dichiarazione, setDichiarazione] = useState(false)
+  const [privacy, setPrivacy] = useState(false)
   const [mostra, setMostra] = useState(false)
   const navigate = useNavigate()
   const inCorsa = useRef(false)
 
   const attivi = destinatari.slice(0, persone)
   const errori = attivi.map(erroriPersona)
-  const ok = errori.every((e) => Object.keys(e).length === 0) && dichiarazione
+  const ok = errori.every((e) => Object.keys(e).length === 0) && dichiarazione && privacy
 
   const set = (i, d) => setDestinatari((ds) => ds.map((x, k) => (k === i ? d : x)))
 
@@ -140,7 +166,7 @@ export default function RegaloForm() {
     if (!ok) {
       setMostra(true)
       window.setTimeout(() => {
-        const primo = document.querySelector('.nat-form .has-err input, .nat-form .nat-check.has-err input')
+        const primo = document.querySelector('.nat-form .has-err input, .nat-form .nat-chips.has-err button, .nat-form .nat-check.has-err input')
         primo?.scrollIntoView({ behavior: 'smooth', block: 'center' })
         primo?.focus({ preventScroll: true })
       }, 30)
@@ -150,9 +176,11 @@ export default function RegaloForm() {
     salvaRegalo({
       persone,
       dichiarazione: true,
+      consensoPrivacy: true,
       destinatari: attivi.map((d) => ({
         nome: d.nome.trim(),
         cognome: d.cognome.trim(),
+        relazione: d.relazione,
         cellulare: pulisciCell(d.cellulare),
         prenota: d.prenota,
         trattamenti: trattamentiPer(persone),
@@ -185,7 +213,7 @@ export default function RegaloForm() {
           )
         })}
       </div>
-      <p className="nat-form__note">Per due persone, ad esempio mamma e papà, o nonno e nonna: stesso prezzo, i trattamenti si dividono.</p>
+      <p className="nat-form__note">Puoi regalarlo anche a due persone, come mamma e papà, i nonni o due persone care, allo stesso prezzo: i trattamenti si dividono tra loro.</p>
 
       <div className="nat-people">
         <AnimatePresence initial={false} mode="popLayout">
@@ -205,6 +233,16 @@ export default function RegaloForm() {
       </label>
       {mostra && !dichiarazione ? <p className="nat-field__err" role="alert">Il regalo è pensato per chi non è mai stato da noi: confermalo per continuare</p> : null}
 
+      <label className={`nat-check ${mostra && !privacy ? 'has-err' : ''} ${privacy ? 'is-on' : ''}`}>
+        <input type="checkbox" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} />
+        <span className="nat-check__box" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>
+        <span>
+          Ho letto l’<a className="nat-check__link" href={PRIVACY} target="_blank" rel="noopener noreferrer">informativa sulla privacy</a> e acconsento al
+          trattamento dei dati inseriti.
+        </span>
+      </label>
+      {mostra && !privacy ? <p className="nat-field__err" role="alert">Per continuare serve il consenso al trattamento dei dati</p> : null}
+
       <motion.button type="button" className="nat-btn nat-btn--big" onClick={vai} whileTap={{ scale: 0.97 }}>
         <span className="nat-btn__shine" aria-hidden="true" />
         <Gift size={20} aria-hidden="true" />
@@ -214,7 +252,7 @@ export default function RegaloForm() {
         </span>
         <ArrowRight size={20} aria-hidden="true" />
       </motion.button>
-      <p className="nat-form__safe">Nel passo dopo inserisci i tuoi dati per la fattura: il regalo è intestato a te, i trattamenti a chi lo riceve.</p>
+      <p className="nat-form__safe">Nel passo dopo ti chiediamo solo il tuo codice fiscale: il regalo è intestato a te, i trattamenti a chi lo riceve.</p>
     </div>
   )
 }

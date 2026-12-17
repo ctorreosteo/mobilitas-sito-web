@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, Check, Home, Loader2, Lock, MessageCircle, ShieldCheck, UserRound } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BadgeCheck, Check, CloudOff, Home, Hourglass, Loader2, Lock, MessageCircle, RotateCw, ShieldCheck, UserRound } from 'lucide-react'
 import { useSeoOfferta } from '../black-friday/offerta'
 import MetodiPagamento from './MetodiPagamento'
-import { leggiOfferta } from './checkoutApi'
-import { errori, pulisciCodiceFiscale } from './validazione'
+import { leggiOfferta, verificaPaziente } from './checkoutApi'
+import { codiceFiscaleValido, errori, pulisciCodiceFiscale } from './validazione'
 import CheckoutShell, { PRIVACY } from './CheckoutShell'
+import StatoCheckout from './StatoCheckout'
 import Passi from './Passi'
 import { salvaRicevuta } from './ricevutaSalvata'
 import { euro } from './formato'
@@ -36,6 +37,7 @@ import { euro } from './formato'
 //   precaricata      l'offerta già letta dal gestionale (PagaOfferta la legge per indirizzo): niente seconda lettura
 //   style            stile della cornice, es. { '--bfx-green': '#38BDF8' } per il colore d'accento dell'offerta
 //   datiExtra        dati in più da mandare al gestionale con l'ordine, es. { regalo } per /natale-2026 (facoltativo)
+//   messaggioWhatsApp  testo già scritto nella chat WhatsApp delle schede di errore e di offerta finita (facoltativo)
 
 const WHATSAPP = '+39 351 819 8457'
 const EASE = [0.16, 1, 0.3, 1]
@@ -60,6 +62,12 @@ const GRUPPI = [
   { id: 'residenza', titolo: 'Dove abiti', icona: Home, campi: ['indirizzo', 'cap', 'citta', 'nazione'] },
 ]
 const CAMPI = [...GRUPPI.flatMap((g) => g.campi), 'consensoPrivacy']
+
+// Offerte riservate ai pazienti (offerta.soloPazienti, es. NATALE_2026): basta il codice fiscale, che il gestionale
+// verifica appena è completo; nome, contatti e indirizzo li prende dall'anagrafica del paziente.
+const GRUPPI_PAZIENTI = [{ id: 'chi', titolo: 'Il tuo codice fiscale', icona: UserRound, campi: ['codiceFiscale'] }]
+const CAMPI_PAZIENTI = ['codiceFiscale', 'consensoPrivacy']
+const NON_PAZIENTE = 'L’offerta è riservata ai nostri pazienti: questo codice fiscale non ci risulta.'
 
 
 const entra = (delay = 0) => ({
@@ -102,10 +110,13 @@ export default function CheckoutOfferta({
   precaricata = null,
   style,
   datiExtra = null,
+  messaggioWhatsApp = 'Ciao, vorrei completare un acquisto online ma la pagina di pagamento non si carica.',
 }) {
   useSeoOfferta(seo)
   const [offerta, setOfferta] = useState(precaricata)
   const [statoOfferta, setStatoOfferta] = useState(precaricata ? 'ok' : 'carica') // carica | ok | errore
+  const [erroreOfferta, setErroreOfferta] = useState(null)
+  const [tentativo, setTentativo] = useState(0)
   const [campi, setCampi] = useState(VUOTO)
   const [toccati, setToccati] = useState({})
   const [mostraTutti, setMostraTutti] = useState(false)
@@ -123,12 +134,21 @@ export default function CheckoutOfferta({
         setOfferta(o)
         setStatoOfferta('ok')
       },
-      () => vivo && setStatoOfferta('errore'),
+      (e) => {
+        if (!vivo) return
+        setErroreOfferta(e)
+        setStatoOfferta('errore')
+      },
     )
     return () => {
       vivo = false
     }
-  }, [codice, precaricata])
+  }, [codice, precaricata, tentativo])
+
+  const riprova = () => {
+    setStatoOfferta('carica')
+    setTentativo((n) => n + 1)
+  }
 
   // Pagamento riuscito: la ricevuta va alla pagina di conferma (sessionStorage, che regge il ricaricamento, e lo stato
   // della navigazione, se il browser blocca lo storage), che fa partire le conversioni
@@ -137,10 +157,47 @@ export default function CheckoutOfferta({
     navigate(grazie, { state: { ricevuta } })
   }
 
-  const err = useMemo(() => errori(campi), [campi])
+  const soloPazienti = offerta?.soloPazienti === true
+  const campiAttivi = soloPazienti ? CAMPI_PAZIENTI : CAMPI
+  const gruppiAttivi = soloPazienti ? GRUPPI_PAZIENTI : GRUPPI
+
+  // Verifica del codice fiscale tra i pazienti: parte da sola quando il codice è completo e valido
+  const [verifica, setVerifica] = useState({ cf: '', stato: 'attesa' }) // attesa | verifica | ok | no | errore
+  const cfPronto = soloPazienti && codiceFiscaleValido(campi.codiceFiscale) ? campi.codiceFiscale : ''
+  useEffect(() => {
+    if (!cfPronto) return undefined
+    let vivo = true
+    setVerifica({ cf: cfPronto, stato: 'verifica' })
+    verificaPaziente(offerta.codice, cfPronto).then(
+      (r) => vivo && setVerifica({ cf: cfPronto, stato: r.paziente ? 'ok' : 'no' }),
+      (e) => vivo && setVerifica({ cf: cfPronto, stato: 'errore', messaggio: e.message }),
+    )
+    return () => {
+      vivo = false
+    }
+  }, [cfPronto, offerta?.codice])
+  const statoCf = cfPronto && verifica.cf === cfPronto ? verifica.stato : 'attesa'
+
+  const err = useMemo(() => {
+    const tutti = errori(campi)
+    if (!soloPazienti) return tutti
+    const e = {}
+    CAMPI_PAZIENTI.forEach((k) => {
+      if (tutti[k]) e[k] = tutti[k]
+    })
+    if (!e.codiceFiscale && statoCf === 'no') e.codiceFiscale = NON_PAZIENTE
+    else if (!e.codiceFiscale && statoCf === 'errore') e.codiceFiscale = verifica.messaggio || 'Non riusciamo a verificare il codice fiscale: riprova tra poco.'
+    else if (!e.codiceFiscale && statoCf !== 'ok') e.codiceFiscale = 'Sto verificando il codice fiscale…'
+    return e
+  }, [campi, soloPazienti, statoCf, verifica.messaggio])
   const completi = Object.keys(err).length === 0
-  const fatti = CAMPI.filter((k) => !err[k]).length
-  const mostra = (k) => (mostraTutti || toccati[k] ? err[k] : undefined)
+  const fatti = campiAttivi.filter((k) => !err[k]).length
+  // Il risultato della verifica si mostra subito, senza aspettare che si esca dal campo
+  const mostra = (k) => {
+    if (soloPazienti && k === 'codiceFiscale' && statoCf === 'verifica') return undefined
+    if (soloPazienti && k === 'codiceFiscale' && (statoCf === 'no' || statoCf === 'errore')) return err[k]
+    return mostraTutti || toccati[k] ? err[k] : undefined
+  }
   const valido = (k) => !err[k] && String(campi[k]).trim() !== ''
 
   const set = (k) => (e) => {
@@ -167,7 +224,7 @@ export default function CheckoutOfferta({
       return
     }
     setMostraTutti(true)
-    const primo = CAMPI.find((k) => err[k])
+    const primo = campiAttivi.find((k) => err[k])
     const el = document.getElementById(`ckx-${primo}`)
     el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     window.setTimeout(() => el?.focus({ preventScroll: true }), 350)
@@ -176,6 +233,13 @@ export default function CheckoutOfferta({
   // Dati per il gestionale, solo se il form è completo; altrimenti mostra gli errori
   const getDati = () => {
     const c = campiRef.current
+    if (soloPazienti) {
+      if (!completi) {
+        setMostraTutti(true)
+        return null
+      }
+      return { codiceFiscale: c.codiceFiscale, consensoPrivacy: c.consensoPrivacy, ...(datiExtra || {}) }
+    }
     if (Object.keys(errori(c)).length) {
       setMostraTutti(true)
       return null
@@ -207,7 +271,7 @@ export default function CheckoutOfferta({
         {prezzoPieno ? <s>{euro(prezzoPieno)}</s> : null}
       </span>
       <button type="button" className="ckx-dock__btn" onClick={avanti}>
-        {completi ? 'Vai al pagamento' : `Completa i dati · ${fatti}/${CAMPI.length}`}
+        {completi ? 'Vai al pagamento' : `Completa i dati · ${fatti}/${campiAttivi.length}`}
         <ArrowRight size={17} aria-hidden="true" />
       </button>
     </div>
@@ -245,16 +309,38 @@ export default function CheckoutOfferta({
         {statoOfferta === 'carica' ? (
           <p className="ckx-state"><Loader2 className="ckx-spin" size={22} aria-hidden="true" /> Preparo il pagamento…</p>
         ) : statoOfferta === 'errore' ? (
-          <section className="ckx-state">
-            <h1 className="bfx-h ckx-state__title">Non riusciamo a caricare il pagamento</h1>
-            <p>Ricarica la pagina tra qualche secondo. Se il problema resta, scrivici su WhatsApp al {WHATSAPP}.</p>
-          </section>
+          erroreOfferta?.stato === 404 ? (
+            // L'offerta non c'è sul gestionale (non ancora creata, o tolta): ricaricare non serve
+            <StatoCheckout
+              icona={CloudOff}
+              tono="errore"
+              titolo="Il pagamento online non è attivo in questo momento"
+              messaggio={messaggioWhatsApp}
+              piede={<Link to="/" className="ckx-link"><ArrowLeft size={16} aria-hidden="true" /> Torna al sito</Link>}
+            >
+              <p>Ci scusiamo per l’inconveniente. Scrivici su WhatsApp e completiamo insieme l’acquisto in pochi minuti.</p>
+            </StatoCheckout>
+          ) : (
+            <StatoCheckout
+              icona={CloudOff}
+              tono="errore"
+              titolo="Non riusciamo a caricare il pagamento"
+              messaggio={messaggioWhatsApp}
+              azione={<button type="button" className="ckx-pill is-ghost" onClick={riprova}><RotateCw size={16} aria-hidden="true" /> Riprova</button>}
+            >
+              <p>Può succedere per un attimo di problemi con la connessione. Riprova tra qualche secondo.</p>
+              <p>Se continua, scrivici su WhatsApp e completiamo insieme l’acquisto.</p>
+            </StatoCheckout>
+          )
         ) : !offerta.disponibile ? (
-          <section className="ckx-state">
-            <h1 className="bfx-h ckx-state__title">{offerta.motivo || 'Questa offerta non è più disponibile.'}</h1>
-            <p>Per qualsiasi dubbio scrivici su WhatsApp al {WHATSAPP}: ti rispondiamo noi.</p>
-            <Link to="/" className="ckx-link"><ArrowLeft size={16} aria-hidden="true" /> Torna al sito</Link>
-          </section>
+          <StatoCheckout
+            icona={Hourglass}
+            titolo={offerta.motivo || 'Questa offerta non è più disponibile'}
+            messaggio="Ciao, ho visto che l’offerta non è più disponibile: avete altre proposte?"
+            piede={<Link to="/" className="ckx-link"><ArrowLeft size={16} aria-hidden="true" /> Torna al sito</Link>}
+          >
+            <p>Scrivici su WhatsApp: ti raccontiamo volentieri cosa possiamo fare per te.</p>
+          </StatoCheckout>
         ) : (
           <>
             <motion.div className="ckx-intro" {...entra()}>
@@ -269,13 +355,17 @@ export default function CheckoutOfferta({
                   <div className="ckx-panel__head">
                     <h2 className="ckx-step" id="ckx-step1"><span>1</span> I tuoi dati</h2>
                     <span className="ckx-count" aria-live="polite">
-                      <span className="ckx-count__bar"><i style={{ width: `${(fatti / CAMPI.length) * 100}%` }} /></span>
-                      {fatti} di {CAMPI.length}
+                      <span className="ckx-count__bar"><i style={{ width: `${(fatti / campiAttivi.length) * 100}%` }} /></span>
+                      {fatti} di {campiAttivi.length}
                     </span>
                   </div>
-                  <p className="ckx-panel__lead">Servono per la fattura e per collegare l'acquisto alla tua scheda. Tutti obbligatori.</p>
+                  <p className="ckx-panel__lead">
+                    {soloPazienti
+                      ? 'Il codice fiscale serve per intestarti la fattura: tutti gli altri dati per la fattura li abbiamo già nella tua scheda.'
+                      : "Servono per la fattura e per collegare l'acquisto alla tua scheda. Tutti obbligatori."}
+                  </p>
 
-                  {GRUPPI.map((g) => {
+                  {gruppiAttivi.map((g) => {
                     const Icona = g.icona
                     const ok = g.campi.every((k) => !err[k])
                     return (
@@ -286,6 +376,13 @@ export default function CheckoutOfferta({
                           {ok ? <Check className="ckx-group__ok" size={15} strokeWidth={3} aria-label="completo" /> : null}
                         </p>
                         <div className="ckx-fields">{g.campi.map(campo)}</div>
+                        {soloPazienti && g.id === 'chi' ? (
+                          statoCf === 'verifica' ? (
+                            <p className="ckx-cf-status" aria-live="polite"><Loader2 className="ckx-spin" size={15} aria-hidden="true" /> Verifico il codice fiscale…</p>
+                          ) : statoCf === 'ok' ? (
+                            <p className="ckx-cf-status is-ok" aria-live="polite"><BadgeCheck size={16} aria-hidden="true" /> Ti abbiamo trovato: la fattura la prepariamo con i dati della tua scheda.</p>
+                          ) : null
+                        ) : null}
                       </div>
                     )
                   })}
@@ -310,7 +407,7 @@ export default function CheckoutOfferta({
                     <button type="button" className="ckx-unlock" onClick={avanti}>
                       <span className="ckx-unlock__ico"><Lock size={18} aria-hidden="true" /></span>
                       <span className="ckx-unlock__txt">
-                        <b>Mancano {CAMPI.length - fatti} {CAMPI.length - fatti === 1 ? 'dato' : 'dati'} per sbloccare il pagamento</b>
+                        <b>Mancano {campiAttivi.length - fatti} {campiAttivi.length - fatti === 1 ? 'dato' : 'dati'} per sbloccare il pagamento</b>
                         <small>Tocca qui: ti porto al primo da completare</small>
                       </span>
                       <ArrowRight size={18} aria-hidden="true" />

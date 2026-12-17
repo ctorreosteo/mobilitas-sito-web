@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { motion } from 'framer-motion'
-import { CalendarHeart, Check, HeartHandshake, MessageCircle, UserCheck } from 'lucide-react'
+import { CalendarHeart, Check } from 'lucide-react'
 import {
   EMAIL_STUDIO,
   ETA_MINIMA,
@@ -9,12 +9,11 @@ import {
   SCADENZA_LETTERA,
   VALIDITA,
   mailLettera,
-  waLink,
 } from './offerta'
 
-// «Da sapere» della landing /natale-2026: le condizioni del regalo divise per argomento invece di un elenco unico.
-// In alto le date in fila (con la prossima scadenza evidenziata, quelle passate spente), poi chi può regalarlo e in
-// fondo cosa succede se il trattamento non è indicato. Date e testi da offerta.js.
+// «Da sapere» della landing /natale-2026: le condizioni del regalo, semplici e a colpo d'occhio.
+// In alto chi può regalarlo, in una frase; poi le date in fila (con la prossima scadenza evidenziata, quelle passate
+// spente). Date e testi da offerta.js.
 
 const EASE = [0.16, 1, 0.3, 1]
 
@@ -35,22 +34,14 @@ const DATE = [
     t: 'Lettera con parole tue',
     s: (
       <>
-        Mandaci il testo a <a className="nat-link" href={mailLettera()}>{EMAIL_STUDIO}</a>. Dopo, arriva la nostra.
+        Mandaci il testo a <a className="nat-link" href={mailLettera()}>{EMAIL_STUDIO}</a>: se non arriva entro questa data, ti inviamo la nostra.
       </>
     ),
   },
-  { d: SCADENZA, ora: 'ore 23:59', t: 'Ultimo momento per regalarlo', s: 'Dopo questa data il regalo non si può più acquistare.' },
-  { d: PRENOTAZIONI_DATA, ora: 'sorpresa salva', t: 'Contattiamo chi prenota', s: 'Lui, su WhatsApp o al telefono, oppure te: lo scegli tu. Prima non sveliamo niente.' },
-  { d: VALIDITA, ora: 'anno 2027', t: 'Ultimo giorno per i trattamenti', s: 'Un anno intero per usarli, con calma.' },
-]
-
-const SCHEDE = [
-  {
-    I: UserCheck,
-    t: 'Chi può regalarlo',
-    punti: ['Chi regala è già paziente di Mobilitas.', `Chi riceve ha almeno ${ETA_MINIMA} anni e non è mai stato in trattamento da noi.`],
-  },
-]
+  { d: SCADENZA, ora: 'ore 23:59', t: 'Ultimo momento per regalarlo', s: 'È l’ultimo giorno per preparare il regalo: dopo non si potrà più acquistare.' },
+  { d: PRENOTAZIONI_DATA, ora: 'sorpresa salva', t: 'Contattiamo chi prenota', s: 'Contattiamo lui su WhatsApp o al telefono, oppure te, come preferisci, e fino a quel giorno non sveliamo niente.' },
+  { d: VALIDITA, ora: 'anno 2027', t: 'Ultimo giorno per i trattamenti', s: 'Ha un anno intero per goderseli, con tutta la calma che desidera.' },
+].sort((x, y) => x.d - y.d) // in ordine di data: oggi prima si regala (20/12), poi la lettera (22/12)
 
 export default function DaSapere() {
   // Prima data non ancora passata: è «la prossima»
@@ -61,6 +52,12 @@ export default function DaSapere() {
 
   return (
     <div className="nat-know">
+      {/* ——— Chi può regalarlo, in una frase ——— */}
+      <motion.p className="nat-body is-center nat-know__who" {...entra()}>
+        Il regalo è pensato per chi è già nostro paziente e vuole farlo a una persona cara di almeno {ETA_MINIMA} anni che non è
+        mai stata in trattamento da noi.
+      </motion.p>
+
       {/* ——— Le date ——— */}
       <motion.div className="nat-know__dates" {...entra()}>
         <p className="nat-know__label"><CalendarHeart size={16} aria-hidden="true" /> Le date da segnare</p>
@@ -86,40 +83,6 @@ export default function DaSapere() {
             )
           })}
         </ol>
-      </motion.div>
-
-      {/* ——— Le regole, per argomento ——— */}
-      <ul className="nat-know__grid">
-        {SCHEDE.map((c, i) => {
-          const Icona = c.I
-          return (
-            <motion.li key={c.t} className="nat-know__card" {...entra(i * 0.08)}>
-              <span className="nat-know__ico"><Icona size={22} aria-hidden="true" /></span>
-              <h3>{c.t}</h3>
-              <ul>
-                {c.punti.map((p) => (
-                  <li key={p}><Check size={15} strokeWidth={3} aria-hidden="true" /> {p}</li>
-                ))}
-              </ul>
-            </motion.li>
-          )
-        })}
-      </ul>
-
-      {/* ——— Se il trattamento non è indicato ——— */}
-      <motion.div className="nat-know__promise" {...entra()}>
-        <span className="nat-know__promise-ico"><HeartHandshake size={28} aria-hidden="true" /></span>
-        <div>
-          <h3>E se il trattamento non fosse indicato per lui?</h3>
-          {/* DA CONFERMARE con lo studio e il consulente legale: regole di recesso e rimborso (proposta dello studio «Natale 75+») */}
-          <p>
-            Se alla prima seduta l’osteopata vede che il trattamento non è indicato, i trattamenti rimasti possono passare a un altro
-            familiare, oppure ti rimborsiamo.
-          </p>
-        </div>
-        <a className="nat-know__wa" href={waLink('Ciao, ho una domanda sulle condizioni del regalo di Natale.')} target="_blank" rel="noopener noreferrer">
-          <MessageCircle size={18} aria-hidden="true" /> Un caso particolare? Scrivici
-        </a>
       </motion.div>
     </div>
   )

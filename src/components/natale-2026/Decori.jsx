@@ -330,7 +330,7 @@ export function BabboSbircia({ onVai, nascosto = false }) {
                 exit={{ opacity: 0, scale: 0.8 }}
                 transition={{ type: 'spring', stiffness: 260, damping: 18 }}
               >
-                Oh oh oh! Hai già pensato al regalo per mamma e papà?
+                Oh oh oh! Hai già pensato al regalo per i tuoi cari?
               </motion.p>
             ) : null}
           </AnimatePresence>

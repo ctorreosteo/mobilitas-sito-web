@@ -36,7 +36,7 @@ async function chiama(url, options) {
   return body.data
 }
 
-// { codice, nome, descrizione, importo, valuta, validaFino, disponibile, motivo, esaurita, ambiente, paypalClientId }
+// { codice, nome, descrizione, importo, valuta, validaFino, disponibile, motivo, esaurita, ambiente, paypalClientId, soloPazienti }
 // esaurita: vera quando l'offerta ha un tetto di ordini (max_ordini) e l'ha raggiunto; allora disponibile è falsa
 export const leggiOfferta = (codice) => chiama(`${BASE}/offerte/${encodeURIComponent(codice)}`)
 
@@ -48,6 +48,11 @@ export const leggiPagina = (slug) => chiama(`${BASE}/pagine/${encodeURIComponent
 
 // L'immagine della pagina (immagineUrl è un percorso del gestionale, /api/sito/checkout/immagini/<token>)
 export const urlImmagine = (percorso) => (percorso ? `${API_BASE}${percorso}` : null)
+
+// Offerte riservate ai pazienti (offerta.soloPazienti, es. NATALE_2026): il codice fiscale è di un nostro paziente?
+// → { paziente: true|false }, nessun dato del paziente. Il gestionale limita i tentativi al minuto (429).
+export const verificaPaziente = (codice, codiceFiscale) =>
+  chiama(`${BASE}/offerte/${encodeURIComponent(codice)}/paziente`, { method: 'POST', body: JSON.stringify({ codiceFiscale }) })
 
 // dati: { offerta, pagatoCon (CARTA, PAYPAL, PAYPAL_RATE: il bottone scelto), nome, cognome, indirizzo, citta, cap, nazione, codiceFiscale, email, cellulare, consensoPrivacy }
 // → { ordine, paypalOrderId, ambiente }
