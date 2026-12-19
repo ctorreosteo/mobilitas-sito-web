@@ -486,17 +486,107 @@
 .nat-hero__tag small { font-family: var(--nat-hand); font-size: 17px; line-height: 1; color: var(--nat-xred); }
 .nat-hero__tag b { font-family: var(--nat-serif); font-size: 19px; font-style: italic; font-weight: 600; line-height: 1.1; }
 @keyframes nat-tag { from { rotate: -9deg; } to { rotate: -3deg; } }
-.nat-hero__mediacap {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin: 26px 0 0;
-  color: rgba(244, 244, 244, 0.7);
-  font-size: 13px;
-  font-weight: 600;
+/* ——— La VSL nell'apertura ———
+   Il video è 16:9 con i cartelli a destra: il riquadro prende la sua forma, così si vede intero.
+   Su telefono sta sotto il titolo (.nat-hero__vsl), su computer nella colonna a destra. */
+.nat-hero__vsl { margin: 34px 0 38px; }
+.nat-hero__media.is-video { max-width: none; }
+.nat-hero__media.is-video .nat-hero__frame {
+  aspect-ratio: 16 / 9;
+  border-radius: 22px;
+}
+.nat-hero__media.is-video .nat-hero__glow { inset: -16% -10%; }
+.nat-hero__media.is-video .nat-hero__bow { top: -27px; }
+
+/* Su computer il video si allarga verso destra, nel margine libero (fino a 220px in più). Il testo resta
+   esattamente dov'era: stesso bordo sinistro e stessa larghezza (il 60% di 1180 meno lo spazio in mezzo),
+   così titolo e testi vanno a capo negli stessi punti. --base è la larghezza normale della pagina. */
+@media (min-width: 1024px) {
+  .nat-hero__grid.is-vsl {
+    --base: min(100% - 2 * var(--nat-gutter), 1180px);
+    width: min(50% + var(--base) / 2 - var(--nat-gutter), var(--base) + 220px);
+    margin-left: calc(50% - var(--base) / 2);
+    margin-right: 0;
+    grid-template-columns: calc((min(100%, 1180px) - 56px) * 0.6) minmax(0, 1fr);
+    column-gap: 40px;
+  }
+}
+
+/* Con l'audio compaiono i comandi del video in basso: il cartellino si fa da parte per non coprirli */
+.nat-hero__media.is-video .nat-hero__tag { transition: opacity 0.4s, visibility 0.4s; }
+.nat-hero__media:has(.mx-vsl.is-audio) .nat-hero__tag { opacity: 0; visibility: hidden; }
+
+/* Neve sul bordo alto, come quella della barra in cima al sito */
+.nat-hero__snowcap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  height: 11px;
+  pointer-events: none;
+  background:
+    linear-gradient(#fff, #fff) 0 0 / 100% 3px no-repeat,
+    radial-gradient(ellipse 13px 5px at 50% 0, #fff 96%, transparent) 0 0 / 31px 6px repeat-x,
+    radial-gradient(ellipse 4px 9px at 50% 0, rgba(255, 255, 255, 0.95) 96%, transparent) 17px 0 / 53px 10px repeat-x,
+    radial-gradient(ellipse 3px 6px at 50% 0, rgba(255, 255, 255, 0.9) 96%, transparent) 38px 0 / 71px 8px repeat-x;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.2));
+}
+
+/* Agrifoglio sull'angolo in basso a destra: in alto a sinistra c'è l'invito all'audio.
+   Con l'audio si fa da parte come il cartellino, per non coprire i comandi del video. */
+.nat-hero__holly {
+  position: absolute;
+  z-index: 4;
+  right: -18px;
+  bottom: -16px;
+  rotate: 152deg;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+  transition: opacity 0.4s, visibility 0.4s;
+}
+.nat-hero__media:has(.mx-vsl.is-audio) .nat-hero__holly { opacity: 0; visibility: hidden; }
+
+/* Invito all'audio: la stessa pillola verde delle altre VSL, in alto a sinistra dentro la cornice,
+   sotto la neve del bordo e un po' più grande, perché si veda e si legga al primo sguardo.
+   Il tocco natalizio è nei colori della pagina: bordino dorato come la cornice e il fiocco,
+   icona rossa con l'anello dorato come le palline appese. */
+.nat-hero__frame .mx-vsl__badge {
+  top: 22px;
+  left: 16px;
+  gap: 9px;
+  padding: 6px 16px 6px 6px;
+  font-size: 15px;
+  box-shadow:
+    0 0 0 2px var(--nat-gold),
+    0 10px 24px -6px rgba(0, 0, 0, 0.7);
+}
+.nat-hero__frame .mx-vsl__icon {
+  width: 30px;
+  height: 30px;
+  background: var(--nat-xred);
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--nat-gold);
+}
+.nat-hero__frame .mx-vsl__icon::after { border-color: var(--nat-gold); }
+
+@media (max-width: 559px) {
+  .nat-hero__holly { right: -10px; bottom: -12px; width: 52px; height: 37px; }
+  /* Su due righe: su una sola la pillola arriverebbe a coprire la faccia di Nicolas */
+  .nat-hero__frame .mx-vsl__badge {
+    top: 18px;
+    left: 12px;
+    gap: 8px;
+    max-width: 10em;
+    padding: 5px 13px 5px 5px;
+    border-radius: 18px;
+    font-size: 12.5px;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  .nat-hero__frame .mx-vsl__icon { flex: none; width: 26px; height: 26px; }
+  /* Su telefono il cartellino sta dentro il video, piccolo, nell'angolo in basso a sinistra */
+  .nat-hero__media.is-video .nat-hero__tag { left: 10px; bottom: 10px; scale: 0.72; }
 }
 
 .nat-hero__city { position: absolute; left: 0; right: 0; bottom: -2px; z-index: 1; height: 220px; }

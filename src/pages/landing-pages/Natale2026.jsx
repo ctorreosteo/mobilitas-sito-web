@@ -13,7 +13,6 @@ import {
   Plus,
   Snowflake,
   Star,
-  Volume2,
 } from 'lucide-react'
 import WhatsAppIcon from '../../components/whatsapp/WhatsAppIcon'
 import VslPlayer from '../../components/condition-landing/VslPlayer'
@@ -187,15 +186,37 @@ function Countdown() {
   )
 }
 
-function MediaApertura() {
-  const { video, loading } = useHeroVideo(heroVideo)
+// Su computer il video sta a destra del titolo; su telefono subito sotto il titolo, come nelle altre landing con la VSL
+const MQ_COMPUTER = '(min-width: 1024px)'
+
+function useComputer() {
+  const [computer, setComputer] = useState(() => typeof window !== 'undefined' && Boolean(window.matchMedia?.(MQ_COMPUTER).matches))
+  useEffect(() => {
+    const mq = window.matchMedia?.(MQ_COMPUTER)
+    if (!mq) return undefined
+    const cambia = () => setComputer(mq.matches)
+    mq.addEventListener('change', cambia)
+    return () => mq.removeEventListener('change', cambia)
+  }, [])
+  return computer
+}
+
+// La VSL (16:9, con i cartelli a destra) si vede intera, incartata come un regalo: neve sul bordo, fiocco,
+// agrifoglio e cartellino. L'invito all'audio è la pillola delle altre VSL, in alto a sinistra. Senza video resta l'albero (4:5).
+function MediaApertura({ video, loading }) {
   return (
-    <div className="nat-hero__media">
+    <div className={`nat-hero__media ${video || loading ? 'is-video' : ''}`}>
       <span className="nat-hero__glow" aria-hidden="true" />
       <span className="nat-hero__bow" aria-hidden="true"><i /><i /><b /></span>
+      {video ? <Agrifoglio className="nat-hero__holly" size={64} /> : null}
       <div className="nat-hero__frame">
         {video ? (
-          <VslPlayer video={video} title="Il regalo di Natale di Mobilitas" />
+          <>
+            <VslPlayer video={video} title="Il regalo di Natale di Mobilitas" />
+            <span className="nat-hero__snowcap" aria-hidden="true" />
+          </>
+        ) : loading ? (
+          <div className="nat-hero__placeholder is-loading" />
         ) : (
           <div className={`nat-hero__placeholder ${loading ? 'is-loading' : ''}`}>
             <Cielo stelle={22} />
@@ -209,9 +230,6 @@ function MediaApertura() {
         <small>Per te, da</small>
         <b>Mobilitas</b>
       </span>
-      {video ? (
-        <p className="nat-hero__mediacap"><Volume2 size={14} aria-hidden="true" /> Nicolas ti racconta il regalo di quest’anno</p>
-      ) : null}
     </div>
   )
 }
@@ -287,6 +305,10 @@ export default function Natale2026() {
   }, [])
   const dockOn = dock && !regaloInVista
   const recensioni = useRecensioniTotali()
+  const { video: vsl, loading: vslInArrivo } = useHeroVideo(heroVideo)
+  const computer = useComputer()
+  // Su telefono la VSL va sotto il titolo; senza video l'albero resta in fondo all'apertura, come prima
+  const vslSottoTitolo = !computer && Boolean(vsl || vslInArrivo)
 
   useEffect(caricaFontNatale, [])
 
@@ -308,7 +330,7 @@ export default function Natale2026() {
           <Pallina colore="#ffd27a" lunghezza={120} size={34} className="nat-hero__bb is-b" style={{ animationDelay: '-1.2s' }} />
           <Pallina colore="#1f8a5a" lunghezza={50} size={30} className="nat-hero__bb is-c" style={{ animationDelay: '-0.6s' }} />
 
-          <div className="nat-wrap nat-hero__grid">
+          <div className={`nat-wrap nat-hero__grid ${vsl || vslInArrivo ? 'is-vsl' : ''}`}>
             <div className="nat-hero__copy">
               <motion.p className="nat-eyebrow" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }}>
                 <Fiocco size={15} /> Natale 2026 <i aria-hidden="true" /> Riservato ai nostri pazienti
@@ -318,6 +340,11 @@ export default function Natale2026() {
                 <TitoloNeve testo="si è preso cura di te" delay={0.25} />
                 <TitoloNeve testo="tutta la vita." className="is-gold" delay={0.55} />
               </h1>
+              {vslSottoTitolo ? (
+                <motion.div className="nat-hero__vsl" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE, delay: 0.5 }}>
+                  <MediaApertura video={vsl} loading={vslInArrivo} />
+                </motion.div>
+              ) : null}
               <motion.div className="nat-hero__lead" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.9 }}>
                 <p>Per tutti gli anni in cui ti ha tenuto per mano, questo Natale puoi essere tu a restituirgli un po’ di quell’amore, di quella cura e di quell’attenzione.</p>
                 <p>
@@ -359,9 +386,11 @@ export default function Natale2026() {
               </motion.div>
             </div>
 
-            <motion.div initial={{ opacity: 0, y: 40, rotate: 3 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ duration: 1.1, ease: EASE, delay: 0.4 }}>
-              <MediaApertura />
-            </motion.div>
+            {vslSottoTitolo ? null : (
+              <motion.div initial={{ opacity: 0, y: 40, rotate: 3 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ duration: 1.1, ease: EASE, delay: 0.4 }}>
+                <MediaApertura video={vsl} loading={vslInArrivo} />
+              </motion.div>
+            )}
           </div>
 
           <motion.div className="nat-hero__city" style={{ y: cittaY }}>

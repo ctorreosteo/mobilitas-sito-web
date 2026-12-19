@@ -16,12 +16,14 @@ export const PREZZO_TRATTAMENTO = 90
 export const MAX_PERSONE = 2
 export const ETA_MINIMA = 75
 
-// Fine dell'offerta: domenica 20 dicembre 2026 alle 23:59 (ora italiana)
-export const SCADENZA = new Date('2026-12-20T23:59:59+01:00')
-export const SCADENZA_TESTO = 'domenica 20 dicembre alle 23:59'
-// Lettera personalizzata: il testo va mandato per email entro il 22/12 alle 14:00, altrimenti parte quella standard
-export const SCADENZA_LETTERA = new Date('2026-12-22T14:00:00+01:00')
-export const SCADENZA_LETTERA_TESTO = 'martedì 22 dicembre alle 14:00'
+// Fine dell'offerta: martedì 22 dicembre 2026 alle 23:59 (ora italiana). Spostata il 19/12 da domenica 20:
+// va cambiata anche nel gestionale (Offerte online, NATALE_2026), che blocca il pagamento dopo la sua data
+export const SCADENZA = new Date('2026-12-22T23:59:59+01:00')
+export const SCADENZA_TESTO = 'martedì 22 dicembre alle 23:59'
+// Lettera personalizzata: il testo va mandato per email entro la fine dell'offerta (22/12 alle 23:59, prima era
+// alle 14:00: dal 19/12 le due scadenze coincidono), altrimenti parte quella standard
+export const SCADENZA_LETTERA = SCADENZA
+export const SCADENZA_LETTERA_TESTO = SCADENZA_TESTO
 export const EMAIL_STUDIO = 'studio@studiomobilitas.it'
 // Da quando contattiamo chi prenota (WhatsApp o telefonata). Prima mai: il regalo è una sorpresa
 export const PRENOTAZIONI_DATA = new Date('2027-01-04T09:00:00+01:00')

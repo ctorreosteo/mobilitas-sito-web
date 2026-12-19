@@ -10,9 +10,9 @@ Un nostro paziente regala a un genitore o a un nonno **4 trattamenti a 199€ in
 |------|--------|
 | Codice dell'offerta online | `NATALE_2026` |
 | Prezzo | 199€, solo carta e PayPal (niente 3 rate) |
-| Si compra fino a | domenica 20/12/2026 alle 23:59 |
+| Si compra fino a | martedì 22/12/2026 alle 23:59 (spostata il 19/12 da domenica 20/12) |
 | Trattamenti validi fino a | 31/12/2027 |
-| Lettera personalizzata | testo a studio@studiomobilitas.it entro martedì 22/12 alle 14:00, altrimenti lettera standard |
+| Lettera personalizzata | testo a studio@studiomobilitas.it entro martedì 22/12 alle 23:59 (era alle 14:00: dal 19/12 coincide con la fine dell'offerta), altrimenti lettera standard |
 | Contatto per prenotare | dal 4/1/2027, su WhatsApp o con una telefonata. Mai prima: il regalo è una sorpresa |
 | Calendari | Palazzolo e Marcello Rizzi |
 | VSL della landing | codice video `NATALE_2026_VSL` (Marketing → Video sito) |
@@ -57,11 +57,11 @@ L'ordine parte con la solita `POST /api/sito/checkout/ordini` (offerta `NATALE_2
 
 ## Cosa deve fare il gestionale (da fare)
 
-1. **Offerta** `NATALE_2026` nella pagina Offerte online: 199€, scadenza 20/12/2026 23:59, senza rate.
+1. **Offerta** `NATALE_2026` nella pagina Offerte online: 199€, scadenza 22/12/2026 23:59 (era 20/12), senza rate.
 2. **Leggere e salvare `regalo`** sull'ordine online e mostrarlo nella pagina Ordini online.
 3. **Pazienti**: per ogni destinatario creare (o trovare) il paziente con nome, cognome e cellulare. Controllare che non sia già paziente.
 4. **Fattura e pagamento** a nome di chi regala; **allocazione del pagamento, acquisti e visite** a nome di chi riceve. Per una persona: FV + PA con i codici sconto dell'offerta. Per due persone: FV + VS per ciascuno.
-5. **Email di conferma** a chi regala con la lettera di auguri (standard, o personalizzata se arriva il testo entro il 22/12 alle 14:00).
+5. **Email di conferma** a chi regala con la lettera di auguri (standard, o personalizzata se arriva il testo entro il 22/12 alle 23:59).
 6. **Contatto per prenotare dal 4/1/2027, mai prima** (chi riceve non deve sapere niente prima di Natale): a chi riceve se `prenota` è `DESTINATARIO`, su WhatsApp o con una telefonata (non tutti sanno usare WhatsApp da soli); a chi regala se è `ACQUIRENTE`, dicendo che la prenotazione è a nome di chi riceve. Calendari di Palazzolo e Marcello Rizzi.
 
 Codici sconto, FV e PA del punto 4 sono quelli che il marketing crea dal gestionale: vanno solo collegati all'offerta.

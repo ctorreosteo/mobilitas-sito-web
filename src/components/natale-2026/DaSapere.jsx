@@ -28,9 +28,10 @@ const giorno = (d) => d.toLocaleDateString('it-IT', { day: 'numeric', timeZone: 
 const mese = (d) => d.toLocaleDateString('it-IT', { month: 'short', timeZone: 'Europe/Rome' }).replace('.', '')
 
 const DATE = [
+  { d: SCADENZA, ora: 'ore 23:59', t: 'Ultimo momento per regalarlo', s: 'È l’ultimo giorno per preparare il regalo: dopo non si potrà più acquistare.' },
   {
     d: SCADENZA_LETTERA,
-    ora: 'ore 14:00',
+    ora: 'ore 23:59',
     t: 'Lettera con parole tue',
     s: (
       <>
@@ -38,10 +39,9 @@ const DATE = [
       </>
     ),
   },
-  { d: SCADENZA, ora: 'ore 23:59', t: 'Ultimo momento per regalarlo', s: 'È l’ultimo giorno per preparare il regalo: dopo non si potrà più acquistare.' },
   { d: PRENOTAZIONI_DATA, ora: 'sorpresa salva', t: 'Contattiamo chi prenota', s: 'Contattiamo lui su WhatsApp o al telefono, oppure te, come preferisci, e fino a quel giorno non sveliamo niente.' },
   { d: VALIDITA, ora: 'anno 2027', t: 'Ultimo giorno per i trattamenti', s: 'Ha un anno intero per goderseli, con tutta la calma che desidera.' },
-].sort((x, y) => x.d - y.d) // in ordine di data: oggi prima si regala (20/12), poi la lettera (22/12)
+].sort((x, y) => x.d - y.d) // in ordine di data. Il 22/12 alle 23:59 scadono insieme regalo e lettera: prima il regalo (sort stabile)
 
 export default function DaSapere() {
   // Prima data non ancora passata: è «la prossima»
