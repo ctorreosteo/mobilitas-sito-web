@@ -25,6 +25,7 @@ import PageShell from '../../components/site/PageShell'
 import { Counter, Kicker, MaskLines, Reveal, Snap } from '../../components/home-sections/HomeKit'
 import { EASE, useParallax } from '../../components/home-sections/homeMotion'
 import '../../styles/pages/card.css'
+import { apriLink } from '../../utils/whatsappTracking'
 
 // Concetto: "la tua card, col tuo nome". In apertura scrivi il tuo nome e lo vedi
 // inciso sulla tessera, che si inclina col dito/cursore e si gira per mostrare i
@@ -318,7 +319,7 @@ const MobilitasCard = () => {
             transition={{ duration: 1, ease: EASE, delay: 0.7 }}
             onSubmit={(e) => {
               e.preventDefault()
-              window.open(requestUrl, '_blank')
+              apriLink(requestUrl)
             }}
           >
             <label className="mx-card-name__label" htmlFor="mx-card-name-input">

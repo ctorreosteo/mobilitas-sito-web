@@ -28,12 +28,13 @@ import FinalCta from '../../../components/site/FinalCta'
 import { Counter, Kicker, MaskLines, Reveal, Snap } from '../../../components/home-sections/HomeKit'
 import { EASE, trackSpotlight, useParallax } from '../../../components/home-sections/homeMotion'
 import '../../../styles/pages/influencer.css'
+import { apriLink } from '../../../utils/whatsappTracking'
 
 const WA_MESSAGE = 'Ciao, ho visto la collaborazione per influencer e volevo candidarmi. Quali sono i prossimi step? Grazie'
 
 const candidati = () => {
   const message = encodeURIComponent(WA_MESSAGE)
-  window.open(`https://wa.me/393518198457?text=${message}`, '_blank')
+  apriLink(`https://wa.me/393518198457?text=${message}`)
 }
 
 const img = (name) => ({

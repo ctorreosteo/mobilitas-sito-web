@@ -6,6 +6,7 @@ import WhatsAppIcon from '../../components/whatsapp/WhatsAppIcon'
 import { MaskLines } from '../../components/home-sections/HomeKit'
 import { EASE } from '../../components/home-sections/homeMotion'
 import '../../styles/pages/offerta-influencer-conferma.css'
+import { apriLink } from '../../utils/whatsappTracking'
 
 // Conferma dell'offerta influencer: il buono della landing torna e riceve il timbro -50%,
 // con coriandoli; sotto, i prossimi passi (chiamata della segreteria o WhatsApp).
@@ -83,7 +84,7 @@ const OffertaInfluencerConferma = () => {
   const handleWhatsAppClick = () => {
     const message = `Ciao! Ho appena compilato il form per prenotare il trattamento osteopatico con il codice sconto influencer. Vorrei saltare la lista d'attesa e prenotare subito. Grazie!`
     const whatsappUrl = `https://wa.me/393518198457?text=${encodeURIComponent(message)}`
-    window.open(whatsappUrl, '_blank')
+    apriLink(whatsappUrl)
   }
 
   // Salva il numero della segreteria in rubrica (vCard)

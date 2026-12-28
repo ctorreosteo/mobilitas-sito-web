@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { useScroll, useSpring, useTransform } from 'framer-motion'
+import { apriLink } from '../../utils/whatsappTracking'
 
 export const EASE = [0.16, 1, 0.3, 1]
 
@@ -8,7 +9,7 @@ export const MSG_CONSULTO = 'Ciao, vorrei effettuare una breve consulenza conosc
 export const MSG_VISITA = 'Ciao, vorrei effettuare una prima visita con sconto. Quando ci sarebbe posto? Grazie'
 
 export const openWhatsApp = (text) => {
-  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank')
+  apriLink(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`)
 }
 
 // Piccola vibrazione dove supportata (Android); su iOS non fa nulla

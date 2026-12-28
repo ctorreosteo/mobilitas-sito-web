@@ -7,6 +7,7 @@ import WhatsAppIcon from '../../components/whatsapp/WhatsAppIcon'
 import { EASE } from '../../components/home-sections/homeMotion'
 import GuideBook from '../../components/gpadel/GuideBook'
 import '../../styles/pages/gpadel-lm.css'
+import { apriLink } from '../../utils/whatsappTracking'
 
 const PHOTO = '/landing-pages/web/lm-gpadel-foto1'
 
@@ -43,7 +44,7 @@ export default function GpadelInfortuniThankYou() {
   const handleRequestTreatment = () => {
     // Navigate to contact page or open WhatsApp
     const message = encodeURIComponent("Ciao, dopo aver richiesto la guida gratuita per gli infortuni nel padel, vorrei prenotare il trattamento osteopatico scontato a 39€ per GPADEL. Quando avete posto? Grazie!");
-    window.open(`https://wa.me/393518198457?text=${message}`, '_blank');
+    apriLink(`https://wa.me/393518198457?text=${message}`);
   }
 
   return (

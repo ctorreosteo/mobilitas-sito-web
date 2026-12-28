@@ -7,6 +7,7 @@ import PageShell from '../../components/site/PageShell'
 import WhatsAppIcon from '../../components/whatsapp/WhatsAppIcon'
 import { EASE } from '../../components/home-sections/homeMotion'
 import '../../styles/pages/gpadel-39.css'
+import { apriLink } from '../../utils/whatsappTracking'
 
 const PHOTO = '/landing-pages/web/lm-gpadel-foto1'
 const PHOTO2 = '/landing-pages/web/inf1'
@@ -130,7 +131,7 @@ export default function LmGpadelSconto39() {
 
   const handleWhatsAppClick = () => {
     const message = encodeURIComponent("Ciao, vorrei prenotare il trattamento osteopatico scontato a 39€ tramite offerta GPADEL. Quando avete posto? Grazie e a presto!");
-    window.open(`https://wa.me/393518198457?text=${message}`, '_blank');
+    apriLink(`https://wa.me/393518198457?text=${message}`);
   }
 
   const benefits = [

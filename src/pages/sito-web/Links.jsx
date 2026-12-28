@@ -19,6 +19,7 @@ import {
   MapPin,
 } from 'lucide-react'
 import './Links.css'
+import { apriLink } from '../../utils/whatsappTracking'
 
 const TikTokIcon = ({ className }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
@@ -153,7 +154,7 @@ function Links() {
   const [showCopyToast, setShowCopyToast] = useState(false)
 
   const handleLinkClick = (url) => {
-    window.open(url, '_blank', 'noopener,noreferrer')
+    apriLink(url, 'noopener,noreferrer')
   }
 
   const handleShareClick = (event, url, title) => {
