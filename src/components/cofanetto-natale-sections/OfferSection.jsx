@@ -4,6 +4,7 @@ import { CheckCircle, ShoppingCart, ArrowDown, Gift } from 'lucide-react'
 import WhatsAppIcon from '../whatsapp/WhatsAppIcon'
 import { EASE } from '../home-sections/homeMotion'
 import { Snap } from '../home-sections/HomeKit'
+import { apriLink } from '../../utils/whatsappTracking'
 
 const boxImages = [
   { src: '/natale25/web/box1-1280.jpg', small: '/natale25/web/box1-900.jpg' },
@@ -24,7 +25,7 @@ const handlePurchaseClick = (type) => {
   }
 
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`
-  window.open(whatsappUrl, '_blank')
+  apriLink(whatsappUrl)
 }
 
 const scrollToOffer = () => {

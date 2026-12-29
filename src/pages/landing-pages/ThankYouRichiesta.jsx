@@ -5,6 +5,7 @@ import { leggiRichiesta } from '../../components/prenota-visita/richiestaSalvata
 import { doloreDi } from '../../data/dolori'
 import { prenotataDi, whatsappConferma } from '../../components/prenota-visita/whatsappConferma'
 import RecensioniDolore from '../../components/recensioni-tag/RecensioniDolore'
+import { apriLink } from '../../utils/whatsappTracking'
 
 // Conversioni Google Ads delle campagne (prima avevano ciascuna una pagina di conferma sua):
 // partono da qui in base alla landing del form appena inviato
@@ -62,7 +63,7 @@ export default function ThankYouRichiesta() {
       timeItem={timeItem}
       waEtichetta={wa?.etichetta}
       onWhatsApp={() => {
-        window.open(`https://wa.me/393518198457?text=${encodeURIComponent(messaggioWhatsApp)}`, '_blank')
+        apriLink(`https://wa.me/393518198457?text=${encodeURIComponent(messaggioWhatsApp)}`)
       }}
       recensioni={<RecensioniDolore dolore={dolore} />}
     >

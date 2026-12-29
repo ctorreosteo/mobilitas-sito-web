@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Hand } from 'lucide-react'
+import { apriLink } from '../../utils/whatsappTracking'
 
 const Mentorship = () => {
   const [scrollY, setScrollY] = useState(0)
@@ -801,7 +802,7 @@ const Mentorship = () => {
                       const phoneNumber = '393518198457'
                       const message = encodeURIComponent('Ciao, vorrei candidarmi per la Mentorship Mobilitas con l\'offerta Black Friday')
                       const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`
-                      window.open(whatsappUrl, '_blank')
+                      apriLink(whatsappUrl)
                     }}
                     className="inline-block bg-green text-blue-dark px-8 md:px-12 py-3 md:py-5 rounded-full font-bold text-base md:text-xl transition-all duration-300 shadow-xl hover:shadow-2xl transform hover:scale-105 hover:bg-green/90 uppercase no-underline cursor-pointer font-montserrat"
                   >
@@ -940,7 +941,7 @@ const Mentorship = () => {
                   const phoneNumber = '393518198457'
                   const message = encodeURIComponent('Ciao, vorrei avere maggiori informazioni sulla Mentorship Mobilitas')
                   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`
-                  window.open(whatsappUrl, '_blank')
+                  apriLink(whatsappUrl)
                 }}
                 className="inline-block bg-blue-dark text-green px-12 py-5 rounded-full font-semibold text-xl hover:bg-blue-600 transition-colors duration-300 shadow-lg hover:shadow-xl uppercase no-underline text-center font-montserrat cursor-pointer"
               >

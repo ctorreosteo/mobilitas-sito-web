@@ -164,6 +164,7 @@ Gli script sono in `index.html`.
 | Meta `Purchase` | Apertura di `/lm-gpadel-over60/grazie` con la ricevuta di un pagamento vero, alle stesse condizioni del Black Friday (`content_name` «Welcome Pack GPADEL Over 60 5 trattamenti»). Anche qui `CONVERSIONE_GOOGLE_ADS` è vuota |
 | Conversione Google Ads | `/conferma-richiesta`, solo per le landing in `CONVERSIONI_GOOGLE_ADS` |
 | Conversione Google Ads | `/offerta-influencer-conferma` |
+| Conversione Google Ads «Click WhatsApp - Sito» | Ogni clic che apre WhatsApp, su tutto il sito (`utils/whatsappTracking.js`): i link `<a>` sono presi da soli, i pulsanti che aprono la chat da codice devono usare `apriLink(url)` al posto di `window.open` |
 
 ## Altri servizi
 

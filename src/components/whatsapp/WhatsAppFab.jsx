@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { X } from 'lucide-react'
 import WhatsAppIcon from './WhatsAppIcon'
 import './WhatsAppFab.css'
+import { apriLink } from '../../utils/whatsappTracking'
 
 const WHATSAPP_NUMBER = '393518198457'
 const BUBBLE_DELAY = 20000
@@ -34,7 +35,7 @@ export default function WhatsAppFab({ message, bubbleText, bubbleId = 'sito' }) 
   const timers = useRef([])
 
   const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
-  const open = () => window.open(url, '_blank')
+  const open = () => apriLink(url)
 
   useEffect(() => {
     if (!bubbleText || wasSeen(bubbleId)) return undefined
