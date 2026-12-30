@@ -9,8 +9,6 @@ import { leggiOfferta } from '../checkout/checkoutApi'
 export const CODICE_OFFERTA = 'FINE_ANNO_2026'
 export const TRATTAMENTI = 10
 export const INVITATI = 40
-// Tetto dell'offerta nel gestionale: qui serve solo a disegnare i segni dei posti, il numero lo dà il gestionale
-export const POSTI = 12
 export const PREZZO = 450
 export const PREZZO_PIENO = 900
 export const PREZZO_TRATTAMENTO = 90

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowRight, Check } from 'lucide-react'
+import { AlarmClock, ArrowRight, Check } from 'lucide-react'
 import { due, useMancano, useSeoOfferta } from '../../components/black-friday/offerta'
 import { euro } from '../../components/checkout/formato'
 import { fuocoDi } from '../../data/fuocoFoto'
@@ -10,7 +10,6 @@ import {
   OG_IMAGE,
   PATH,
   PATH_PAGAMENTO,
-  POSTI,
   PREZZO,
   PREZZO_PIENO,
   PREZZO_TRATTAMENTO,
@@ -41,15 +40,18 @@ const BENEFICI = [
   'Paghi con carta o PayPal, anche in 3 rate',
 ]
 
-// La foto grande si alterna piano; le altre quattro restano ferme
-const GRANDI = ['collo_presa-cervicale-supino_08', 'pancia_addome-supino_07', 'schiena_dorsale-alta-prono_06']
-const PICCOLE = [
-  'pancia_addome-dettaglio-mani_01',
-  'spalla_valutazione-in-piedi_01',
-  'collo_presa-cervicale-supino_02',
-  'schiena_lombare-decubito-laterale_01',
+// Collage: cinque riquadri con tre foto ciascuno. Ogni due secondi ne cambia uno solo, in ordine sparso (TURNI)
+const RIQUADRI = [
+  ['collo_presa-cervicale-supino_08', 'pancia_addome-supino_07', 'schiena_dorsale-alta-prono_06'],
+  ['pancia_addome-dettaglio-mani_01', 'anca_flessa-supino_12', 'pancia_addome-supino_13'],
+  ['spalla_valutazione-in-piedi_01', 'collo_presa-cervicale-supino_18', 'pancia_addome-supino_02'],
+  ['collo_presa-cervicale-supino_02', 'schiena_lombare-prono_14', 'gamba_ginocchio-supino_01'],
+  ['schiena_lombare-decubito-laterale_01', 'atm_presa-mandibolare-esterna_01', 'spalla_scapola-decubito-laterale_05'],
 ]
-const CAMBIO_MS = 5000
+const TURNI = [0, 3, 1, 4, 2]
+const CAMBIO_MS = 2000
+// Cambi già fatti dal riquadro r dopo n scatti
+const cambiDi = (r, n) => Math.floor((n + TURNI.length - 1 - TURNI.indexOf(r)) / TURNI.length)
 
 function Foto({ nome, className = '', grande = false }) {
   const base = `/trattamenti/web/${nome}_orizzontale`
@@ -67,55 +69,55 @@ function Foto({ nome, className = '', grande = false }) {
 }
 
 function Collage({ reduce }) {
-  const [attiva, setAttiva] = useState(0)
+  // null: solo le prime foto, così la pagina si apre leggera; le altre si caricano prima del primo cambio
+  const [scatti, setScatti] = useState(null)
   useEffect(() => {
     if (reduce) return undefined
-    const timer = window.setInterval(() => setAttiva((n) => (n + 1) % GRANDI.length), CAMBIO_MS)
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setScatti((n) => (n == null ? 0 : n + 1))
+    }, CAMBIO_MS)
     return () => window.clearInterval(timer)
   }, [reduce])
   const entra = (i) =>
     reduce ? {} : { initial: { opacity: 0, y: 28 }, animate: { opacity: 1, y: 0 }, transition: { duration: 1, ease: EASE, delay: 0.1 + i * 0.09 } }
   return (
     <div className="fa-collage" role="img" aria-label="Trattamenti osteopatici negli studi Mobilitas di Torino">
-      <motion.div className="fa-foto is-0" {...entra(0)}>
-        {GRANDI.map((nome, i) => (
-          <Foto key={nome} nome={nome} grande className={i === attiva ? 'is-on' : ''} />
-        ))}
-      </motion.div>
-      {PICCOLE.map((nome, i) => (
-        <motion.div key={nome} className={`fa-foto is-${i + 1}`} {...entra(i + 1)}>
-          <Foto nome={nome} className="is-on" />
-        </motion.div>
-      ))}
+      {RIQUADRI.map((foto, r) => {
+        const attiva = cambiDi(r, scatti ?? 0) % foto.length
+        return (
+          <motion.div key={foto[0]} className={`fa-foto is-${r}`} {...entra(r)}>
+            {(scatti == null ? foto.slice(0, 1) : foto).map((nome, i) => (
+              <Foto key={nome} nome={nome} grande={r === 0} className={i === attiva ? 'is-on' : ''} />
+            ))}
+          </motion.div>
+        )
+      })}
     </div>
   )
 }
 
-// Un segno per posto: accesi quelli ancora liberi
-function Posti({ posti }) {
-  return (
-    <div className="fa-posti" aria-live="polite">
-      <p>{posti === 1 ? <><b>1</b> ultimo posto</> : <><b>{posti}</b> posti disponibili</>}</p>
-      <span className="fa-posti__segni" aria-hidden="true">
-        {Array.from({ length: Math.max(POSTI, posti) }, (_, i) => <i key={i} className={i < posti ? 'is-on' : ''} />)}
-      </span>
-    </div>
-  )
-}
-
+// Banner rosso in cima al riquadro dell'offerta
 function Timer({ mancano }) {
   const parti = [
     [due(mancano.giorni * 24 + mancano.ore), 'ore'],
-    [due(mancano.min), 'minuti'],
-    [due(mancano.sec), 'secondi'],
+    [due(mancano.min), 'min'],
+    [due(mancano.sec), 'sec'],
   ]
   return (
     <div className="fa-timer" role="timer" aria-label="L’offerta finisce il 31 dicembre a mezzanotte">
-      <p aria-hidden="true">Finisce tra</p>
+      <p aria-hidden="true"><AlarmClock size={24} strokeWidth={2.2} /> <span>L’offerta<br />finisce tra</span></p>
       <div aria-hidden="true">
         {parti.map(([v, u]) => <span key={u}><b>{v}</b><small>{u}</small></span>)}
       </div>
     </div>
+  )
+}
+
+function Posti({ posti }) {
+  return (
+    <p className="fa-posti" aria-live="polite">
+      <b>{posti}</b> {posti === 1 ? 'ultimo posto disponibile' : 'posti disponibili'}
+    </p>
   )
 }
 
@@ -149,6 +151,7 @@ export default function FineAnno2026() {
           </ul>
 
           <div className="fa-offerta">
+            {chiusa ? null : <Timer mancano={mancano} />}
             <div className="fa-prezzo">
               <p className="fa-prezzo__ora">{PREZZO}<sup>€</sup></p>
               <p className="fa-prezzo__prima">
@@ -166,13 +169,10 @@ export default function FineAnno2026() {
               </div>
             ) : (
               <>
+                {posti != null ? <Posti posti={posti} /> : null}
                 <Link className="fa-cta" to={PATH_PAGAMENTO}>
                   Acquista ora <span aria-hidden="true"><ArrowRight size={20} /></span>
                 </Link>
-                <div className="fa-stato">
-                  <Timer mancano={mancano} />
-                  {posti != null ? <Posti posti={posti} /> : null}
-                </div>
               </>
             )}
           </div>
