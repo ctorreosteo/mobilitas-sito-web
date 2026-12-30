@@ -63,6 +63,9 @@ import CofanettoNatale from './pages/landing-pages/CofanettoNatale'
 import Natale2026 from './pages/landing-pages/Natale2026'
 import CheckoutNatale2026 from './pages/landing-pages/CheckoutNatale2026'
 import ConfermaNatale2026 from './pages/landing-pages/ConfermaNatale2026'
+import FineAnno2026 from './pages/landing-pages/FineAnno2026'
+import CheckoutFineAnno2026 from './pages/landing-pages/CheckoutFineAnno2026'
+import ConfermaFineAnno2026 from './pages/landing-pages/ConfermaFineAnno2026'
 import BlackFriday from './pages/landing-pages/BlackFriday'
 import CheckoutBlackFriday from './pages/landing-pages/CheckoutBlackFriday'
 import ConfermaPagamentoBlackFriday from './pages/landing-pages/ConfermaPagamentoBlackFriday'
@@ -216,6 +219,10 @@ function App() {
         {/* Pagamento del regalo (carta e PayPal): il regalo compilato arriva dalla landing in sessionStorage */}
         <Route path="/natale-2026/pagamento" element={<CheckoutNatale2026 />} />
         <Route path="/natale-2026/grazie" element={<ConfermaNatale2026 />} />
+        {/* Offerta di fine anno 2026: 10 trattamenti a 450€ per i pazienti invitati, 12 posti, il 30 e 31/12/2026 */}
+        <Route path="/fine-anno-2026" element={<Layout hideWhatsApp hideFooterCta><FineAnno2026 /></Layout>} />
+        <Route path="/fine-anno-2026/pagamento" element={<CheckoutFineAnno2026 />} />
+        <Route path="/fine-anno-2026/grazie" element={<ConfermaFineAnno2026 />} />
         {/* Offerta Black Friday per chi è già paziente: 10 visite a 450€ da pagare online (fino al 29/11/2026). Footer senza CTA: l'unico bottone è il pagamento */}
         <Route path="/black-friday-2026" element={<Layout hideWhatsApp hideFooterCta><BlackFriday /></Layout>} />
         {/* Pagamento online del Black Friday (carta, PayPal, PayPal in 3 rate): pagina a sé, senza menu né piè di pagina del sito */}

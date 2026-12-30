@@ -1,0 +1,167 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { motion, useReducedMotion } from 'framer-motion'
+import { ArrowRight, Check } from 'lucide-react'
+import { due, useMancano, useSeoOfferta } from '../../components/black-friday/offerta'
+import { euro } from '../../components/checkout/formato'
+import { fuocoDi } from '../../data/fuocoFoto'
+import {
+  INVITATI,
+  OG_IMAGE,
+  PATH,
+  PATH_PAGAMENTO,
+  PREZZO,
+  PREZZO_PIENO,
+  PREZZO_TRATTAMENTO,
+  SCADENZA,
+  TRATTAMENTI,
+  useOfferta,
+  waLink,
+} from '../../components/fine-anno-2026/offerta'
+import '../../styles/pages/fine-anno-2026.css'
+
+// Offerta di fine anno 2026 (/fine-anno-2026): una sezione sola, tra intestazione e piè di pagina del sito.
+// Collage di foto dei trattamenti, benefici, prezzo, conto alla rovescia, posti rimasti (dal gestionale) e «Acquista ora».
+
+const EASE = [0.16, 1, 0.3, 1]
+
+const SEO = {
+  path: PATH,
+  title: 'Offerta di fine anno · 10 trattamenti a metà prezzo | Mobilitas',
+  description: '10 trattamenti osteopatici a 450€ invece di 900€, solo il 30 e il 31 dicembre, per i pazienti invitati.',
+  ogImage: OG_IMAGE,
+  ogImageAlt: 'Trattamento osteopatico nello studio Mobilitas di Torino',
+}
+
+const BENEFICI = [
+  'Benessere e prevenzione per tutto il 2027',
+  `${TRATTAMENTI} trattamenti con il tuo osteopata, senza scadenza`,
+  'La frequenza che vuoi: una volta al mese, o più spesso quando serve',
+  'Paghi con carta o PayPal, anche in 3 rate',
+]
+
+// La foto grande si alterna piano; le altre quattro restano ferme
+const GRANDI = ['collo_presa-cervicale-supino_08', 'pancia_addome-supino_07', 'schiena_dorsale-alta-prono_06']
+const PICCOLE = [
+  'pancia_addome-dettaglio-mani_01',
+  'spalla_valutazione-in-piedi_01',
+  'collo_presa-cervicale-supino_02',
+  'schiena_lombare-decubito-laterale_01',
+]
+const CAMBIO_MS = 5000
+
+function Foto({ nome, className = '', grande = false }) {
+  const base = `/trattamenti/web/${nome}_orizzontale`
+  return (
+    <img
+      className={className}
+      src={`${base}-900.jpg`}
+      srcSet={`${base}-900.jpg 900w, ${base}-1600.jpg 1600w`}
+      sizes={grande ? '(min-width: 1024px) 420px, 60vw' : '(min-width: 1024px) 300px, 45vw'}
+      style={{ objectPosition: fuocoDi(nome) }}
+      alt=""
+      decoding="async"
+    />
+  )
+}
+
+function Collage({ reduce }) {
+  const [attiva, setAttiva] = useState(0)
+  useEffect(() => {
+    if (reduce) return undefined
+    const timer = window.setInterval(() => setAttiva((n) => (n + 1) % GRANDI.length), CAMBIO_MS)
+    return () => window.clearInterval(timer)
+  }, [reduce])
+  const entra = (i) =>
+    reduce ? {} : { initial: { opacity: 0, y: 28 }, animate: { opacity: 1, y: 0 }, transition: { duration: 1, ease: EASE, delay: 0.1 + i * 0.09 } }
+  return (
+    <div className="fa-collage" role="img" aria-label="Trattamenti osteopatici negli studi Mobilitas di Torino">
+      <motion.div className="fa-foto is-0" {...entra(0)}>
+        {GRANDI.map((nome, i) => (
+          <Foto key={nome} nome={nome} grande className={i === attiva ? 'is-on' : ''} />
+        ))}
+      </motion.div>
+      {PICCOLE.map((nome, i) => (
+        <motion.div key={nome} className={`fa-foto is-${i + 1}`} {...entra(i + 1)}>
+          <Foto nome={nome} className="is-on" />
+        </motion.div>
+      ))}
+    </div>
+  )
+}
+
+function Timer({ mancano }) {
+  const parti = [
+    [due(mancano.giorni * 24 + mancano.ore), 'ore'],
+    [due(mancano.min), 'min'],
+    [due(mancano.sec), 'sec'],
+  ]
+  return (
+    <div className="fa-timer" role="timer" aria-label="L’offerta finisce il 31 dicembre a mezzanotte">
+      {parti.map(([v, u]) => (
+        <span key={u} aria-hidden="true"><b>{v}</b><small>{u}</small></span>
+      ))}
+    </div>
+  )
+}
+
+export default function FineAnno2026() {
+  useSeoOfferta(SEO)
+  const reduce = useReducedMotion()
+  const mancano = useMancano(SCADENZA)
+  const offerta = useOfferta()
+  const posti = offerta?.postiRimasti ?? null
+  const esaurita = offerta?.esaurita === true
+  const chiusa = !mancano || esaurita
+
+  return (
+    <section className="fa" aria-labelledby="fa-titolo">
+      <div className="fa-wrap">
+        <header className="fa-testa">
+          <p className="fa-occhiello">Offerta di fine anno · 30 e 31 dicembre</p>
+          <h1 className="fa-titolo" id="fa-titolo">Il tuo 2027,<br /><strong>a metà prezzo.</strong></h1>
+          <p className="fa-invito">
+            Un percorso di {TRATTAMENTI} trattamenti, riservato ai nostri <b>{INVITATI} pazienti migliori</b>. Se sei qui, sei uno di loro.
+          </p>
+        </header>
+
+        <Collage reduce={reduce} />
+
+        <div className="fa-corpo">
+          <ul className="fa-benefici">
+            {BENEFICI.map((b) => (
+              <li key={b}><Check size={16} strokeWidth={2.6} aria-hidden="true" /> {b}</li>
+            ))}
+          </ul>
+
+          <div className="fa-prezzo">
+            <p><b>{euro(PREZZO)}</b> <s aria-label={`invece di ${euro(PREZZO_PIENO)}`}>{euro(PREZZO_PIENO)}</s> <span>−50%</span></p>
+            <small>{euro(PREZZO / TRATTAMENTI)} a trattamento, invece dei {euro(PREZZO_TRATTAMENTO)} del trattamento singolo</small>
+          </div>
+
+          {chiusa ? (
+            <div className="fa-chiusa">
+              <p>{esaurita ? 'I posti sono finiti.' : 'L’offerta è terminata.'}</p>
+              <a href={waLink('Ciao, ho visto che l’offerta di fine anno è chiusa: avete altre proposte?')} target="_blank" rel="noopener noreferrer">
+                Scrivici su WhatsApp <ArrowRight size={18} aria-hidden="true" />
+              </a>
+            </div>
+          ) : (
+            <>
+              <div className="fa-azione">
+                <Link className="fa-cta" to={PATH_PAGAMENTO}>Acquista ora <ArrowRight size={19} aria-hidden="true" /></Link>
+                <Timer mancano={mancano} />
+              </div>
+              {posti != null ? (
+                <p className="fa-posti" aria-live="polite">
+                  <i aria-hidden="true" />
+                  <span>{posti === 1 ? <><b>Ultimo posto</b> disponibile</> : <><b>{posti} posti</b> disponibili</>}</span>
+                </p>
+              ) : null}
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}

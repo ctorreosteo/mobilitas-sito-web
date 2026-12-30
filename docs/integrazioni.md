@@ -121,6 +121,10 @@ La conferma `/lm-gpadel-over60/grazie` (`ConfermaPagamentoGpadelOver60.jsx`) fa 
 
 `/natale-2026/pagamento` usa `CheckoutOfferta` con l'offerta `NATALE_2026` (solo carta e PayPal) e la prop `datiExtra`, che aggiunge all'ordine il campo `regalo` (chi riceve il regalo e chi prenota). Il gestionale oggi lo ignora: cosa deve farne è in [gestionale/natale-2026.md](gestionale/natale-2026.md).
 
+### Offerta di fine anno 2026
+
+`/fine-anno-2026/pagamento` (`CheckoutFineAnno2026.jsx`) usa `CheckoutOfferta` con l'offerta `FINE_ANNO_2026`, tutti e tre i metodi. È riservata ai pazienti (`soloPazienti`): si chiede solo il codice fiscale, con cui il gestionale trova il paziente e gli crea acquisto (PD, codice sconto `FINEANNO2026`) e pagamento. Ricevuta in `mobilitas_ricevuta_fine_anno_2026`, conferma `/fine-anno-2026/grazie` con Meta `Purchase` (solo pagamenti veri, una volta per ordine), senza conversione Google Ads. La landing legge `postiRimasti` da `GET /api/sito/checkout/offerte/FINE_ANNO_2026`.
+
 ### Offerte dal gestionale
 
 Le offerte nuove non si scrivono più nel sito: il marketing le crea nella pagina «Offerte online» del gestionale (Marketing), con prezzo, date, tetto di ordini, rate sì o no, cosa si compra e la pagina di pagamento. Con un indirizzo l'offerta ha subito la sua pagina, senza toccare il codice:
@@ -175,7 +179,7 @@ Gli script sono in `index.html`.
 | Vimeo | Video di `/mal-di-schiena` | `mal-di-schiena-sections/VSLSection.jsx` |
 | Wistia | Video di `/gravidanza` | `gravidanza-sections/VSLSection.jsx` |
 | Stripe Payment Links | Pagamento di `/mal-di-schiena` | `mal-di-schiena-sections/OfferSection.jsx` |
-| PayPal | Pagamento di `/black-friday-2026/pagamento` (carta, PayPal, 3 rate), `/lm-gpadel-over60/pagamento` (carta e PayPal, senza rate) e `/paga/<slug>` (offerte del gestionale) | `components/checkout/` |
+| PayPal | Pagamento di `/black-friday-2026/pagamento` (carta, PayPal, 3 rate), `/fine-anno-2026/pagamento` (carta, PayPal, 3 rate), `/lm-gpadel-over60/pagamento` (carta e PayPal, senza rate) e `/paga/<slug>` (offerte del gestionale) | `components/checkout/` |
 | OpenFreeMap | Tile della mappa | `studi-map/mapStyle.js` |
 | Iubenda | Testo dell'informativa privacy (letto da `https://www.iubenda.com/api/privacy-policy/67925714/no-markup` a ogni build da `scripts/privacy-policy.mjs`, che genera la pagina statica `/privacy-policy`) e cookie policy (link diretto) | Footer, form e checkout puntano a `/privacy-policy` |
 | WhatsApp | Contatto, numero +39 351 819 8457 | Footer, header, FAB, conferma |
