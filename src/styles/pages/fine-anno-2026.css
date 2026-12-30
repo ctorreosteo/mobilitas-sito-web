@@ -67,15 +67,18 @@
 .fa-foto.is-4 { grid-area: 9 / 5 / 12 / 8; }
 
 /* ——— Benefici, prezzo, azione ——— */
-/* Quattro benefici in croce: due per riga, divisi da linee sottili */
-.fa-benefici { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; }
-.fa-benefici li { display: grid; align-content: start; gap: 12px; padding: 20px 14px 20px 0; }
-.fa-benefici li:nth-child(even) { padding: 20px 0 20px 18px; border-left: 1px solid var(--fa-line); }
-.fa-benefici li:nth-child(n + 3) { border-top: 1px solid var(--fa-line); }
-.fa-benefici svg { flex: none; color: var(--fa-green); }
-.fa-benefici p { margin: 0; display: grid; gap: 3px; }
-.fa-benefici b { font-size: 17px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; }
-.fa-benefici span { font-size: 14px; line-height: 1.4; color: var(--fa-2); }
+/* Benefici: spunta verde con alone, parole chiave in grassetto e il resto più leggero */
+.fa-benefici { margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; }
+.fa-benefici li { display: flex; align-items: center; gap: 16px; font-size: 16px; line-height: 1.4; font-weight: 400; color: rgba(244, 244, 244, 0.82); }
+.fa-benefici b { font-weight: 700; color: var(--fa-cream); }
+.fa-benefici svg {
+  flex: none;
+  padding: 6px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #a5fcb9, var(--fa-green) 60%);
+  color: var(--fa-navy);
+  box-shadow: 0 0 0 5px rgba(114, 250, 147, 0.13), 0 6px 18px rgba(114, 250, 147, 0.22);
+}
 
 /* Il riquadro dell'offerta: banner rosso col tempo, prezzo, posti e bottone */
 .fa-offerta {
@@ -151,7 +154,8 @@
 .fa-timer small { margin-top: 4px; font-size: 12px; font-weight: 500; }
 
 .fa-posti { display: flex; align-items: center; gap: 12px; margin: 22px 0 0; font-size: 20px; line-height: 1.2; font-weight: 700; color: #ff8586; }
-.fa-posti b { font-size: 40px; line-height: 1; letter-spacing: -0.04em; }
+.fa-posti b { font-size: 46px; line-height: 1; letter-spacing: -0.04em; }
+.fa-posti small { display: block; margin-top: 3px; font-size: 14px; font-weight: 500; color: var(--fa-cream); }
 
 .fa-chiusa { margin-top: 24px; }
 .fa-chiusa p { margin: 0 0 8px; font-size: 20px; font-weight: 700; }
@@ -184,8 +188,7 @@
   .fa-collage { grid-area: 1 / 2 / 3 / 3; align-self: center; gap: 14px; }
   .fa-foto { border-radius: 24px; }
   .fa .fa-invito { margin-top: 16px; }
-  .fa-benefici li, .fa-benefici li:nth-child(even) { display: flex; align-items: center; gap: 16px; padding-block: 13px; }
-  .fa-benefici li:nth-child(even) { padding-left: 24px; }
+  .fa-benefici { gap: 13px; padding-left: 5px; }
   .fa-offerta { --fa-px: 30px; margin-top: 20px; }
   .fa-timer { margin-bottom: 20px; padding-block: 12px; }
   .fa-posti { margin-top: 14px; }

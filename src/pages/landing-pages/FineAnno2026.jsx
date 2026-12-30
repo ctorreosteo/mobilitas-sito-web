@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
-import { AlarmClock, ArrowRight, HeartHandshake, Infinity as InfinityIcon, Sprout, WalletCards } from 'lucide-react'
+import { AlarmClock, ArrowRight, Check } from 'lucide-react'
 import { due, useMancano, useSeoOfferta } from '../../components/black-friday/offerta'
 import { euro } from '../../components/checkout/formato'
 import { fuocoDi } from '../../data/fuocoFoto'
@@ -10,6 +10,7 @@ import {
   OG_IMAGE,
   PATH,
   PATH_PAGAMENTO,
+  POSTI,
   PREZZO,
   PREZZO_PIENO,
   PREZZO_TRATTAMENTO,
@@ -34,10 +35,10 @@ const SEO = {
 }
 
 const BENEFICI = [
-  { Icona: Sprout, titolo: 'Tutto il 2027', testo: 'di benessere e prevenzione' },
-  { Icona: HeartHandshake, titolo: `${TRATTAMENTI} trattamenti`, testo: 'con il tuo osteopata' },
-  { Icona: InfinityIcon, titolo: 'Senza scadenza', testo: 'al ritmo che vuoi tu' },
-  { Icona: WalletCards, titolo: 'Anche in 3 rate', testo: 'con PayPal, o subito con carta' },
+  <><b>Benessere e prevenzione</b> per tutto il 2027</>,
+  <><b>{TRATTAMENTI} trattamenti</b> con il tuo osteopata, senza scadenza</>,
+  <><b>Una volta al mese</b>, o più spesso quando serve</>,
+  <><b>Anche in 3 rate</b> con PayPal, o subito con carta</>,
 ]
 
 // Collage: cinque riquadri con tre foto ciascuno. Ogni due secondi ne cambia uno solo, in ordine sparso (TURNI)
@@ -113,10 +114,16 @@ function Timer({ mancano }) {
   )
 }
 
+// Il numero grande è quello vero del gestionale. «Rimasti» compare solo dopo la prima vendita
 function Posti({ posti }) {
+  const venduti = posti < POSTI
   return (
     <p className="fa-posti" aria-live="polite">
-      <b>{posti}</b> {posti === 1 ? 'ultimo posto disponibile' : 'posti disponibili'}
+      <b>{posti}</b>
+      <span>
+        {posti === 1 ? 'ultimo posto' : venduti ? 'posti rimasti' : 'posti disponibili'}
+        <small>{venduti ? `su ${POSTI}, per ${INVITATI} pazienti invitati` : `per ${INVITATI} pazienti invitati`}</small>
+      </span>
     </p>
   )
 }
@@ -145,11 +152,8 @@ export default function FineAnno2026() {
 
         <div className="fa-corpo">
           <ul className="fa-benefici">
-            {BENEFICI.map((b) => (
-              <li key={b.titolo}>
-                <b.Icona size={28} strokeWidth={1.5} aria-hidden="true" />
-                <p><b>{b.titolo}</b> <span>{b.testo}</span></p>
-              </li>
+            {BENEFICI.map((testo, i) => (
+              <li key={i}><Check size={26} strokeWidth={3} aria-hidden="true" /> <span>{testo}</span></li>
             ))}
           </ul>
 
