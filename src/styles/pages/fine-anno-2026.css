@@ -1,14 +1,15 @@
 /* Offerta di fine anno 2026 (pages/landing-pages/FineAnno2026.jsx). Prefisso: .fa
-   Una sezione sola su panna: testo blu scuro, foto dei trattamenti in collage, verde solo come fondo (mai testo sul chiaro). */
+   Una sezione sola sul blu scuro del sito: testo panna, accenti verdi, foto dei trattamenti in collage. */
 
 .fa {
   --fa-navy: #002552;
   --fa-green: #72fa93;
-  --fa-2: rgba(0, 37, 82, 0.68);
-  --fa-line: rgba(0, 37, 82, 0.14);
+  --fa-cream: #f4f4f4;
+  --fa-2: rgba(244, 244, 244, 0.72);
+  --fa-line: rgba(244, 244, 244, 0.16);
   --fa-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  background: #f4f4f4;
-  color: var(--fa-navy);
+  background: radial-gradient(90% 80% at 85% 10%, #00346f 0%, rgba(0, 52, 111, 0) 70%), var(--fa-navy);
+  color: var(--fa-cream);
   font-family: 'Montserrat', var(--font-primary, sans-serif);
 }
 
@@ -31,12 +32,12 @@
   font-weight: 300;
   line-height: 1.04;
   letter-spacing: -0.035em;
-  color: var(--fa-navy);
+  color: var(--fa-cream);
 }
-.fa-titolo strong { font-weight: 700; }
+.fa-titolo strong { font-weight: 700; color: var(--fa-green); }
 
 .fa-invito { margin: 20px 0 0; max-width: 30em; font-size: 17px; line-height: 1.6; color: var(--fa-2); }
-.fa-invito b { font-weight: 700; color: var(--fa-navy); }
+.fa-invito b { font-weight: 700; color: var(--fa-cream); }
 
 /* ——— Collage ——— */
 .fa-collage {
@@ -46,7 +47,7 @@
   gap: 10px;
   aspect-ratio: 1 / 1.02;
 }
-.fa-foto { position: relative; overflow: hidden; border-radius: 18px; background: #dfe4ea; }
+.fa-foto { position: relative; overflow: hidden; border-radius: 18px; background: #00346f; }
 .fa-foto img {
   position: absolute;
   inset: 0;
@@ -67,13 +68,13 @@
 /* ——— Benefici, prezzo, azione ——— */
 .fa-benefici { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
 .fa-benefici li { display: flex; gap: 12px; font-size: 16px; line-height: 1.5; font-weight: 500; }
-.fa-benefici svg { flex: none; width: 24px; height: 24px; padding: 5px; border-radius: 50%; background: var(--fa-green); }
+.fa-benefici svg { flex: none; width: 24px; height: 24px; padding: 5px; border-radius: 50%; background: var(--fa-green); color: var(--fa-navy); }
 
 .fa-prezzo { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--fa-line); }
 .fa-prezzo p { margin: 0; display: flex; align-items: baseline; gap: 14px; }
 .fa-prezzo b { font-size: 52px; line-height: 1; font-weight: 700; letter-spacing: -0.04em; }
 .fa-prezzo s { font-size: 22px; font-weight: 400; color: var(--fa-2); }
-.fa-prezzo span { align-self: center; padding: 5px 11px; border-radius: 99px; background: var(--fa-navy); color: #f4f4f4; font-size: 14px; font-weight: 700; }
+.fa-prezzo span { align-self: center; padding: 5px 11px; border-radius: 99px; background: var(--fa-green); color: var(--fa-navy); font-size: 14px; font-weight: 700; }
 .fa-prezzo small { display: block; margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--fa-2); }
 
 .fa-azione { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px; }
@@ -93,10 +94,10 @@
   transition: background-color 0.3s, color 0.3s, transform 0.3s var(--fa-ease);
 }
 .fa-cta svg { transition: transform 0.3s var(--fa-ease); }
-.fa-cta:hover { background: var(--fa-navy); color: #f4f4f4; }
+.fa-cta:hover { background: var(--fa-cream); color: var(--fa-navy); }
 .fa-cta:hover svg { transform: translateX(4px); }
 .fa-cta:active { transform: scale(0.98); }
-.fa :is(a):focus-visible { outline: 3px solid var(--fa-navy); outline-offset: 3px; }
+.fa :is(a):focus-visible { outline: 3px solid var(--fa-cream); outline-offset: 3px; }
 
 .fa-timer { display: flex; gap: 18px; font-variant-numeric: tabular-nums; }
 .fa-timer span { display: grid; justify-items: start; }
@@ -109,7 +110,7 @@
 
 .fa-chiusa { margin-top: 26px; }
 .fa-chiusa p { margin: 0 0 8px; font-size: 20px; font-weight: 700; }
-.fa-chiusa a { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--fa-navy); text-decoration: underline; text-underline-offset: 4px; }
+.fa-chiusa a { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--fa-green); text-decoration: underline; text-underline-offset: 4px; }
 
 @media (max-width: 639px) {
   .fa-azione { flex-direction: column; align-items: stretch; }
