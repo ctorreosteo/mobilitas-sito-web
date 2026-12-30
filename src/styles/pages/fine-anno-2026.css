@@ -70,60 +70,92 @@
 .fa-benefici li { display: flex; gap: 12px; font-size: 16px; line-height: 1.5; font-weight: 500; }
 .fa-benefici svg { flex: none; width: 24px; height: 24px; padding: 5px; border-radius: 50%; background: var(--fa-green); color: var(--fa-navy); }
 
-.fa-prezzo { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--fa-line); }
-.fa-prezzo p { margin: 0; display: flex; align-items: baseline; gap: 14px; }
-.fa-prezzo b { font-size: 52px; line-height: 1; font-weight: 700; letter-spacing: -0.04em; }
-.fa-prezzo s { font-size: 22px; font-weight: 400; color: var(--fa-2); }
-.fa-prezzo span { align-self: center; padding: 5px 11px; border-radius: 99px; background: var(--fa-green); color: var(--fa-navy); font-size: 14px; font-weight: 700; }
-.fa-prezzo small { display: block; margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--fa-2); }
+/* Il riquadro dell'offerta: prezzo, bottone e, sotto una linea, tempo e posti */
+.fa-offerta {
+  position: relative;
+  margin-top: 30px;
+  padding: 26px 22px 22px;
+  border-radius: 28px;
+  background: linear-gradient(160deg, rgba(56, 189, 248, 0.16), rgba(0, 15, 43, 0.5) 60%);
+  box-shadow: 0 30px 60px -30px rgba(0, 8, 24, 0.8);
+}
+/* Bordo di luce che sfuma dal verde */
+.fa-offerta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(150deg, rgba(114, 250, 147, 0.75), rgba(244, 244, 244, 0.14) 38%, rgba(244, 244, 244, 0.08));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
 
-.fa-azione { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px; }
+.fa-prezzo { display: flex; align-items: center; gap: 20px; }
+.fa-prezzo p { margin: 0; }
+.fa-prezzo__ora { display: flex; font-size: clamp(68px, 6vw, 84px); line-height: 0.9; font-weight: 600; letter-spacing: -0.06em; font-variant-numeric: lining-nums; }
+.fa-prezzo__ora sup { top: 0; margin: 0.1em 0 0 0.14em; font-size: 0.4em; line-height: 1; font-weight: 400; vertical-align: top; color: var(--fa-green); }
+.fa-prezzo__prima { display: grid; gap: 5px; padding-left: 20px; border-left: 1px solid var(--fa-line); }
+.fa-prezzo__prima span { font-size: 17px; font-weight: 500; }
+.fa-prezzo__prima s { text-decoration-color: var(--fa-green); text-decoration-thickness: 2px; }
+.fa-prezzo__prima small { font-size: 13px; line-height: 1.45; color: var(--fa-2); }
+
 .fa-cta {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 60px;
-  padding: 0 34px;
+  justify-content: space-between;
+  margin-top: 24px;
+  min-height: 64px;
+  padding: 8px 8px 8px 28px;
   border-radius: 99px;
   background: var(--fa-green);
   color: var(--fa-navy);
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
   text-decoration: none;
-  transition: background-color 0.3s, color 0.3s, transform 0.3s var(--fa-ease);
+  transition: background-color 0.3s, transform 0.3s var(--fa-ease);
 }
-.fa-cta svg { transition: transform 0.3s var(--fa-ease); }
+.fa-cta span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--fa-navy); color: var(--fa-green); transition: transform 0.4s var(--fa-ease); }
 .fa-cta:hover { background: var(--fa-cream); color: var(--fa-navy); }
-.fa-cta:hover svg { transform: translateX(4px); }
-.fa-cta:active { transform: scale(0.98); }
+.fa-cta:hover span { transform: rotate(-45deg); }
+.fa-cta:active { transform: scale(0.985); }
 .fa :is(a):focus-visible { outline: 3px solid var(--fa-cream); outline-offset: 3px; }
 
-.fa-timer { display: flex; gap: 18px; font-variant-numeric: tabular-nums; }
-.fa-timer span { display: grid; justify-items: start; }
-.fa-timer b { font-size: 28px; line-height: 1.1; font-weight: 300; letter-spacing: -0.02em; }
-.fa-timer small { font-size: 12px; color: var(--fa-2); }
+.fa-stato { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 22px 28px; margin-top: 22px; }
+.fa-stato p { margin: 0 0 10px; font-size: 13px; line-height: 1.4; color: var(--fa-2); }
 
-.fa-posti { margin: 20px 0 0; display: flex; align-items: center; gap: 10px; font-size: 15px; }
-.fa-posti b { font-weight: 700; }
-.fa-posti i { width: 9px; height: 9px; border-radius: 50%; background: #ff6869; }
+.fa-timer div { display: flex; gap: 18px; }
+.fa-timer span { display: grid; min-width: 44px; }
+.fa-timer b { font-size: 32px; line-height: 1; font-weight: 300; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.fa-timer small { margin-top: 6px; font-size: 11px; color: var(--fa-2); }
 
-.fa-chiusa { margin-top: 26px; }
+.fa-posti b { font-weight: 700; color: var(--fa-cream); }
+.fa-posti__segni { display: flex; gap: 5px; }
+.fa-posti__segni i { width: 7px; height: 32px; border-radius: 7px; background: rgba(244, 244, 244, 0.16); transition: background-color 0.6s; }
+.fa-posti__segni i.is-on { background: var(--fa-green); }
+
+.fa-chiusa { margin-top: 24px; }
 .fa-chiusa p { margin: 0 0 8px; font-size: 20px; font-weight: 700; }
 .fa-chiusa a { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--fa-green); text-decoration: underline; text-underline-offset: 4px; }
 
-@media (max-width: 639px) {
-  .fa-azione { flex-direction: column; align-items: stretch; }
-  .fa-timer { justify-content: center; gap: 32px; }
-  .fa-timer span { justify-items: center; }
-  .fa-posti { justify-content: center; }
+@media (max-width: 479px) {
+  .fa-prezzo { gap: 14px; }
+  .fa-prezzo__prima { padding-left: 14px; }
+  .fa-prezzo__prima span { font-size: 15px; }
+  .fa-prezzo__prima small { font-size: 12px; }
+  .fa-timer, .fa-posti { width: 100%; }
+  .fa-timer div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+  .fa-timer b { font-size: 40px; }
+  .fa-posti__segni i { flex: 1; height: 10px; }
 }
 
 @media (min-width: 1024px) {
   .fa-wrap {
     width: min(100% - 112px, 1240px);
     min-height: calc(100svh - 80px);
-    padding: 48px 0;
+    padding: 52px 0 40px;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
     grid-template-rows: auto auto;
     align-content: center;
@@ -134,10 +166,13 @@
   .fa-corpo { grid-area: 2 / 1; }
   .fa-collage { grid-area: 1 / 2 / 3 / 3; align-self: center; gap: 14px; }
   .fa-foto { border-radius: 24px; }
+  .fa .fa-invito { margin-top: 16px; }
+  .fa-benefici { gap: 9px; }
+  .fa-offerta { margin-top: 24px; padding: 28px 30px 26px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fa-foto img, .fa-cta, .fa-cta svg { transition: none; transform: none; }
+  .fa-foto img, .fa-cta, .fa-cta span { transition: none; transform: none; }
 }
 
 /* ——— Riepilogo del pagamento e foto della conferma ——— */

@@ -10,6 +10,7 @@ import {
   OG_IMAGE,
   PATH,
   PATH_PAGAMENTO,
+  POSTI,
   PREZZO,
   PREZZO_PIENO,
   PREZZO_TRATTAMENTO,
@@ -36,7 +37,7 @@ const SEO = {
 const BENEFICI = [
   'Benessere e prevenzione per tutto il 2027',
   `${TRATTAMENTI} trattamenti con il tuo osteopata, senza scadenza`,
-  'La frequenza che vuoi: una volta al mese, o più spesso quando serve',
+  'Una volta al mese, o più spesso quando serve',
   'Paghi con carta o PayPal, anche in 3 rate',
 ]
 
@@ -90,17 +91,30 @@ function Collage({ reduce }) {
   )
 }
 
+// Un segno per posto: accesi quelli ancora liberi
+function Posti({ posti }) {
+  return (
+    <div className="fa-posti" aria-live="polite">
+      <p>{posti === 1 ? <><b>1</b> ultimo posto</> : <><b>{posti}</b> posti disponibili</>}</p>
+      <span className="fa-posti__segni" aria-hidden="true">
+        {Array.from({ length: Math.max(POSTI, posti) }, (_, i) => <i key={i} className={i < posti ? 'is-on' : ''} />)}
+      </span>
+    </div>
+  )
+}
+
 function Timer({ mancano }) {
   const parti = [
     [due(mancano.giorni * 24 + mancano.ore), 'ore'],
-    [due(mancano.min), 'min'],
-    [due(mancano.sec), 'sec'],
+    [due(mancano.min), 'minuti'],
+    [due(mancano.sec), 'secondi'],
   ]
   return (
     <div className="fa-timer" role="timer" aria-label="L’offerta finisce il 31 dicembre a mezzanotte">
-      {parti.map(([v, u]) => (
-        <span key={u} aria-hidden="true"><b>{v}</b><small>{u}</small></span>
-      ))}
+      <p aria-hidden="true">Finisce tra</p>
+      <div aria-hidden="true">
+        {parti.map(([v, u]) => <span key={u}><b>{v}</b><small>{u}</small></span>)}
+      </div>
     </div>
   )
 }
@@ -134,32 +148,34 @@ export default function FineAnno2026() {
             ))}
           </ul>
 
-          <div className="fa-prezzo">
-            <p><b>{euro(PREZZO)}</b> <s aria-label={`invece di ${euro(PREZZO_PIENO)}`}>{euro(PREZZO_PIENO)}</s> <span>−50%</span></p>
-            <small>{euro(PREZZO / TRATTAMENTI)} a trattamento, invece dei {euro(PREZZO_TRATTAMENTO)} del trattamento singolo</small>
-          </div>
-
-          {chiusa ? (
-            <div className="fa-chiusa">
-              <p>{esaurita ? 'I posti sono finiti.' : 'L’offerta è terminata.'}</p>
-              <a href={waLink('Ciao, ho visto che l’offerta di fine anno è chiusa: avete altre proposte?')} target="_blank" rel="noopener noreferrer">
-                Scrivici su WhatsApp <ArrowRight size={18} aria-hidden="true" />
-              </a>
+          <div className="fa-offerta">
+            <div className="fa-prezzo">
+              <p className="fa-prezzo__ora">{PREZZO}<sup>€</sup></p>
+              <p className="fa-prezzo__prima">
+                <span>invece di <s>{euro(PREZZO_PIENO)}</s></span>
+                <small>{euro(PREZZO / TRATTAMENTI)} a trattamento, non {euro(PREZZO_TRATTAMENTO)}</small>
+              </p>
             </div>
-          ) : (
-            <>
-              <div className="fa-azione">
-                <Link className="fa-cta" to={PATH_PAGAMENTO}>Acquista ora <ArrowRight size={19} aria-hidden="true" /></Link>
-                <Timer mancano={mancano} />
+
+            {chiusa ? (
+              <div className="fa-chiusa">
+                <p>{esaurita ? 'I posti sono finiti.' : 'L’offerta è terminata.'}</p>
+                <a href={waLink('Ciao, ho visto che l’offerta di fine anno è chiusa: avete altre proposte?')} target="_blank" rel="noopener noreferrer">
+                  Scrivici su WhatsApp <ArrowRight size={18} aria-hidden="true" />
+                </a>
               </div>
-              {posti != null ? (
-                <p className="fa-posti" aria-live="polite">
-                  <i aria-hidden="true" />
-                  <span>{posti === 1 ? <><b>Ultimo posto</b> disponibile</> : <><b>{posti} posti</b> disponibili</>}</span>
-                </p>
-              ) : null}
-            </>
-          )}
+            ) : (
+              <>
+                <Link className="fa-cta" to={PATH_PAGAMENTO}>
+                  Acquista ora <span aria-hidden="true"><ArrowRight size={20} /></span>
+                </Link>
+                <div className="fa-stato">
+                  <Timer mancano={mancano} />
+                  {posti != null ? <Posti posti={posti} /> : null}
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </section>
