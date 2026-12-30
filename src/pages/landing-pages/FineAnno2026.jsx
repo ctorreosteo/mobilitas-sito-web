@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
-import { AlarmClock, ArrowRight, Check } from 'lucide-react'
+import { AlarmClock, ArrowRight, HeartHandshake, Infinity as InfinityIcon, Sprout, WalletCards } from 'lucide-react'
 import { due, useMancano, useSeoOfferta } from '../../components/black-friday/offerta'
 import { euro } from '../../components/checkout/formato'
 import { fuocoDi } from '../../data/fuocoFoto'
@@ -34,10 +34,10 @@ const SEO = {
 }
 
 const BENEFICI = [
-  'Benessere e prevenzione per tutto il 2027',
-  `${TRATTAMENTI} trattamenti con il tuo osteopata, senza scadenza`,
-  'Una volta al mese, o più spesso quando serve',
-  'Paghi con carta o PayPal, anche in 3 rate',
+  { Icona: Sprout, titolo: 'Tutto il 2027', testo: 'di benessere e prevenzione' },
+  { Icona: HeartHandshake, titolo: `${TRATTAMENTI} trattamenti`, testo: 'con il tuo osteopata' },
+  { Icona: InfinityIcon, titolo: 'Senza scadenza', testo: 'al ritmo che vuoi tu' },
+  { Icona: WalletCards, titolo: 'Anche in 3 rate', testo: 'con PayPal, o subito con carta' },
 ]
 
 // Collage: cinque riquadri con tre foto ciascuno. Ogni due secondi ne cambia uno solo, in ordine sparso (TURNI)
@@ -146,7 +146,10 @@ export default function FineAnno2026() {
         <div className="fa-corpo">
           <ul className="fa-benefici">
             {BENEFICI.map((b) => (
-              <li key={b}><Check size={16} strokeWidth={2.6} aria-hidden="true" /> {b}</li>
+              <li key={b.titolo}>
+                <b.Icona size={28} strokeWidth={1.5} aria-hidden="true" />
+                <p><b>{b.titolo}</b> <span>{b.testo}</span></p>
+              </li>
             ))}
           </ul>
 
