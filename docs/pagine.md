@@ -86,6 +86,14 @@ Tutte con `Layout hideWhatsApp`, tranne `/osteopata-torino`. Dettagli in [landin
 | `/porta-un-amico/prenota/:osteopata/:codice` e `/porta-un-amico/prenota` | `landing-pages/PortaUnAmicoPrenota` | Sì, senza CTA nel piè di pagina | Trattamento omaggio «porta un amico»: calendario dell'osteopata di riferimento di chi ha invitato. Ci si arriva dal messaggio WhatsApp del gestionale. `noindex`. Vedi [integrazioni.md](integrazioni.md#porta-un-amico) |
 | `/prenota-percorso/:osteopata/:codice` e `/prenota-percorso` | `landing-pages/PrenotaPercorso` | Sì, senza CTA nel piè di pagina | Prossima visita di un percorso: a che punto è il percorso, osteopata e studio già fissati (non si scelgono), scelte rapide (primo posto, come al solito, al ritmo del percorso), i 15 giorni in griglia, le ore per fascia e la barra di conferma fissa in basso; dopo, riepilogo con calendario (.ics e Google), indicazioni e come arrivare. Senza bottone WhatsApp fisso e con il footer essenziale (`footerEssenziale`: niente elenco degli studi). Ci si arriva dal messaggio WhatsApp mandato dal gestionale. `noindex`. Vedi [integrazioni.md](integrazioni.md#prenotazione-della-prossima-visita-di-un-percorso) |
 
+## Landing dei quiz
+
+Con `Layout`, senza bottone WhatsApp né CTA nel piè di pagina. Dettagli in [landing.md](landing.md#landing-dei-quiz).
+
+| Route | File | Note |
+|-------|------|------|
+| `/quiz-reflusso-inconsapevole` | `landing-quiz/ReflussoInconsapevole` | Quiz sul reflusso, livello «Inconsapevole»: le domande arrivano dal gestionale (quiz «Reflusso - inconsapevole»). Angoli delle inserzioni: `?angolo=normalita`, `?angolo=causa`. `noindex`. Le risposte per ora restano nella pagina |
+
 ## Conferme e redirect
 
 | Route | Comportamento |

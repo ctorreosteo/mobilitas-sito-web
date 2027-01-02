@@ -1,0 +1,840 @@
+/* Landing dei quiz (QuizLanding.jsx) e quiz a una domanda per schermata (QuizDomande.jsx). Prefisso: .mx-qz-
+   Sta sotto .mx-page (PageShell): colori, curve e bottoni vengono da styles/mx.css.
+   Le dimensioni dei titoli stanno in @layer base con !important, come in mx.css: su telefono index.css forza
+   h1..h4 con !important dentro quel livello, e una regola fuori dal livello non la batte. */
+
+.mx-qz {
+  --qz-bordo: rgba(244, 244, 244, 0.16);
+  --qz-vetro: rgba(244, 244, 244, 0.05);
+}
+
+@layer base {
+  .mx-page.mx-qz h1.mx-h.mx-qz-hero__titolo {
+    font-size: clamp(2.05rem, 8.6vw, 3.7rem) !important;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .mx-page.mx-qz .mx-lead.mx-qz-hero__sub {
+    font-size: clamp(1rem, 1.35vw, 1.2rem) !important;
+    line-height: 1.6;
+  }
+
+  .mx-page.mx-qz h2.mx-h.mx-qz-scheda__titolo {
+    font-size: clamp(1.45rem, 5.6vw, 2rem) !important;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  .mx-page.mx-qz h2.mx-h.mx-qz-domanda__testo {
+    font-size: clamp(1.35rem, 5.2vw, 1.85rem) !important;
+    font-weight: 800;
+    line-height: 1.16;
+    letter-spacing: -0.025em;
+  }
+
+  .mx-page.mx-qz h2.mx-h.mx-qz-segnali__titolo {
+    font-size: clamp(1.75rem, 4.6vw, 3.3rem) !important;
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+  }
+}
+
+/* ======================================================================
+   Apertura
+   ====================================================================== */
+
+.mx-qz-hero {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  padding: 30px 0 56px;
+  background:
+    radial-gradient(70% 45% at 50% 34%, rgba(114, 250, 147, 0.1), transparent 70%),
+    radial-gradient(120% 80% at 50% 0%, var(--navy-2) 0%, var(--navy) 45%, var(--ink) 100%);
+}
+
+/* Onde concentriche dietro la scheda del quiz */
+.mx-qz-hero__alone {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(1100px, 190vw);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: repeating-radial-gradient(circle, transparent 0 68px, rgba(244, 244, 244, 0.07) 68px 69px);
+  -webkit-mask: radial-gradient(closest-side, #000 20%, transparent 100%);
+  mask: radial-gradient(closest-side, #000 20%, transparent 100%);
+}
+
+/* Su telefono: etichetta, titolo, scheda del quiz e solo dopo il testo, così «Inizia il quiz» sta nella prima schermata */
+.mx-qz-hero__grid {
+  display: grid;
+  gap: 16px;
+}
+
+.mx-qz-hero__testo { display: contents; }
+.mx-qz-hero__badge { order: 1; }
+.mx-qz-hero__titolo { order: 2; }
+.mx-qz-scheda { order: 3; }
+.mx-qz-hero__sub { order: 4; }
+
+.mx-qz-hero__badge {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--green);
+  color: var(--navy);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.mx-qz-hero__titolo > span { display: inline-block; }
+.mx-qz-hero__sub { margin-top: 8px !important; max-width: 36em; }
+
+/* Durante il quiz e alla fine, su telefono resta solo la scheda */
+@media (max-width: 1023px) {
+  .mx-qz--domande .mx-qz-hero__testo,
+  .mx-qz--arresto .mx-qz-hero__testo,
+  .mx-qz--fine .mx-qz-hero__testo { display: none; }
+}
+
+@media (min-width: 1024px) {
+  .mx-qz-hero { padding: 64px 0 104px; }
+  .mx-qz-hero__grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); align-items: center; gap: 64px; }
+  .mx-qz-hero__testo { display: block; }
+  .mx-qz-hero__titolo { margin-top: 22px !important; }
+  .mx-qz-hero__sub { margin-top: 26px !important; }
+  .mx-qz-hero__alone { left: 74%; top: 50%; }
+}
+
+/* ======================================================================
+   La scheda del quiz
+   ====================================================================== */
+
+.mx-qz-scheda {
+  position: relative;
+  /* è un elemento della griglia dell'apertura: senza, un contenuto largo la allargherebbe oltre lo schermo */
+  min-width: 0;
+  /* sotto l'intestazione fissa del sito (64px, 80px da 640px) quando la pagina scorre fin qui, con lo spazio
+     per le lucine che a Natale pendono dall'intestazione (utils/stagione.js) */
+  scroll-margin-top: 104px;
+  padding: 22px 20px 20px;
+  border-radius: 28px;
+  border: 1px solid var(--qz-bordo);
+  background: linear-gradient(180deg, rgba(244, 244, 244, 0.09), rgba(244, 244, 244, 0.03)), rgba(0, 15, 43, 0.55);
+  box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.75);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+@media (min-width: 640px) {
+  .mx-qz-scheda { scroll-margin-top: 120px; padding: 34px 34px 30px; border-radius: 32px; }
+}
+
+.mx-qz-scheda__titolo:focus { outline: none; }
+
+.mx-qz-scheda__testo {
+  margin: 12px 0 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.mx-qz-fatti {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mx-qz-fatti li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  background: rgba(244, 244, 244, 0.07);
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.mx-qz-fatti svg { color: var(--green); flex-shrink: 0; }
+
+.mx-qz-scheda .mx-qz-inizia { width: 100%; margin-top: 20px; }
+
+.mx-qz-gira { animation: mx-qz-gira 0.9s linear infinite; }
+
+@keyframes mx-qz-gira {
+  to { transform: rotate(360deg); }
+}
+
+.mx-qz-nota {
+  margin: 14px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: rgba(244, 244, 244, 0.6);
+}
+
+/* Bottoni di prenotazione dentro la scheda: uno sotto l'altro, larghi quanto la scheda. Qui hanno meno spazio che
+   nelle landing: margini più stretti e la riga piccola può andare a capo */
+.mx-qz-scheda .mx-qz-prenota { flex-direction: column; align-items: stretch; margin-top: 22px; }
+.mx-qz-scheda .mx-qz-prenota .mx-btn { width: 100%; min-width: 0; gap: 12px; padding-left: 20px; }
+.mx-qz-scheda .mx-qz-prenota .mx-vc-btn__label { min-width: 0; }
+.mx-qz-scheda .mx-qz-prenota .mx-vc-btn--main small { white-space: normal; }
+
+.mx-qz-riprova {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  margin-top: 14px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(244, 244, 244, 0.32);
+  background: none;
+  color: var(--cream);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mx-qz-riprova:hover { border-color: var(--green); color: var(--green); }
+
+/* ======================================================================
+   Le domande
+   ====================================================================== */
+
+/* scroll-margin: come la scheda, più il suo margine interno (vedi tornaInCima in QuizDomande.jsx) */
+.mx-qz-domande { display: flex; flex-direction: column; gap: 18px; scroll-margin-top: 126px; }
+
+@media (min-width: 640px) {
+  .mx-qz-domande { scroll-margin-top: 154px; }
+}
+
+.mx-qz-avanzamento__testo {
+  margin: 0 0 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.mx-qz-avanzamento__testo b { color: var(--green); font-weight: 800; }
+
+.mx-qz-avanzamento__barra {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(244, 244, 244, 0.12);
+  overflow: hidden;
+}
+
+.mx-qz-avanzamento__barra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--green), var(--sky));
+  transform-origin: left center;
+}
+
+/* Altezza minima: la scheda non salta a ogni domanda */
+.mx-qz-domande__corpo { min-height: 280px; }
+
+.mx-qz-domanda__testo:focus { outline: none; }
+
+.mx-qz-domanda__aiuto {
+  margin: 8px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.mx-qz-solo-lettori {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ——— Scelte ——— */
+
+.mx-qz-opzioni { display: grid; gap: 10px; margin-top: 20px; }
+
+.mx-qz-opzione {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(244, 244, 244, 0.22);
+  background: rgba(244, 244, 244, 0.04);
+  color: var(--cream);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+@media (hover: hover) {
+  .mx-qz-opzione:hover,
+  .mx-qz-numero:hover { border-color: rgba(114, 250, 147, 0.65); background: rgba(114, 250, 147, 0.09); }
+}
+
+.mx-qz-opzione:active,
+.mx-qz-numero:active { transform: scale(0.985); }
+
+.mx-qz-opzione.is-scelta,
+.mx-qz-numero.is-scelta {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--navy);
+}
+
+.mx-qz-opzione:focus-visible,
+.mx-qz-numero:focus-visible,
+.mx-qz-avanti:focus-visible,
+.mx-qz-indietro:focus-visible,
+.mx-qz-salta:focus-visible,
+.mx-qz-riprova:focus-visible,
+.mx-qz-urgenza__chiama:focus-visible,
+.mx-qz-rifai:focus-visible,
+.mx-qz-riepilogo summary:focus-visible,
+.mx-qz-barra__btn:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+.mx-qz-opzione__segno {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1.5px solid rgba(244, 244, 244, 0.42);
+}
+
+.mx-qz-opzione__segno--tondo { border-radius: 50%; }
+
+.mx-qz-opzione.is-scelta .mx-qz-opzione__segno {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--green);
+}
+
+.mx-qz-sino { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+
+.mx-qz-opzione--grande {
+  justify-content: center;
+  min-height: 76px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* ——— Scala ——— */
+
+.mx-qz-scala { margin-top: 20px; }
+
+.mx-qz-scala__numeri {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(46px, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .mx-qz-scala__numeri { grid-template-columns: repeat(auto-fit, minmax(36px, 1fr)); }
+}
+
+.mx-qz-numero {
+  min-height: 52px;
+  padding: 0;
+  border-radius: 14px;
+  border: 1.5px solid rgba(244, 244, 244, 0.22);
+  background: rgba(244, 244, 244, 0.04);
+  color: var(--cream);
+  font-size: 1.05rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.mx-qz-scala__etichette {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 10px;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.mx-qz-scala__etichette span:last-child { text-align: right; }
+
+.mx-qz-scala__valore {
+  margin: 0 0 6px;
+  font-size: 2.6rem;
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+
+.mx-qz-cursore { display: block; width: 100%; height: 36px; accent-color: var(--green); cursor: pointer; }
+
+/* ——— Campi da scrivere ——— */
+
+.mx-qz-campo {
+  display: block;
+  width: 100%;
+  margin-top: 20px;
+  padding: 15px 16px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(244, 244, 244, 0.26);
+  background: rgba(0, 15, 43, 0.6);
+  color: var(--cream);
+  /* 16px: sotto, iPhone ingrandisce la pagina quando il campo prende il fuoco */
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.mx-qz-campo::placeholder { color: rgba(244, 244, 244, 0.4); }
+
+.mx-qz-campo:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(114, 250, 147, 0.22);
+}
+
+textarea.mx-qz-campo { min-height: 128px; resize: vertical; }
+.mx-qz-campo--data { min-height: 56px; color-scheme: dark; }
+.mx-qz-campo--numero { max-width: 240px; font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* ——— Avanti e indietro ——— */
+
+/* Resta attaccata al fondo dello schermo finché la scheda non finisce: con tante opzioni la domanda è più alta
+   dello schermo, e «Avanti» deve restare a portata di pollice. Larga quanto la scheda (annulla il suo margine interno). */
+.mx-qz-domande__azioni {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 76px;
+  margin: 0 -20px -20px;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 27px 27px;
+  /* pieno: le opzioni che scorrono sotto non devono trasparire */
+  background: #0b1a3a;
+}
+
+/* Telefoni stretti: Indietro e Avanti (o «Concludi») devono stare su una riga. Di «Indietro» resta la freccia:
+   la parola c'è ancora per i lettori di schermo */
+@media (max-width: 359px) {
+  .mx-qz-indietro { min-width: 48px; justify-content: center; margin-left: -12px; }
+  .mx-qz-indietro__testo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .mx-qz-avanti { gap: 8px; padding: 0 18px; }
+}
+
+@media (min-width: 640px) {
+  .mx-qz-domande__azioni { margin: 0 -34px -30px; padding: 14px 34px; border-radius: 0 0 31px 31px; }
+}
+
+.mx-qz-domande__avanti { display: flex; align-items: center; gap: 6px; }
+
+.mx-qz-indietro,
+.mx-qz-salta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mx-qz-suggerimento {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: right;
+  color: rgba(244, 244, 244, 0.55);
+}
+
+.mx-qz-indietro { margin-left: -8px; }
+.mx-qz-indietro:disabled { visibility: hidden; }
+.mx-qz-salta { padding: 0 12px; text-decoration: underline; text-underline-offset: 4px; }
+.mx-qz-indietro:hover,
+.mx-qz-salta:hover { color: var(--cream); }
+
+.mx-qz-avanti {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--green);
+  color: var(--navy);
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.mx-qz-avanti:active { transform: scale(0.97); }
+
+.mx-qz-avanti:disabled {
+  background: rgba(244, 244, 244, 0.1);
+  color: rgba(244, 244, 244, 0.42);
+  cursor: not-allowed;
+}
+
+/* ======================================================================
+   Schermata finale
+   ====================================================================== */
+
+.mx-qz-fine__segno {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 16px;
+  border-radius: 50%;
+  background: var(--green);
+  color: var(--navy);
+}
+
+.mx-qz-riepilogo {
+  margin-top: 20px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: rgba(0, 15, 43, 0.35);
+}
+
+.mx-qz-riepilogo summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 16px;
+  border-radius: 18px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.mx-qz-riepilogo summary::-webkit-details-marker { display: none; }
+.mx-qz-riepilogo summary svg { flex-shrink: 0; transition: transform 0.3s var(--ease); }
+.mx-qz-riepilogo[open] summary svg { transform: rotate(180deg); }
+
+.mx-qz-riepilogo dl { margin: 0; padding: 0 16px 4px; }
+.mx-qz-riepilogo dl > div { padding: 12px 0; border-top: 1px solid var(--line); }
+.mx-qz-riepilogo dt { font-size: 0.84rem; line-height: 1.45; color: var(--muted); }
+.mx-qz-riepilogo dd { margin: 4px 0 0; font-size: 0.98rem; font-weight: 700; line-height: 1.4; color: var(--cream); }
+.mx-qz-riepilogo dd.is-saltata { font-weight: 500; font-style: italic; color: var(--muted); }
+
+.mx-qz-rifai {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 8px auto 0;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.mx-qz-rifai:hover { color: var(--cream); }
+
+/* ======================================================================
+   Il quiz si ferma: segnale d'allarme, prima il medico
+   ====================================================================== */
+
+.mx-qz-arresto__segno {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 16px;
+  border-radius: 50%;
+  background: rgba(244, 244, 244, 0.1);
+  color: var(--cream);
+}
+
+.mx-qz-arresto__etichetta {
+  margin: 18px 0 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.mx-qz-arresto__segnate {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mx-qz-arresto__segnate li {
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(0, 15, 43, 0.35);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--cream);
+}
+
+/* Riquadro dell'emergenza: l'unico punto caldo della scheda */
+.mx-qz-urgenza {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1.5px solid rgba(255, 138, 128, 0.55);
+  background: rgba(255, 99, 88, 0.12);
+}
+
+.mx-qz-urgenza__titolo { margin: 0; font-size: 1.05rem; font-weight: 800; line-height: 1.3; color: var(--cream); }
+.mx-qz-urgenza__testo { margin: 6px 0 0; font-size: 0.97rem; line-height: 1.55; color: var(--cream); }
+
+.mx-qz-urgenza__chiama {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--navy);
+  font-size: 1rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.mx-qz-arresto__torna { margin-top: 20px; }
+
+/* ======================================================================
+   Ti riconosci?
+   ====================================================================== */
+
+.mx-qz-segnali__titolo { max-width: 17em; }
+
+.mx-qz-segnali__lista {
+  display: grid;
+  gap: 12px;
+  margin: clamp(32px, 5vw, 56px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .mx-qz-segnali__lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+}
+
+@media (min-width: 1100px) {
+  .mx-qz-segnali__lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.mx-qz-segnale {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: var(--qz-vetro);
+}
+
+.mx-qz-segnale__icona {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: rgba(114, 250, 147, 0.12);
+  color: var(--green);
+}
+
+.mx-qz-segnale h3.mx-h { margin-bottom: 6px; }
+
+.mx-qz-citazione {
+  max-width: 820px;
+  margin: clamp(44px, 7vw, 88px) auto 0;
+  text-align: center;
+}
+
+.mx-qz-citazione blockquote {
+  margin: 0;
+  font-size: clamp(1.7rem, 5.4vw, 3.2rem);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: var(--cream);
+}
+
+.mx-qz-citazione figcaption {
+  margin-top: 16px;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.mx-qz-chiusura {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  margin-top: clamp(36px, 5vw, 64px);
+  text-align: center;
+}
+
+.mx-qz-chiusura .mx-lead { max-width: 30em; }
+
+@media (min-width: 640px) {
+  .mx-qz-chiusura .mx-qz-inizia { min-width: 340px; }
+}
+
+/* ======================================================================
+   Chi siamo
+   ====================================================================== */
+
+.mx-qz-chi__grid { display: grid; gap: 28px; }
+.mx-qz-chi__testo { margin-top: 16px !important; max-width: 34em; }
+
+@media (min-width: 900px) {
+  .mx-qz-chi__grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); align-items: center; gap: 64px; }
+}
+
+.mx-qz-chi__fatti { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+
+.mx-qz-chi__fatti li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--qz-vetro);
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.mx-qz-chi__fatti svg { flex-shrink: 0; color: var(--green); }
+
+/* ======================================================================
+   Barra fissa su telefono
+   ====================================================================== */
+
+.mx-qz-barra {
+  position: fixed;
+  z-index: 49;
+  left: 10px;
+  right: 10px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  padding: 6px;
+  border-radius: 22px;
+  background: rgba(0, 15, 43, 0.9);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid rgba(244, 244, 244, 0.14);
+  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.7);
+}
+
+.mx-qz-barra__btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--green);
+  color: var(--navy);
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mx-qz-barra__btn small {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+@media (min-width: 1024px) {
+  .mx-qz-barra { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mx-qz-gira { animation-duration: 2.4s; }
+  .mx-qz-opzione,
+  .mx-qz-numero,
+  .mx-qz-avanti { transition: none; }
+}

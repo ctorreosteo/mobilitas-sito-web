@@ -28,6 +28,7 @@ src/
     sito-web/         Pagine del sito (con posizioni/ e partnership/)
     landing-prima-visita/  Landing di campagna della prima visita a 49€
     landing-pages/    Altre landing e pagine di conferma
+    landing-quiz/     Landing dei quiz (una per livello di consapevolezza di un dolore)
     yt-postura/       Parti della landing /yt-postura
   components/
     Layout, Header, Footer, Sidebar   Guscio del sito
@@ -35,6 +36,7 @@ src/
     landing/          Template PrimaVisitaLanding e CTA
     condition-landing/  Foto, video, riquadro media e SEO per PrimaVisitaLanding
     prenota-visita/   Calendario nella pagina di conferma
+    quiz/             Template delle landing dei quiz e quiz letto dal gestionale
     recensioni-tag/   Recensioni dal gestionale filtrate per dolore
     studi-map/        Mappa dei due studi
     home-sections/    Sezioni della home e kit di animazione

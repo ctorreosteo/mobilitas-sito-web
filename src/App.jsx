@@ -100,6 +100,9 @@ import Scoliosi from './pages/landing-prima-visita/Scoliosi'
 import ErniaDelDisco from './pages/landing-prima-visita/ErniaDelDisco'
 import Lombalgia from './pages/landing-prima-visita/Lombalgia'
 
+// Landing dei quiz (funnel «Quiz funnel ads»): una per livello di consapevolezza di un dolore
+import QuizReflussoInconsapevole from './pages/landing-quiz/ReflussoInconsapevole'
+
 // 404 Page
 import NotFound from './pages/NotFound'
 
@@ -242,6 +245,8 @@ function App() {
         <Route path="/prenota-percorso/:osteopata/:codice" element={<Layout hideFooterCta hideWhatsApp footerEssenziale><PrenotaPercorso /></Layout>} />
         <Route path="/prenota-percorso" element={<Layout hideFooterCta hideWhatsApp footerEssenziale><PrenotaPercorso /></Layout>} />
         <Route path="/iter-selezione-osteopata" element={<Layout hideWhatsApp><IterSelezioneOsteopata /></Layout>} />
+        {/* Quiz sul reflusso, livello «Inconsapevole»: ci si arriva dalle inserzioni (angoli: ?angolo=normalita, ?angolo=causa). Le domande arrivano dal gestionale (Marketing → Quiz). Senza bottone WhatsApp né CTA nel piè di pagina: l'unica azione è il quiz */}
+        <Route path="/quiz-reflusso-inconsapevole" element={<Layout hideWhatsApp hideFooterCta><QuizReflussoInconsapevole /></Layout>} />
         
         {/* Login Page */}
         <Route path="/login" element={<Layout><Login /></Layout>} />

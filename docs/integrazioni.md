@@ -8,7 +8,7 @@
 |----------|-----------|
 | Produzione | `VITE_API_BASE`, altrimenti `https://hq.studiomobilitas.it` |
 | Sviluppo | `/api` su `localhost:5173`, inoltrato dal proxy di Vite a `localhost:8080` |
-| Sviluppo, recensioni e video | `VITE_API_BASE`, così carosello e VSL funzionano senza gestionale locale |
+| Sviluppo, recensioni, video e quiz | `VITE_API_BASE`, così carosello, VSL e quiz funzionano senza gestionale locale |
 
 `VITE_API_BASE` viene letta durante la build: il valore del `.env` della macchina che fa il deploy finisce nel bundle.
 
@@ -24,6 +24,8 @@
 | GET | `/api/sito/video/codice/<codice>` | Video per codice: `cloudflareUid`, `anteprimaUrl`. 404 se non esiste |
 | GET | `/api/sito/recensioni?tag=<tag>&limite=<n>` | Recensioni per tag, `tag` ripetibile |
 | GET | `/api/sito/recensioni/totali` | Totale recensioni Google |
+| GET | `/api/sito/quiz/<indirizzo>` | Un quiz pubblicato con le sue domande: `{ id, slug, nome, domande[{ id, testo, tipo, obbligatoria, opzioni[{ id, testo }], scala }] }`. 404 se l'indirizzo è sbagliato o il quiz è una bozza. Vedi [Quiz](#quiz) |
+| GET | `/api/sito/quiz` | Elenco dei quiz pubblicati (`id`, `slug`, `nome`, `numeroDomande`). Il sito oggi non lo usa |
 | GET | `/api/sito/checkout/offerte/<codice>` | Offerta da pagare online: `nome`, `importo`, `validaFino`, `disponibile` (e `motivo` se no), `esaurita` (tetto di ordini raggiunto), `ambiente`, `paypalClientId`, e `rateAmmesse`, `prenotaPrimaVisita`, `prezzoPieno`, `pagina` (testi, immagine e colore della pagina generica). Vedi [Pagamento online](#pagamento-online) |
 | GET | `/api/sito/checkout/pagine/<slug>` | La stessa risposta per indirizzo: è l'offerta della pagina generica `/paga/<slug>`, creata nel gestionale. 404 se l'indirizzo non c'è. Vedi [Offerte dal gestionale](#offerte-dal-gestionale) |
 | GET | `/api/sito/checkout/immagini/<token>` | Immagine della pagina di un'offerta (il percorso arriva in `pagina.immagineUrl`), in cache immutabile |
@@ -85,6 +87,31 @@ Senza dati in `sessionStorage` (storage bloccato, pagina aperta direttamente) la
 | `OffertaInfluencer` | Gestionale | `/offerta-influencer-conferma` |
 | `OffertaYT` | Zapier | `/conferma-richiesta` |
 | `gravidanza-sections/BookingPopup` | Zapier | Messaggio nel popup, che si chiude dopo 3 secondi |
+
+## Quiz
+
+Le landing dei quiz (`components/quiz/`, vedi [landing.md](landing.md#landing-dei-quiz)) seguono la guida interna «Richieste API · 4. Quiz» (aggiornata al 29/12/2026). Il marketing prepara e pubblica il quiz in Marketing → Quiz; la pagina lo chiede per indirizzo una volta sola all'apertura (`quizApi.js`, `leggiQuiz`) e mostra le domande nell'ordine in cui arrivano.
+
+| `tipo` | Campo | Risposta tenuta |
+|--------|-------|-----------------|
+| `SCELTA_SINGOLA` | Le opzioni, se ne sceglie una | `id` dell'opzione |
+| `SCELTA_MULTIPLA` | Le opzioni, anche più di una | elenco di `id` |
+| `SI_NO` | Sì e No | `true` o `false` |
+| `SCALA` | I numeri da `min` a `max` (cursore oltre 11 valori), etichette sotto gli estremi se ci sono | numero |
+| `TESTO_BREVE`, `TESTO_LUNGO` | Campo di una riga, campo su più righe | testo |
+| `NUMERO` | Campo con la tastiera dei numeri | numero |
+| `DATA` | Calendario | `AAAA-MM-GG` |
+
+- Le risposte stanno in un oggetto con chiave l'`id` della domanda (`{ 40: 102, 41: 7 }`), mai il testo. Una domanda saltata non ha la sua chiave.
+- Domanda obbligatoria: non si va avanti senza risposta. Facoltativa: c'è «Salta».
+- Tipo sconosciuto, o domanda senza i dati che il suo tipo richiede (scelta senza opzioni, scala senza estremi): la domanda viene saltata.
+- 404 o nessuna domanda mostrabile → contenuto di riserva; 500, rete assente o risposta non valida → contenuto di riserva con «Riprova».
+
+**Cosa dice la pagina e non il gestionale.** Il gestionale non ha un modo per dire che una risposta ferma il quiz (segnali d'allarme) né che un'opzione «Nessuno» esclude le altre: lo dice il config della pagina con gli id di domanda e opzioni (`arresto` e `daSole`, vedi [landing.md](landing.md#landing-dei-quiz)). Se un giorno il gestionale avrà questi due segni sulle opzioni, la regola va letta da lì.
+
+**Cosa manca.** Il gestionale non ha ancora la richiesta per ricevere le risposte con nome, cognome, email e cellulare, e dà solo le domande: nessun punteggio, nessun esito. Per questo oggi le risposte restano nello stato della pagina: niente storage, niente note di `POST /api/richieste`, niente strumenti esterni. Risposte su un disturbo più il nome di una persona sono **dati sulla salute**: informativa e consenso li decide la direzione prima di collegare l'invio. Quando ci sarà la richiesta, il modulo dei dati va tra l'ultima domanda e la schermata finale (`suFine` in `QuizLanding.jsx`).
+
+In locale il gestionale acceso sul Mac può non avere ancora i quiz (risponde 403: la pagina mostra il contenuto di riserva). Per vedere il quiz vero: `VITE_API_BASE=<indirizzo del backend di produzione> npm run dev`, che manda solo recensioni, video e quiz in produzione (sola lettura).
 
 ## Porta un amico
 

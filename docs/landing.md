@@ -105,6 +105,26 @@ In locale il sito chiede i video al gestionale acceso sul Mac (`localhost:8080`)
 - Il ritaglio di ogni foto è in `data/fuocoFoto.js`.
 - Gli originali ad alta risoluzione stanno in `Immagini - dolori/`, cartella locale esclusa da Git.
 
+## Landing dei quiz
+
+Pagine del funnel «Quiz funnel ads»: l'inserzione porta a un quiz su un dolore, una landing per **livello di consapevolezza** (inconsapevole, consapevole del problema, consapevole della soluzione, pienamente consapevole). Ogni livello ha un solo quiz e più inserzioni, una per angolo. Stanno in `src/pages/landing-quiz/`, solo contenuti; struttura, grafica e logica sono in `components/quiz/` (`QuizLanding.jsx`, `QuizDomande.jsx`, `quizApi.js`, stile `quiz-landing.css`, prefisso `mx-qz-`).
+
+| Route | File | Quiz nel gestionale | Angoli |
+|-------|------|---------------------|--------|
+| `/quiz-reflusso-inconsapevole` | `ReflussoInconsapevole.jsx` | «REFLUSSO - inconsapevole», indirizzo `reflusso-inconsapevole` (pubblicato il 31/12/2026, 8 domande) | `?angolo=normalita` (falsa normalità), `?angolo=causa` (falsa causa) |
+
+- **Le domande arrivano dal gestionale** (Marketing → Quiz): si cambiano lì, senza toccare il sito. Non vanno copiate nel codice. Vedi [integrazioni.md](integrazioni.md#quiz).
+- **Angoli.** Il parametro `angolo` nel link dell'inserzione cambia titolo, testo e citazione dell'apertura, che riprendono le parole di quell'inserzione, e mette per primi i suoi segnali in «Ti riconosci?». Senza parametro vale l'apertura `base`. Se cambia il testo di un'inserzione, va aggiornato nel config della pagina.
+- **Livello inconsapevole:** nell'apertura la parola «reflusso» non c'è (chi arriva non sa di averlo): compare solo dopo l'ultima domanda. Il nome del quiz nel gestionale è interno e non si mostra mai.
+- **Il quiz:** una domanda per schermata con la barra di avanzamento; scelta singola, Sì/No e scala passano da sole alla domanda dopo. Su telefono, quando il quiz parte resta solo la scheda del quiz; la riga con «Indietro» e «Avanti» resta attaccata al fondo dello schermo (una domanda con tante opzioni è più alta dello schermo) e ogni domanda nuova si vede dall'inizio. Un tipo di domanda che la pagina non conosce viene saltato.
+- **Segnali d'allarme: il quiz si ferma.** La domanda «Negli ultimi mesi hai avuto uno di questi problemi? Se sì, parlane con il medico» (domanda 4 del gestionale) ferma il quiz: chi segna un'opzione diversa da «Nessuno di questi» non va avanti e vede la schermata «Fermiamoci qui: prima parlane con il tuo medico», con quello che ha segnato, **senza bottoni di prenotazione**. Con le opzioni da pronto soccorso o da 112 compare anche il riquadro «Se sta succedendo adesso, non aspettare» con «Chiama il 112». «Ho sbagliato risposta» riporta alla domanda. La regola è nel config della pagina (`arresto`: id della domanda, opzioni `libere`, opzioni `urgenti`, testi), perché il gestionale non ha un modo per dirlo. Ferma ogni opzione che non è tra le libere, anche una aggiunta dopo. **Se nel gestionale la domanda viene cancellata e rifatta gli id cambiano e il quiz smette di mostrarsi** (contenuto di riserva, errore in console) finché non si aggiorna `arresto`: cambiare i testi della domanda invece non tocca niente. I testi della schermata vanno approvati da chi ha la responsabilità clinica.
+- **«Nessuno» sta da solo.** In una scelta multipla l'opzione «Nessuno…» toglie le altre e viceversa: `daSole` nel config (domanda 2) e le `libere` di `arresto`.
+- **Contenuto di riserva:** quiz non trovato (indirizzo sbagliato o bozza) o gestionale che non risponde → messaggio, «Riprova» se è un errore, e i bottoni di prenotazione (popup condiviso con il contesto `reflusso`). La pagina non resta mai bianca.
+- **Schermata finale provvisoria.** Le inserzioni promettono «un report personalizzato»: oggi non c'è, e non c'è nemmeno il modulo «Compila con i tuoi dati» della strategia, perché il gestionale non riceve ancora risposte e dati (vedi integrazioni). La schermata finale è uguale per tutti, non interpreta le risposte e propone la prima visita. **Le inserzioni non vanno accese finché questo pezzo manca.**
+- Sono in `noindex`. Nessun evento nuovo verso Meta o Google.
+
+Per aggiungere un livello o un dolore: copia `ReflussoInconsapevole.jsx`, cambia indirizzo del quiz, testi e angoli, e aggiungi la route in `App.jsx` (`<Layout hideWhatsApp hideFooterCta>`).
+
 ## Percorso dell'utente
 
 Il flusso completo, con le chiamate al gestionale, è in [integrazioni.md](integrazioni.md#dalla-landing-alla-visita).
